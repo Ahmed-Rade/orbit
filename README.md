@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/screenshots/today.jpg" width="240" alt="Orbit Today screen"></p>
+<p align="center"><img src="docs/screenshots/today.jpg" width="140" alt="Orbit Today screen"></p>
 
 <h1 align="center">Orbit</h1>
 
@@ -30,7 +30,11 @@ Orbit is an all-in-one Android app that brings your daily essentials together in
 
 ## Version
 
-Pre-release 0.9.0
+Current: pre-release 0.9.0. Version 1.0 is reserved for the Google Play release.
+
+## License
+
+[MIT](LICENSE) — built by Ahmed Rade.
 
 ## Credit
 
