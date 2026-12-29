@@ -1,4 +1,10 @@
-# Orbit
+<p align="center"><img src="docs/screenshots/today.jpg" width="240" alt="Orbit Today screen"></p>
+
+<h1 align="center">Orbit</h1>
+
+<p align="center"><img alt="Version 0.9.0 pre-release" src="https://img.shields.io/badge/version-0.9.0_pre--release-7c4dff"> <img alt="Android" src="https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white"> <img alt="Java" src="https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white"></p>
+
+<p align="center"><a href="https://github.com/Ahmed-Rade/orbit/releases/tag/v0.9.0-pre"><b>Download Pre-release 0.9.0 APK</b></a></p>
 
 **Your day, in one orbit.**
 
