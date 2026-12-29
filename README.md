@@ -35,3 +35,8 @@ Pre-release 0.9.0
 ## Credit
 
 Built by Ahmed Rade.
+
+## Contact / Support
+
+Built by Ahmed Rade. For development or support inquiries: [ahmedrade.dev@gmail.com](mailto:ahmedrade.dev@gmail.com)
+
