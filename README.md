@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/screenshots/today.jpg" width="140" alt="Orbit Today screen"></p>
-
 <h1 align="center">Orbit</h1>
 
 <p align="center"><img alt="Version 0.9.0 pre-release" src="https://img.shields.io/badge/version-0.9.0_pre--release-7c4dff"> <img alt="Android" src="https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white"> <img alt="Java" src="https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white"></p>
