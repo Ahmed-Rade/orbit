@@ -1,0 +1,1002 @@
+package com.ahmed.zenallinone;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.util.AttributeSet;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+/**
+ * Orbit v3 design system: glassmorphism over a soft gradient, teal/violet
+ * accents. Palette fields are MUTABLE, set by Theme.apply() (dark defaults
+ * as plain hex literals so JVM tests can load this class). All v1/v2
+ * factory signatures kept; every factory adapts to the current palette.
+ * v4: font-scale hardening — chips/buttons are single-line, containers
+ * wrap (wrapRow/FlowRow) or scroll (scrollRow); see LayoutLogic.
+ */
+public final class Ui {
+    /** True when the dark palette is active (set by Theme.apply). */
+    public static boolean DARK = true;
+    public static int BG = 0xFF0A0F1E;
+    public static int BG2 = 0xFF0C1322;
+    public static int CARD = 0x18FFFFFF;
+    public static int CARD2 = 0x24FFFFFF;
+    public static int STROKE = 0x34FFFFFF;
+    public static int TEAL = 0xFF2DD4BF;
+    public static int TEAL_DARK = 0xFF0B2E2A;
+    public static int VIOLET = 0xFFA78BFA;
+    public static int TEXT = 0xFFF4F7FA;
+    public static int MUTED = 0xFFA7B4C4;
+    public static int FAINT = 0xFF95A5BA;
+    public static int RED = 0xFFF87171;
+    public static int AMBER = 0xFFFBBF24;
+    public static int GREEN = 0xFF34D399;
+    public static int PINK = 0xFFF472B6;
+    public static int BLUE = 0xFF60A5FA;
+    /** Text/icon on the accent gradient (>=4.5:1 in both themes). */
+    public static int ON_ACCENT = 0xFF04211C;
+    public static int ACCENT_1 = 0xFF14B8A6;
+    public static int ACCENT_2 = 0xFF2DD4BF;
+    public static int ACCENT_3 = 0xFF818CF8;
+    /** Dock selected-icon colour (V4.3.2, set by Theme.apply). */
+    public static int DOCK_SELECTED = 0xFF99F6E4;
+    /** Dock unselected icon/label colour (V4.3.5, Theme). */
+    public static int DOCK_UNSELECTED = 0xFFD7E3F0;
+
+    // Shared corner radii (dp).
+    public static final float R_CONTROL = 16;
+    public static final float R_CARD = 22;
+    public static final float R_DIALOG = 24;
+
+    private Ui() {}
+
+    // ---- Arabic helpers ----
+    static int dir() {
+        return CurrencyScreen.arabic()
+                ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR;
+    }
+
+    static Locale dateLocale() {
+        return CurrencyScreen.arabic() ? Locale.forLanguageTag("ar-AE") : Locale.ENGLISH;
+    }
+
+    static String prettyDate(Calendar c) {
+        if (!CurrencyScreen.arabic()) return MainActivity.prettyDate(c);
+        return new SimpleDateFormat("EEEE، d MMMM yyyy", dateLocale()).format(c.getTime());
+    }
+
+    static String ampm(String s) {
+        if (!CurrencyScreen.arabic()) return s;
+        return s.replace("AM", "ص").replace("PM", "م");
+    }
+
+    /** English "n noun(s)", or the matching Arabic plural form. */
+    static String count(int n, String enOne, String enMany, String one,
+                        String two, String few, String many, String base) {
+        if (!CurrencyScreen.arabic()) return n + " " + (n == 1 ? enOne : enMany);
+        if (n == 1) return one;
+        if (n == 2) return two;
+        int r = n % 100;
+        return n + " " + (r >= 3 && r <= 10 ? few : r >= 11 ? many : base);
+    }
+
+    static String arDuration(int mins) {
+        if (mins % 1440 == 0) return count(mins / 1440, "", "", "يوم", "يومين", "أيام", "يومًا", "يوم");
+        if (mins % 60 == 0) return count(mins / 60, "", "", "ساعة", "ساعتين", "ساعات", "ساعة", "ساعة");
+        return count(mins, "", "", "دقيقة", "دقيقتين", "دقائق", "دقيقة", "دقيقة");
+    }
+
+    public static int dp(Context c, float v) {
+        return Math.round(v * c.getResources().getDisplayMetrics().density);
+    }
+
+    // ---- Font-scale awareness (v4) ----
+    // the owner raised the phone font size and non-wrapping chip rows
+    // crushed ("High" wrapping letter-by-letter). Rule: text keeps its
+    // scaled size; containers wrap/scroll/stack. Pure decisions live in
+    // LayoutLogic; these are the Android-side accessors + containers.
+
+    /** System font scale (1.0 = default), sanitised via LayoutLogic. */
+    public static float fontScale(Context c) {
+        if (c == null) return 1.0f;
+        return LayoutLogic.saneFontScale(
+                c.getResources().getConfiguration().fontScale);
+    }
+
+    /** True at font scale >= 1.15 — switch to roomy/wrapping layouts. */
+    public static boolean largeFont(Context c) {
+        return LayoutLogic.isLargeFont(fontScale(c));
+    }
+
+    /** Screen width in dp (for LayoutLogic width decisions). */
+    public static float widthDp(Context c) {
+        android.util.DisplayMetrics m = c.getResources().getDisplayMetrics();
+        return m.density > 0 ? m.widthPixels / m.density : m.widthPixels;
+    }
+
+    /**
+     * Make a TextView strictly one line: never wraps (so never wraps
+     * letter-by-letter in a squeezed row); ellipsizes at the end only
+     * as a last resort. Use on every chip/button/meta label.
+     */
+    public static void singleLine(TextView t) {
+        t.setSingleLine(true);
+        t.setMaxLines(1);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setIncludeFontPadding(false);
+    }
+
+    /**
+     * Tile/card title treatment (v4.1): strictly one line, and
+     * autosize-to-fit shrinking at most ~20% from baseSp before
+     * ellipsizing is even considered. Every tile title app-wide
+     * goes through here — the surviving "Calculato/r" wrap was a
+     * tile builder that allowed 2-3 lines instead (see
+     * LayoutLogic tile-title notes). Call AFTER setTextSize(base).
+     */
+    public static void tileTitle(TextView t, float baseSp) {
+        singleLine(t);
+        // Autosize in dp (baseSp x fontScale) with 1dp steps:
+        // finer than whole-sp steps at large font, floor at 80%
+        // of the scaled base, never above the scaled base.
+        float baseDp = baseSp * fontScale(t.getContext());
+        int maxDp = Math.max(9, (int) Math.floor(baseDp));
+        int minDp = Math.max(8, (int) Math.ceil(
+                LayoutLogic.tileTitleFloorSp(baseDp)));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, baseDp);
+        t.setAutoSizeTextTypeUniformWithConfiguration(
+                minDp, maxDp, 1,
+                android.util.TypedValue.COMPLEX_UNIT_DIP);
+    }
+
+    /**
+     * Horizontally scrollable row: chips keep natural width and the
+     * overflow is reachable by scrolling instead of crushing. No
+     * scrollbar, no clipping of press-scale/glass shadows.
+     */
+    public static HorizontalScrollView scrollRow(Context c, LinearLayout row) {
+        HorizontalScrollView sv = new HorizontalScrollView(c);
+        sv.setHorizontalScrollBarEnabled(false);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setClipToPadding(false);
+        sv.setClipChildren(false);
+        sv.setFillViewport(false);
+        sv.setLayoutParams(matchWrap());
+        if (row.getParent() == null) {
+            sv.addView(row, new HorizontalScrollView.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        return sv;
+    }
+
+    /**
+     * Wrapping chip container: children flow left-to-right and wrap to
+     * the next line when they run out of width (real FlowRow, not a
+     * scroll row). Returned as LinearLayout so existing call sites can
+     * treat it like any row; cast to FlowRow for setGapsDp().
+     */
+    public static LinearLayout wrapRow(Context c) {
+        FlowRow f = new FlowRow(c);
+        f.setLayoutParams(matchWrap());
+        return f;
+    }
+
+    /**
+     * Flow layout: measures children at natural width (capped at the
+     * row width, where single-line children ellipsize as last resort),
+     * breaks into lines, centers children vertically within each line.
+     * Honours child margins. Extends LinearLayout only so wrapRow()
+     * can hand it out as one — orientation/weight are ignored.
+     */
+    public static class FlowRow extends LinearLayout {
+        private int hGap;
+        private int vGap;
+
+        public FlowRow(Context c) {
+            super(c);
+            setOrientation(HORIZONTAL);
+            hGap = dp(c, 8);
+            vGap = dp(c, 8);
+            setClipChildren(false);
+            setClipToPadding(false);
+        }
+
+        public void setGapsDp(float horizontalDp, float verticalDp) {
+            hGap = dp(getContext(), horizontalDp);
+            vGap = dp(getContext(), verticalDp);
+            requestLayout();
+        }
+
+        @Override
+        protected boolean checkLayoutParams(ViewGroup.LayoutParams p) {
+            return p instanceof LinearLayout.LayoutParams;
+        }
+
+        @Override
+        protected LinearLayout.LayoutParams generateDefaultLayoutParams() {
+            return new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        @Override
+        public LinearLayout.LayoutParams generateLayoutParams(AttributeSet attrs) {
+            return new LinearLayout.LayoutParams(getContext(), attrs);
+        }
+
+        @Override
+        protected LinearLayout.LayoutParams generateLayoutParams(
+                ViewGroup.LayoutParams p) {
+            if (p instanceof LinearLayout.LayoutParams) {
+                return new LinearLayout.LayoutParams((LinearLayout.LayoutParams) p);
+            }
+            if (p instanceof MarginLayoutParams) {
+                return new LinearLayout.LayoutParams((MarginLayoutParams) p);
+            }
+            return new LinearLayout.LayoutParams(p);
+        }
+
+        private static int marginW(View v) {
+            ViewGroup.LayoutParams p = v.getLayoutParams();
+            return p instanceof MarginLayoutParams
+                    ? ((MarginLayoutParams) p).leftMargin
+                            + ((MarginLayoutParams) p).rightMargin : 0;
+        }
+
+        private static int marginH(View v) {
+            ViewGroup.LayoutParams p = v.getLayoutParams();
+            return p instanceof MarginLayoutParams
+                    ? ((MarginLayoutParams) p).topMargin
+                            + ((MarginLayoutParams) p).bottomMargin : 0;
+        }
+
+        private static int marginLeft(View v) {
+            ViewGroup.LayoutParams p = v.getLayoutParams();
+            return p instanceof MarginLayoutParams
+                    ? ((MarginLayoutParams) p).leftMargin : 0;
+        }
+
+        private static int marginTop(View v) {
+            ViewGroup.LayoutParams p = v.getLayoutParams();
+            return p instanceof MarginLayoutParams
+                    ? ((MarginLayoutParams) p).topMargin : 0;
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int widthMode = MeasureSpec.getMode(widthSpec);
+            int avail = widthMode == MeasureSpec.UNSPECIFIED
+                    ? Integer.MAX_VALUE / 2
+                    : MeasureSpec.getSize(widthSpec)
+                            - getPaddingLeft() - getPaddingRight();
+            int x = 0, lineH = 0, widest = 0, totalH = 0;
+            boolean lineEmpty = true;
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (child.getVisibility() == GONE) continue;
+                // Cap each child at the row width: a too-wide single-line
+                // chip ellipsizes inside itself instead of overflowing.
+                int childWidthSpec = MeasureSpec.makeMeasureSpec(
+                        Math.max(0, avail - marginW(child)),
+                        widthMode == MeasureSpec.UNSPECIFIED
+                                ? MeasureSpec.UNSPECIFIED : MeasureSpec.AT_MOST);
+                int childHeightSpec = MeasureSpec.makeMeasureSpec(0,
+                        MeasureSpec.UNSPECIFIED);
+                ViewGroup.LayoutParams lp = child.getLayoutParams();
+                if (lp != null && lp.width >= 0) {
+                    childWidthSpec = MeasureSpec.makeMeasureSpec(
+                            Math.min(lp.width, Math.max(0, avail - marginW(child))),
+                            MeasureSpec.EXACTLY);
+                }
+                if (lp != null && lp.height >= 0) {
+                    childHeightSpec = MeasureSpec.makeMeasureSpec(
+                            lp.height, MeasureSpec.EXACTLY);
+                }
+                child.measure(childWidthSpec, childHeightSpec);
+                int cw = child.getMeasuredWidth() + marginW(child);
+                int ch = child.getMeasuredHeight() + marginH(child);
+                if (!lineEmpty && x + hGap + cw > avail) {
+                    totalH += lineH + vGap;
+                    widest = Math.max(widest, x);
+                    x = 0;
+                    lineH = 0;
+                    lineEmpty = true;
+                }
+                x += (lineEmpty ? 0 : hGap) + cw;
+                lineH = Math.max(lineH, ch);
+                lineEmpty = false;
+            }
+            totalH += lineH;
+            widest = Math.max(widest, x);
+            int w = widest + getPaddingLeft() + getPaddingRight();
+            int h = totalH + getPaddingTop() + getPaddingBottom();
+            setMeasuredDimension(resolveSize(w, widthSpec),
+                    resolveSize(h, heightSpec));
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            int avail = (r - l) - getPaddingLeft() - getPaddingRight();
+            int x = getPaddingLeft();
+            int y = getPaddingTop();
+            int lineH = 0;
+            boolean lineEmpty = true;
+            // First pass per line is folded into layout: children are
+            // already measured, so line height = max child height on
+            // the line; collect the line, then place it centered.
+            int i = 0;
+            while (i < getChildCount()) {
+                int lineStart = i;
+                int lineWidth = 0;
+                lineH = 0;
+                lineEmpty = true;
+                while (i < getChildCount()) {
+                    View child = getChildAt(i);
+                    if (child.getVisibility() == GONE) { i++; continue; }
+                    int cw = child.getMeasuredWidth() + marginW(child);
+                    int ch = child.getMeasuredHeight() + marginH(child);
+                    if (!lineEmpty && lineWidth + hGap + cw > avail) break;
+                    lineWidth += (lineEmpty ? 0 : hGap) + cw;
+                    lineH = Math.max(lineH, ch);
+                    lineEmpty = false;
+                    i++;
+                }
+                int cx = x;
+                // FlowRow places its own children, so it mirrors them itself.
+                boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+                for (int j = lineStart; j < i; j++) {
+                    View child = getChildAt(j);
+                    if (child.getVisibility() == GONE) continue;
+                    int cw = child.getMeasuredWidth();
+                    int ch = child.getMeasuredHeight();
+                    ViewGroup.LayoutParams p = child.getLayoutParams();
+                    int lead = rtl && p instanceof MarginLayoutParams
+                            ? ((MarginLayoutParams) p).rightMargin : marginLeft(child);
+                    int left = cx + lead;
+                    int top = y + (lineH - ch - marginH(child)) / 2
+                            + marginTop(child);
+                    if (rtl) left = (r - l) - left - cw;
+                    child.layout(left, top, left + cw, top + ch);
+                    cx += cw + marginW(child) + hGap;
+                }
+                y += lineH + vGap;
+            }
+        }
+    }
+
+    /** Page gradient: deep navy (dark) / soft off-white mint-lilac (light). */
+    public static GradientDrawable bgGradient() {
+        int[] colors = DARK
+                ? new int[]{0xFF101A33, 0xFF0A0F1E, 0xFF0A1420, 0xFF0D1024}
+                : new int[]{0xFFF7FAF8, 0xFFEFF5F1, 0xFFF3F0FA, 0xFFEAF3F0};
+        return new GradientDrawable(GradientDrawable.Orientation.TL_BR, colors);
+    }
+
+    /** Teal→violet accent gradient (Theme sets stops for ON_ACCENT contrast). */
+    public static GradientDrawable accentGradient(Context c, float radiusDp) {
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{ACCENT_1, ACCENT_2, ACCENT_3});
+        g.setCornerRadius(dp(c, radiusDp));
+        return g;
+    }
+
+    public static GradientDrawable shape(int fill, float radiusDp, Context c) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(c, radiusDp));
+        return g;
+    }
+
+    public static GradientDrawable cardBg(Context c) { return glassBg(c, R_CARD); }
+
+    public static GradientDrawable glassBg(Context c, float radiusDp) {
+        int[] colors = DARK
+                ? new int[]{0x22FFFFFF, 0x10FFFFFF}
+                : new int[]{0xD9FFFFFF, 0xA8FFFFFF};
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, colors);
+        g.setCornerRadius(dp(c, radiusDp));
+        g.setStroke(Math.max(1, dp(c, 1)), STROKE);
+        return g;
+    }
+
+    public static GradientDrawable glassTint(Context c, float radiusDp, int tint) {
+        int r = Color.red(tint), gr = Color.green(tint), b = Color.blue(tint);
+        int[] colors = DARK
+                ? new int[]{Color.argb(52, r, gr, b), 0x12FFFFFF}
+                : new int[]{Color.argb(38, r, gr, b), 0xB8FFFFFF};
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, colors);
+        g.setCornerRadius(dp(c, radiusDp));
+        g.setStroke(Math.max(1, dp(c, 1)),
+                Color.argb(DARK ? 90 : 110, r, gr, b));
+        return g;
+    }
+
+    public static StateListDrawable pressable(Context c, int fill, int pressed,
+                                              float radiusDp) {
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable p = shape(pressed, radiusDp, c);
+        p.setStroke(Math.max(1, dp(c, 1)), STROKE);
+        GradientDrawable n = shape(fill, radiusDp, c);
+        n.setStroke(Math.max(1, dp(c, 1)), STROKE);
+        s.addState(new int[]{android.R.attr.state_pressed}, p);
+        s.addState(new int[]{}, n);
+        return s;
+    }
+
+    /**
+     * V4.4.3 quote action buttons: ICONS only (the owner), solid glass
+     * circle so the glyph keeps nice contrast on the tinted quote
+     * card in BOTH themes — near-opaque fill (dark navy / white),
+     * firm 1.5dp tinted stroke, vivid theme tint glyph. 52dp touch
+     * target, contentDescription + tooltip carry the label.
+     * Tag = the IconView (spin/pop target).
+     */
+    public static StateListDrawable iconButtonBg(Context c, int tint,
+                                                 float radiusDp) {
+        int r = Color.red(tint), g = Color.green(tint), b = Color.blue(tint);
+        int fill = DARK ? 0xF21B2440 : 0xF7FFFFFF;
+        int pressed = DARK ? Color.argb(235, r / 3 + 18, g / 3 + 24, b / 3 + 44)
+                : Color.argb(255, 255 - (255 - r) / 4,
+                        255 - (255 - g) / 4, 255 - (255 - b) / 4);
+        GradientDrawable n = shape(fill, radiusDp, c);
+        n.setStroke(Math.max(2, dp(c, 1.5f)),
+                Color.argb(DARK ? 200 : 190, r, g, b));
+        GradientDrawable pr = shape(pressed, radiusDp, c);
+        pr.setStroke(Math.max(2, dp(c, 1.5f)),
+                Color.argb(255, r, g, b));
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_pressed}, pr);
+        s.addState(new int[]{}, n);
+        return s;
+    }
+
+    public static FrameLayout quoteIconButton(Context c, String icon,
+                                              String label, int tint) {
+        FrameLayout btn = new FrameLayout(c);
+        btn.setBackground(iconButtonBg(c, tint, 999));
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        btn.setContentDescription(label);
+        btn.setTooltipText(label);
+        btn.setMinimumWidth(dp(c, 52));
+        btn.setMinimumHeight(dp(c, 52));
+        View iv = Icons.make(c, icon, tint, 24);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                dp(c, 24), dp(c, 24), Gravity.CENTER);
+        iv.setLayoutParams(lp);
+        btn.addView(iv);
+        btn.setTag(iv);
+        pressFeedback(btn);
+        return btn;
+    }
+
+    /** Pressed-state fill that reads correctly in the current theme.
+     *  V4.3: a touch deeper, matching the weightier press scale so
+     *  the finger-down state is unmistakable on glass. */
+    static int pressedFill() { return DARK ? 0x4DFFFFFF : 0x2414201D; }
+
+    // ---- Animation helpers (V4.2: all delegate to Motion) ----
+
+    public static void enter(View v, long delayMs) {
+        Motion.enter(v, delayMs);
+    }
+
+    /**
+     * Run add(0..total-1): the first screens' worth now, the rest a few
+     * per frame. A newer call on the same parent cancels the older one.
+     */
+    static void inChunks(final ViewGroup parent, final int total, boolean all,
+                         final java.util.function.IntConsumer add) {
+        final Object token = new Object();
+        parent.setTag(token);
+        int first = all ? total : Math.min(total, 40);
+        for (int i = 0; i < first; i++) add.accept(i);
+        if (first >= total) return;
+        final int[] next = {first};
+        parent.post(new Runnable() {
+            @Override public void run() {
+                if (parent.getTag() != token) return;
+                int end = Math.min(total, next[0] + 30);
+                while (next[0] < end) add.accept(next[0]++);
+                if (next[0] < total) parent.postOnAnimation(this);
+            }
+        });
+    }
+
+    public static void stagger(ViewGroup parent) {
+        Motion.stagger(parent);
+    }
+
+    /** Press feedback (V4.3: deeper dip, weighted release via
+     *  Motion.press — every button/chip/icon factory routes here);
+     *  does not consume the click. */
+    public static void pressFeedback(final View v) {
+        pressFeedback(v, null);
+    }
+
+    /**
+     * Press feedback plus a touch observer (e.g. Notes long-press popup
+     * anchoring at the finger). The observer sees every event; clicks
+     * and long-clicks still fire normally.
+     */
+    public static void pressFeedback(final View v,
+                                     final java.util.function.Consumer<MotionEvent> observer) {
+        Motion.press(v, observer);
+    }
+
+    public static void bounce(View v) {
+        Motion.pop(v);
+    }
+
+    /**
+     * Crossfade ONLY the given views: fade/slide out, run swap (changes
+     * their text/content), fade/slide back in. No rebuild, no page flash.
+     * dir: +1 forward, -1 back, 0 plain fade.
+     */
+    public static void crossfade(final Runnable swap, final int dir,
+                                 final View... views) {
+        Motion.crossfade(swap, dir, views);
+    }
+
+    /** Zero a view's margins (FlowRow gaps replace chip right-margins). */
+    public static <T extends View> T noMargins(T v) {
+        ViewGroup.LayoutParams p = v.getLayoutParams();
+        if (p instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) p;
+            m.leftMargin = m.topMargin = m.rightMargin = m.bottomMargin = 0;
+            v.setLayoutParams(p);
+        }
+        return v;
+    }
+
+    public static LinearLayout.LayoutParams lp(int w, int h) {
+        return new LinearLayout.LayoutParams(w, h);
+    }
+
+    public static LinearLayout.LayoutParams matchWrap() {
+        return lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    public static LinearLayout.LayoutParams weight(float w) {
+        LinearLayout.LayoutParams p = lp(0, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.weight = w;
+        return p;
+    }
+
+    public static LinearLayout column(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    public static LinearLayout row(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        return l;
+    }
+
+    /** Padded glass card. */
+    public static LinearLayout card(Context c) {
+        LinearLayout l = column(c);
+        l.setBackground(cardBg(c));
+        l.setElevation(dp(c, DARK ? 4 : 2));
+        int p = dp(c, 18);
+        l.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.bottomMargin = dp(c, 14);
+        l.setLayoutParams(lp);
+        return l;
+    }
+
+    public static TextView text(Context c, String s, float sizeSp, int color,
+                                boolean bold) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(sizeSp);
+        t.setTextColor(color);
+        t.setIncludeFontPadding(false);
+        t.setLineSpacing(dp(c, 3), 1.05f);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    public static TextView title(Context c, String s) {
+        TextView t = text(c, s, 30, TEXT, true);
+        t.setLetterSpacing(CurrencyScreen.arabic() ? 0f : -0.01f);
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.bottomMargin = dp(c, 4);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    public static TextView subtitle(Context c, String s) {
+        TextView t = text(c, s, 14, MUTED, false);
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.bottomMargin = dp(c, 18);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    public static TextView sectionLabel(Context c, String s) {
+        TextView t = text(c, s.toUpperCase(), 12, TEAL, true);
+        t.setLetterSpacing(CurrencyScreen.arabic() ? 0f : 0.14f);
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.topMargin = dp(c, 8);
+        lp.bottomMargin = dp(c, 10);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    public static Button button(Context c, String label, boolean primary) {
+        Button b = new Button(c);
+        b.setText(label);
+        b.setTextSize(15);
+        b.setAllCaps(false);
+        singleLine(b);   // one line always; ellipsize only as last resort
+        b.setMinWidth(0);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextColor(primary ? ON_ACCENT : TEXT);
+        if (primary) {
+            StateListDrawable s = new StateListDrawable();
+            s.addState(new int[]{android.R.attr.state_pressed},
+                    shape(ACCENT_1, 16, c));
+            s.addState(new int[]{}, accentGradient(c, 16));
+            b.setBackground(s);
+        } else {
+            b.setBackground(pressable(c, CARD2, pressedFill(), 16));
+        }
+        // Slightly tighter sides at large font so labels keep room;
+        // minHeight (never fixed height) grows with the text.
+        int side = dp(c, largeFont(c) ? 13 : 16);
+        b.setPadding(side, dp(c, 12), side, dp(c, 12));
+        b.setMinHeight(dp(c, Math.max(52,
+                LayoutLogic.minControlHeightDp(fontScale(c)) + 8)));
+        b.setStateListAnimator(null);
+        pressFeedback(b);
+        return b;
+    }
+
+    public static Button chip(Context c, String label, boolean selected) {
+        Button b = new Button(c);
+        b.setText(label);
+        styleChip(b, selected);
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        singleLine(b);   // the v4 fix: a chip label can never wrap/crush
+        int side = dp(c, largeFont(c) ? 12 : 15);
+        b.setPadding(side, dp(c, 7), side, dp(c, 7));
+        b.setMinHeight(dp(c, LayoutLogic.minControlHeightDp(fontScale(c))));
+        b.setMinWidth(0);
+        b.setStateListAnimator(null);
+        LinearLayout.LayoutParams lp = lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(dp(c, 8));
+        b.setLayoutParams(lp);
+        pressFeedback(b);
+        return b;
+    }
+
+    /** (Re)paint a chip's selected state in place — no rebuild needed. */
+    public static void styleChip(Button b, boolean selected) {
+        Context c = b.getContext();
+        b.setTextColor(selected ? ON_ACCENT : MUTED);
+        if (selected) {
+            StateListDrawable s = new StateListDrawable();
+            s.addState(new int[]{android.R.attr.state_pressed},
+                    shape(ACCENT_1, 999, c));
+            s.addState(new int[]{}, accentGradient(c, 999));
+            b.setBackground(s);
+        } else {
+            b.setBackground(pressable(c, CARD, pressedFill(), 999));
+        }
+    }
+
+    public static Button iconBtn(Context c, String glyph, int color) {
+        Button b = new Button(c);
+        b.setText(glyph);
+        b.setTextSize(17);
+        b.setAllCaps(false);
+        singleLine(b);
+        b.setTextColor(color);
+        b.setBackground(pressable(c, CARD, pressedFill(), R_CONTROL));
+        b.setPadding(0, 0, 0, 0);
+        b.setMinWidth(dp(c, 44));
+        b.setMinHeight(dp(c, 44));
+        b.setStateListAnimator(null);
+        pressFeedback(b);
+        return b;
+    }
+
+    public static EditText input(Context c, String hint, boolean multiline) {
+        EditText e = new EditText(c);
+        e.setHint(hint);
+        e.setHintTextColor(FAINT);
+        e.setTextColor(TEXT);
+        e.setTextSize(16);
+        e.setIncludeFontPadding(false);
+        e.setMinWidth(0);   // may shrink beside a button; text scrolls
+        e.setBackground(glassBg(c, R_CONTROL));
+        tintEditText(e);
+        int p = dp(c, 14);
+        e.setPadding(p, dp(c, 12), p, dp(c, 12));
+        if (multiline) {
+            e.setInputType(InputType.TYPE_CLASS_TEXT
+                    | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            e.setGravity(Gravity.TOP | Gravity.START);
+            e.setMinLines(6);
+        } else {
+            e.setInputType(InputType.TYPE_CLASS_TEXT
+                    | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            e.setSingleLine(true);
+        }
+        return e;
+    }
+
+    /** Themed cursor, selection highlight and handles. */
+    public static void tintEditText(EditText e) {
+        e.setHighlightColor((TEAL & 0x00FFFFFF) | 0x59000000);
+        if (android.os.Build.VERSION.SDK_INT < 29) return;
+        android.graphics.drawable.Drawable[] d = {e.getTextCursorDrawable(),
+                e.getTextSelectHandle(), e.getTextSelectHandleLeft(),
+                e.getTextSelectHandleRight()};
+        for (int i = 0; i < d.length; i++) {
+            if (d[i] == null) continue;
+            d[i] = d[i].mutate();
+            d[i].setTint(TEAL);
+        }
+        if (d[0] != null) e.setTextCursorDrawable(d[0]);
+        if (d[1] != null) e.setTextSelectHandle(d[1]);
+        if (d[2] != null) e.setTextSelectHandleLeft(d[2]);
+        if (d[3] != null) e.setTextSelectHandleRight(d[3]);
+    }
+
+    // ---- Sliding selection (segmented controls) ----
+    // Screens rebuild on rerender, so the last selected rect is kept
+    // per key and the pill slides from it inside the new row.
+    private static final java.util.HashMap<String, android.graphics.Rect>
+            SEL_RECT = new java.util.HashMap<>();
+    private static final java.util.HashMap<String, android.animation.ValueAnimator>
+            SEL_ANIM = new java.util.HashMap<>();
+    private static final java.util.HashMap<String, Long>
+            SEL_ARMED = new java.util.HashMap<>();
+
+    /** Call from the tap handler; only tapped changes slide. */
+    public static void armSelector(String key) {
+        SEL_ARMED.put(key, android.os.SystemClock.uptimeMillis());
+    }
+
+    /**
+     * Slide {@code sel}'s own background from the previous selection to
+     * {@code sel}; {@code idle} is shown under it meanwhile. 200ms
+     * ease-out, retargets from the current position on rapid taps.
+     */
+    public static void slideSelector(final ViewGroup row, final String key,
+            final View sel, final android.graphics.drawable.Drawable idle) {
+        row.getViewTreeObserver().addOnPreDrawListener(
+                new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                row.getViewTreeObserver().removeOnPreDrawListener(this);
+                runSlide(row, key, sel, idle);
+                return true;
+            }
+        });
+        row.invalidate();
+    }
+
+    private static void runSlide(final ViewGroup row, final String key,
+            final View sel, final android.graphics.drawable.Drawable idle) {
+        android.animation.ValueAnimator old = SEL_ANIM.remove(key);
+        if (old != null) old.cancel();
+        final android.graphics.Rect to = new android.graphics.Rect(
+                sel.getLeft(), sel.getTop(), sel.getRight(), sel.getBottom());
+        android.graphics.Rect prev = SEL_RECT.get(key);
+        final android.graphics.Rect cur = new android.graphics.Rect(
+                prev == null ? to : prev);
+        SEL_RECT.put(key, cur);
+        Long armed = SEL_ARMED.remove(key);
+        final android.graphics.drawable.Drawable pill = sel.getBackground();
+        if (armed == null || pill == null || cur.equals(to)
+                || android.os.SystemClock.uptimeMillis() - armed > 600L
+                || Motion.reducedMotion(row.getContext())) {
+            cur.set(to);
+            return;
+        }
+        final android.graphics.Rect from = new android.graphics.Rect(cur);
+        final android.graphics.drawable.Drawable base = row.getBackground();
+        final android.graphics.drawable.Drawable slide =
+                new android.graphics.drawable.Drawable() {
+            @Override public void draw(android.graphics.Canvas cv) {
+                if (base != null) {
+                    base.setBounds(getBounds());
+                    base.draw(cv);
+                }
+                pill.setBounds(cur);
+                pill.draw(cv);
+            }
+            @Override public void setAlpha(int a) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+            @Override public int getOpacity() {
+                return android.graphics.PixelFormat.TRANSLUCENT;
+            }
+        };
+        final TextView label = sel instanceof TextView ? (TextView) sel : null;
+        final int color = label != null ? label.getCurrentTextColor() : 0;
+        sel.setBackground(idle);
+        row.setBackground(slide);
+        final android.animation.ValueAnimator va =
+                android.animation.ValueAnimator.ofFloat(0f, 1f);
+        va.setDuration(200L);
+        va.setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f));
+        va.addUpdateListener(an -> {
+            float f = (Float) an.getAnimatedValue();
+            cur.set(Math.round(from.left + (to.left - from.left) * f),
+                    Math.round(from.top + (to.top - from.top) * f),
+                    Math.round(from.right + (to.right - from.right) * f),
+                    Math.round(from.bottom + (to.bottom - from.bottom) * f));
+            // Stay readable until the pill is underneath.
+            if (label != null && sel.getBackground() == idle) {
+                label.setTextColor(f < 0.5f ? TEXT : color);
+            }
+            slide.invalidateSelf();
+            row.invalidate();
+        });
+        va.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                if (row.getBackground() == slide) row.setBackground(base);
+                // Untouched since we swapped it: hand the pill back.
+                if (sel.getBackground() == idle) {
+                    sel.setBackground(pill);
+                    if (label != null) label.setTextColor(color);
+                }
+            }
+        });
+        SEL_ANIM.put(key, va);
+        va.start();
+    }
+
+    /** Unselected chip look, for slideSelector. */
+    public static android.graphics.drawable.Drawable chipIdle(Context c) {
+        return pressable(c, CARD, pressedFill(), 999);
+    }
+
+    public static View spacer(Context c, int heightDp) {
+        View v = new View(c);
+        v.setLayoutParams(lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, heightDp)));
+        return v;
+    }
+
+    /**
+     * Horizontal flex spacer for a row (pushes siblings apart).
+     * Height is pinned to 1dp on purpose: a plain View with
+     * WRAP_CONTENT height measures to the full AT_MOST spec size
+     * (View.getDefaultSize), so `new View(c)` + weight() in a row
+     * silently expands the row to the whole viewport height and
+     * pushes everything below it off-screen — the V4.4.3 task
+     * editor bug (header chips centred mid-screen, body below
+     * the fold). Never use a bare View with weight() in a row.
+     */
+    public static View flexSpacer(Context c) {
+        View v = new View(c);
+        v.setLayoutParams(new LinearLayout.LayoutParams(0, dp(c, 1), 1f));
+        return v;
+    }
+
+    public static View divider(Context c) {
+        View v = new View(c);
+        v.setBackgroundColor(DARK ? Theme.DARK_DIVIDER : Theme.LIGHT_DIVIDER);
+        LinearLayout.LayoutParams lp = lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.max(1, dp(c, 1)));
+        lp.topMargin = dp(c, 12);
+        lp.bottomMargin = dp(c, 12);
+        v.setLayoutParams(lp);
+        return v;
+    }
+
+    /**
+     * Vertical flex spacer: pinned 0 height + weight, so in a
+     * viewport-height LinearLayout it absorbs spare height and
+     * collapses to exactly 0 when content is taller (plain-flow
+     * stacks then scroll; children can never overlap). Never use
+     * a bare View with WRAP_CONTENT height as a spacer — it claims
+     * the full AT_MOST spec (task-editor bug, V4.4.4).
+     */
+    public static View vFlexSpacer(Context c) {
+        View v = new View(c);
+        v.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        return v;
+    }
+
+
+    /** Space between the Back circle and the screen title, on every tool. */
+    static final int BACK_GAP_DP = 16;
+
+    /**
+     * Header space for the floating Back button (BackButtonOverlay),
+     * which is drawn over this spot and stays put while the page scrolls.
+     */
+    static View backButton(final MainActivity a, boolean onSky) {
+        View space = new View(a);
+        LinearLayout.LayoutParams lp = lp(dp(a, 44), dp(a, 44));
+        lp.gravity = Gravity.TOP;
+        space.setLayoutParams(lp);
+        space.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return space;
+    }
+
+    /** Back button + screen title on one line. */
+    static LinearLayout toolHeader(MainActivity a, View title) {
+        LinearLayout head = row(a);
+        head.setClipChildren(false);
+        // Back sits on the side its arrow points to, on any screen.
+        head.setLayoutDirection(CurrencyScreen.arabic()
+                ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        head.addView(backButton(a, false));
+        title.setPaddingRelative(dp(a, BACK_GAP_DP), 0, 0, 0);
+        head.addView(title, weight(1f));
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.bottomMargin = dp(a, 10);
+        head.setLayoutParams(lp);
+        return head;
+    }
+
+    /** Scroll page over the gradient with standard padding. */
+    public static ScrollView page(Context c, LinearLayout inner) {
+        ScrollView sv = new ScrollView(c);
+        sv.setFillViewport(true);
+        sv.setBackground(bgGradient());
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setClipChildren(false);
+        inner.setClipChildren(false);
+        inner.setPadding(dp(c, 20), dp(c, 22), dp(c, 20), dp(c, 30));
+        sv.addView(inner, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        return sv;
+    }
+
+    /** Designed empty state: tinted icon circle + centred line. */
+    public static LinearLayout emptyState(Context c, String icon, String msg) {
+        LinearLayout box = column(c);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(c, 16), dp(c, 24), dp(c, 16), dp(c, 24));
+        box.setLayoutParams(matchWrap());
+        LinearLayout circle = column(c);
+        circle.setGravity(Gravity.CENTER);
+        circle.setBackground(glassTint(c, 999, TEAL));
+        circle.addView(Icons.make(c, icon, TEAL, 30));
+        LinearLayout.LayoutParams clp = lp(dp(c, 68), dp(c, 68));
+        clp.bottomMargin = dp(c, 14);
+        box.addView(circle, clp);
+        TextView t = text(c, msg, 15, MUTED, false);
+        t.setGravity(Gravity.CENTER);
+        box.addView(t, matchWrap());
+        return box;
+    }
+}
