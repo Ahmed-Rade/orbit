@@ -2,6 +2,7 @@ package com.ahmed.zenallinone;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -9,7 +10,9 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -27,6 +30,22 @@ final class CurrencyRepo {
     private static long lastTry, blockedUntil;
     private static boolean busy;
     private static final List<Runnable> waiting = new ArrayList<>();
+
+    private static final Set<Runnable> watchers = new LinkedHashSet<>();
+
+    /** Runs update after each new save, for as long as view is on screen. */
+    static void watch(View view, final Runnable update) {
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {
+                watchers.add(update);
+                update.run();
+            }
+            @Override public void onViewDetachedFromWindow(View v) {
+                watchers.remove(update);
+            }
+        });
+        if (view.isAttachedToWindow()) watchers.add(update);
+    }
 
     interface SeriesCallback { void done(List<Double> points); }
 
@@ -65,6 +84,7 @@ final class CurrencyRepo {
                 if (!t.rates.isEmpty() && online(store)) {
                     t.fetchedAt = System.currentTimeMillis();
                     store.putString(K_CACHE, t.encode());
+                    for (Runnable w : new ArrayList<>(watchers)) w.run();
                 }
                 List<Runnable> run = new ArrayList<>(waiting);
                 waiting.clear();

@@ -14,6 +14,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
+import android.os.Handler;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -989,6 +991,9 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         super.onResume();
         TimerScreen.refreshReliabilityStatus();
         refreshIfChangedOutside();
+        CurrencyAuto.schedule(this);
+        rateHandler.removeCallbacks(rateTick);
+        rateTick.run();
         // Back from system settings: re-read the live statuses.
         if ("settings".equals(tab) && backTab == null && currentPage != null) {
             final int y = currentPage.getScrollY();
@@ -997,6 +1002,22 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             page.post(() -> page.scrollTo(0, y));
         }
     }
+
+    @Override
+    protected void onPause() {
+        rateHandler.removeCallbacks(rateTick);
+        super.onPause();
+    }
+
+    /** While Orbit is visible, look every 15 minutes for rates that are due. */
+    private final Handler rateHandler = new Handler(Looper.getMainLooper());
+    private final Runnable rateTick = new Runnable() {
+        @Override
+        public void run() {
+            CurrencyAuto.refreshIfDue(store);
+            rateHandler.postDelayed(this, 15 * 60_000L);
+        }
+    };
 
     /** Tasks/notes as last seen, to spot widget writes while away. */
     private String seenData;
@@ -1282,7 +1303,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 && Math.abs(currentPage.getTranslationX()) > 1f) {
             fadingOutPage = currentPage;
             Motion.to(currentPage, 0.3f,
-                    -direction * Math.max(1, content.getWidth()),
+                    mx(-direction * Math.max(1, content.getWidth())),
                     0f, 1f, MotionLogic.SWIPE_SETTLE);
         }
         refreshNav(true, true); // swipe settle: capsule synced (V4.3.4)
@@ -1306,6 +1327,14 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 render(b, animate, direction, enterOffsetPx, false);
             }
         });
+    }
+
+    /**
+     * In Arabic the dock is mirrored, so swipe input and page motion are too.
+     * All swipe math stays in reading order; only screen values pass here.
+     */
+    private float mx(float x) {
+        return TabSwipeLogic.mirror(x, CurrencyScreen.arabic());
     }
 
     // ---- v4.3 slow-swipe page preview ----
@@ -1489,15 +1518,15 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         if (currentPage != null) {
             float tx = Math.max(-width, Math.min(width,
                     previewBaseTx + shown));
-            currentPage.setTranslationX(tx);
+            currentPage.setTranslationX(mx(tx));
             currentPage.setAlpha(1f - 0.22f * p);
             float scale = 1f - 0.015f * p;
             currentPage.setScaleX(scale);
             currentPage.setScaleY(scale);
         }
         if (previewPage != null) {
-            previewPage.setTranslationX(TabSwipeLogic.previewOffsetPx(
-                    shown, width, previewDirection));
+            previewPage.setTranslationX(mx(TabSwipeLogic.previewOffsetPx(
+                    shown, width, previewDirection)));
             previewPage.setAlpha(TabSwipeLogic.previewAlpha(p));
             float scale = TabSwipeLogic.previewScale(p);
             previewPage.setScaleX(scale);
@@ -1512,16 +1541,16 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         if (previewSettleOldPage != null) {
             float tx = Math.max(-width, Math.min(width,
                     previewBaseTx + pos));
-            previewSettleOldPage.setTranslationX(tx);
+            previewSettleOldPage.setTranslationX(mx(tx));
             previewSettleOldPage.setAlpha(1f - 0.22f * p);
             float scale = 1f - 0.015f * p;
             previewSettleOldPage.setScaleX(scale);
             previewSettleOldPage.setScaleY(scale);
         }
         if (previewSettleNewPage != null) {
-            previewSettleNewPage.setTranslationX(
+            previewSettleNewPage.setTranslationX(mx(
                     TabSwipeLogic.previewOffsetPx(pos, width,
-                            previewSettleDirection));
+                            previewSettleDirection)));
             previewSettleNewPage.setAlpha(TabSwipeLogic.previewAlpha(p));
             float scale = TabSwipeLogic.previewScale(p);
             previewSettleNewPage.setScaleX(scale);
@@ -1779,7 +1808,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                     : Math.min(Math.round(content.getWidth() * 0.25f), Ui.dp(this, 120));
             if (offset <= 0) offset = Ui.dp(this, 64);
             page.setAlpha(0.25f);
-            page.setTranslationX(direction * offset);
+            page.setTranslationX(mx(direction * offset));
             // enterOffsetPx > 0 only from goTabSwipe's fast-fling
             // fallback: that enter is a swipe settle (V4.3 weight,
             // V4.3.2). Tap/sub-screen enters keep SNAPPY speed.
@@ -2546,7 +2575,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
 
         private float dragDx(MotionEvent ev) {
             int idx = ev.findPointerIndex(activePointerId);
-            return idx < 0 ? 0f : ev.getX(idx) - downX;
+            return idx < 0 ? 0f : mx(ev.getX(idx) - downX);
         }
 
         private int pageWidth() {
@@ -2570,7 +2599,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             }
             if (currentPage != null) {
                 Motion.cancel(currentPage);
-                dragBaseTx = currentPage.getTranslationX();
+                dragBaseTx = mx(currentPage.getTranslationX());
             } else {
                 dragBaseTx = 0f;
             }
@@ -2621,7 +2650,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 tracker.computeCurrentVelocity(1000);
                 jelly = Math.max(jelly, LayoutLogic.jellyFromVelocity(
                         LayoutLogic.pillVelForRelease(
-                                tracker.getXVelocity(activePointerId),
+                                mx(tracker.getXVelocity(activePointerId)),
                                 width)));
             }
             applyPill(pillPosTabs, jelly);
@@ -2632,7 +2661,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             float velocityX = 0f;
             if (tracker != null) {
                 tracker.computeCurrentVelocity(1000);
-                velocityX = tracker.getXVelocity(activePointerId);
+                velocityX = mx(tracker.getXVelocity(activePointerId));
             }
             int width = pageWidth();
             int idx = ev.findPointerIndex(activePointerId);
@@ -2708,7 +2737,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             }
             commitInProgress = true;
             fadingOutPage = page; // render() adopts + drops it
-            Motion.to(page, 0.3f, -direction * width, 0f, 1f,
+            Motion.to(page, 0.3f, mx(-direction * width), 0f, 1f,
                     MotionLogic.SWIPE_SETTLE);
             goTabSwipe(targetTab, direction);
         }
@@ -2796,7 +2825,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                         }
                         if (currentPage != null) {
                             Motion.cancel(currentPage);
-                            previewBaseTx = currentPage.getTranslationX();
+                            previewBaseTx = mx(currentPage.getTranslationX());
                         } else {
                             previewBaseTx = 0f;
                         }
@@ -2806,7 +2835,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                                     ? tabIndex() : pillPosTabs;
                         }
                         // Schedule preview on the lock move itself.
-                        float dx = ev.getX(idx) - downX;
+                        float dx = mx(ev.getX(idx) - downX);
                         int pageWidth = contentPageWidth();
                         float shown = displayedDragOffset(dx, pageWidth);
                         updatePreviewDrag(dx, shown, pageWidth);
@@ -2853,7 +2882,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             if (navPill == null || Float.isNaN(pillAnchorPos)) return;
             int idx = ev.findPointerIndex(activePointerId);
             if (idx < 0) return;
-            float dx = ev.getX(idx) - downX;
+            float dx = mx(ev.getX(idx) - downX);
             // Same shared mapping as content route (v4.2.1).
             int width = navContentWidth();
             pillPosTabs = LayoutLogic.pillPosForDrag(
@@ -2863,7 +2892,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 tracker.computeCurrentVelocity(1000);
                 jelly = Math.max(jelly, LayoutLogic.jellyFromVelocity(
                         LayoutLogic.pillVelForRelease(
-                                tracker.getXVelocity(activePointerId),
+                                mx(tracker.getXVelocity(activePointerId)),
                                 width)));
             }
             applyPill(pillPosTabs, jelly);
@@ -2877,12 +2906,12 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
 
         private void finishDockDrag(MotionEvent ev) {
             int idx = ev.findPointerIndex(activePointerId);
-            float dx = idx < 0 ? 0f : ev.getX(idx) - downX;
+            float dx = idx < 0 ? 0f : mx(ev.getX(idx) - downX);
             float dy = idx < 0 ? 0f : ev.getY(idx) - downY;
             float velocityX = 0f;
             if (tracker != null) {
                 tracker.computeCurrentVelocity(1000);
-                velocityX = tracker.getXVelocity(activePointerId);
+                velocityX = mx(tracker.getXVelocity(activePointerId));
             }
             TabSwipeLogic.Decision decision = TabSwipeLogic.decideDock(
                     dx, dy, velocityX, navContentWidth(), tabIndex(),

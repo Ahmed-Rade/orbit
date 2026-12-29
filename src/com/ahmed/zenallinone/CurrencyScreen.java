@@ -52,6 +52,7 @@ public final class CurrencyScreen {
     public static Runnable build(final MainActivity a, LinearLayout root) {
         final Page p = new Page(a, root);
         p.create();
+        CurrencyRepo.watch(root, p::update);
         if (CurrencyRepo.online(a.store) && CurrencyLogic.needsAutoRefresh(
                 CurrencyRepo.cached(a.store), System.currentTimeMillis())) {
             p.fetch(false);
@@ -174,6 +175,7 @@ public final class CurrencyScreen {
                 boolean on = !CurrencyRepo.online(a.store);
                 a.store.putString(CurrencyRepo.K_ONLINE, on ? "1" : "0");
                 error = "";
+                CurrencyAuto.schedule(a);
                 update();
                 if (on) fetch(false);
             });
@@ -444,6 +446,7 @@ public final class CurrencyScreen {
             note.setText(s);
         };
         show.run();
+        CurrencyRepo.watch(card, show);
         if (CurrencyRepo.online(a.store) && CurrencyLogic.needsAutoRefresh(
                 CurrencyRepo.cached(a.store), System.currentTimeMillis())) {
             CurrencyRepo.refresh(a.store, show);

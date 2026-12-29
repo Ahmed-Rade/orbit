@@ -228,7 +228,8 @@ public final class CalendarScreen {
             pendingSlide = 0;
             pendingSlideVel = 0f;
             float offsetDp = 80f + Math.min(50f, velDp / 30f);
-            body.setTranslationX(dir * Ui.dp(a, offsetDp));
+            body.setTranslationX(TabSwipeLogic.mirror(
+                    dir * Ui.dp(a, offsetDp), CurrencyScreen.arabic()));
             body.setAlpha(0f);
             Motion.to(body, 1f, 0f, 0f, Float.NaN,
                     velDp > 700f ? MotionLogic.SNAPPY : MotionLogic.GENTLE);
@@ -239,7 +240,8 @@ public final class CalendarScreen {
             int dir = pendingModeAnim;
             pendingModeAnim = 0;
             body.setAlpha(0f);
-            body.setTranslationX(dir * Ui.dp(a, 28));
+            body.setTranslationX(TabSwipeLogic.mirror(
+                    dir * Ui.dp(a, 28), CurrencyScreen.arabic()));
             body.setTranslationY(Ui.dp(a, 10));
             body.setScaleX(0.985f);
             body.setScaleY(0.985f);

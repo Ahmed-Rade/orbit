@@ -72,6 +72,14 @@ public final class TabSwipeLogic {
         return ax > ay ? Lock.HORIZONTAL : Lock.VERTICAL;
     }
 
+    /**
+     * Converts between screen x (offsets, velocities) and reading-order x,
+     * where negative always means "toward the next item". Its own inverse.
+     */
+    public static float mirror(float x, boolean rtl) {
+        return rtl ? -x : x;
+    }
+
     /** True if a tab exists in the direction the finger is dragging. */
     public static boolean canMove(float dx, int index, int count) {
         if (count <= 1 || dx == 0f) return false;

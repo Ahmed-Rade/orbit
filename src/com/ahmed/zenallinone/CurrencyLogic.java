@@ -25,7 +25,7 @@ public final class CurrencyLogic {
     public static boolean excluded(String code) { return "ILS".equals(code); }
     public static final String SRC_FRANKFURTER = "Frankfurter";
     public static final String SRC_ER = "ExchangeRate-API";
-    public static final long AUTO_REFRESH_MS = 12 * 3600_000L;
+    public static final long AUTO_REFRESH_MS = 5 * 3600_000L;
     public static final long MANUAL_GAP_MS = 60_000L;
     public static final long BACKOFF_429_MS = 20 * 60_000L;
     public static final long STALE_MS = 48 * 3600_000L;
@@ -286,8 +286,8 @@ public final class CurrencyLogic {
         s("failed", "Couldn't get new rates. Check your connection and try again.",
                 "تعذّر جلب أسعار جديدة. تحقّق من الاتصال وحاول مجدداً.");
         s("wait", "Just checked. Try again in a little while.", "تم التحقق للتو. حاول بعد قليل.");
-        s("cadence", "Sources publish about once a day. Orbit checks when your saved copy is over 12 hours old, or when you tap Refresh.",
-                "تنشر المصادر الأسعار نحو مرة يومياً. يتحقق Orbit عندما يمضي على النسخة المحفوظة 12 ساعة، أو عند الضغط على تحديث.");
+        s("cadence", "Sources publish about once a day. Orbit checks every 5 hours while this is on (Android may delay it in the background), or when you tap Refresh.",
+                "تنشر المصادر الأسعار نحو مرة يومياً. يتحقق Orbit كل 5 ساعات ما دام هذا الخيار مفعّلاً (وقد يؤخّر Android ذلك في الخلفية)، أو عند الضغط على تحديث.");
         s("syp", "Syrian pound: low reliability. Free feeds can differ from the official and street rates by more than 10%. Check a local source before exchanging. Shown in new pounds (100 old = 1 new).",
                 "الليرة السورية: موثوقية منخفضة. قد تختلف الأسعار المجانية عن السعر الرسمي وسعر السوق بأكثر من 10%. راجع مصدراً محلياً قبل الصرف. الأسعار بالليرة الجديدة (100 قديمة = 1 جديدة).");
         s("sypOld", "This source sent old pounds; Orbit divided by 100.",
