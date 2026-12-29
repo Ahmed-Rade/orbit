@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base theme. Window background is a neutral dark (pre-Theme.apply
+         splash); MainActivity paints the themed gradient and bar colors
+         from Ui at runtime for both light and dark. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0A0F1E</item>
+        <item name="android:statusBarColor">#0A0F1E</item>
+        <item name="android:navigationBarColor">#0C1322</item>
+        <item name="android:colorAccent">#2DD4BF</item>
+        <item name="android:textColorPrimary">#F4F7FA</item>
+        <item name="android:textColorSecondary">#A7B4C4</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+
+    <!-- Date/TimePickerDialog themes; pick via GlassDialog.pickerTheme(). -->
+    <style name="PickerThemeDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">#141D2E</item>
+        <item name="android:colorAccent">#2DD4BF</item>
+        <item name="android:colorControlActivated">#2DD4BF</item>
+        <item name="android:textColorPrimary">#F4F7FA</item>
+        <item name="android:textColorSecondary">#A7B4C4</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+
+    <style name="PickerThemeLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:colorAccent">#0F766E</item>
+        <item name="android:colorControlActivated">#0F766E</item>
+        <item name="android:textColorPrimary">#14201D</item>
+        <item name="android:textColorSecondary">#43554F</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
