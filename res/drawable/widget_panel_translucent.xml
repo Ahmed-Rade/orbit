@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today quote/next panel, Translucent style (v4.3.2): 15% alpha,
+     lighter than the 35% row fill for the same coverage reason as
+     widget_panel.xml. Spec: WidgetStyleLogic.panelArgb. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="14dp" />
+    <solid android:color="@color/widget_panel_fill_translucent" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/widget_stroke" />
+</shape>
