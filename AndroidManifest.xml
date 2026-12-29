@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.ahmed.zenallinone"
+    android:versionCode="67"
+    android:versionName="0.9.0">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+
+    <!-- INTERNET is used by CurrencyRepo (after the user turns on live
+         rates) and by Weather (after the user opens it). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Weather: asked only when "My location" is tapped. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Alarm ringing (countdowns / high-priority tasks): full-screen intent
+         shows the alarm over the lock screen; exact-alarm is special access
+         the owner can grant in system settings, with inexact fallback. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <!-- Android 13+: granted on install, for alarm clock / calendar apps.
+         setAlarmClock throws without an exact-alarm permission. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Runtime permissions, requested ONLY when the owner opts in:
+         notifications when he first enables a reminder,
+         calendar only when he turns on phone-calendar sync. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v4 alarm reliability: ringing foreground service (mediaPlayback)
+         holds a bounded wake lock and rings even locked/backgrounded or
+         with notifications denied. Battery-optimization exemption is only
+         ever requested from Timer > Alarm reliability on the owner's tap. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+
+    <application
+        android:label="Orbit"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/AppTheme"
+        android:allowBackup="true"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Full-screen ringing alarm (countdown finish / high-priority task /
+             ringing calendar reminder). Launched only by Orbit's own
+             notifications/receivers; shows over lock screen. -->
+        <activity
+            android:name=".AlarmActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:theme="@style/AppTheme" />
+
+        <!-- Reminder alarms (explicit intents from Orbit itself) + boot /
+             time-change re-arm. Not exported: system broadcasts are still
+             delivered, other apps cannot spoof a ring. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Ringing alarm foreground service: started from the exact-alarm
+             broadcast, rings sound+vibration itself so countdowns/tasks
+             ring locked/backgrounded. -->
+        <service
+            android:name=".AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false" />
+
+        <!-- Home-screen widgets: Notes / Tasks / Today. -->
+        <receiver
+            android:name=".Widgets$NotesProvider"
+            android:exported="false"
+            android:label="Orbit Notes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_notes_info" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$TasksProvider"
+            android:exported="false"
+            android:label="Orbit Tasks">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tasks_info" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$TodayProvider"
+            android:exported="false"
+            android:label="Orbit Today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+        <!-- Tasks-widget checkbox: explicit PendingIntent from Orbit itself. -->
+        <receiver
+            android:name=".Widgets$CompleteTaskReceiver"
+            android:exported="false" />
+
+        <provider
+            android:name=".QuoteImageProvider"
+            android:authorities="com.ahmed.zenallinone.quoteimages"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
