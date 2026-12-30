@@ -5,11 +5,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.text.Layout;
@@ -102,32 +99,19 @@ public final class QuoteShare {
         Canvas c = new Canvas(bmp);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        // Rich diagonal gradient: navy -> deep teal -> violet.
-        p.setShader(new LinearGradient(0, 0, W, H,
-                new int[]{Color.parseColor("#0B1530"),
-                        Color.parseColor("#0A2E33"),
-                        Color.parseColor("#123B3A"),
-                        Color.parseColor("#241A4D")},
-                new float[]{0f, 0.45f, 0.72f, 1f},
-                Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, W, H, p);
-        p.setShader(null);
+        // Flat page background (dark palette in both app themes).
+        c.drawColor(Color.parseColor("#101312"));
 
-        // Soft glow circles.
-        glow(c, 180, 210, 460, Color.argb(120, 45, 212, 191));
-        glow(c, 960, 1080, 560, Color.argb(110, 139, 92, 246));
-        glow(c, 930, 160, 300, Color.argb(70, 96, 165, 250));
-
-        // Hairline glass border.
+        // Hairline border.
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2.5f);
-        p.setColor(Color.argb(70, 255, 255, 255));
+        p.setColor(Color.parseColor("#3A423E"));
         c.drawRoundRect(new RectF(36, 36, W - 36, H - 36), 44, 44, p);
         p.setStyle(Paint.Style.FILL);
 
         // Category label, top center, letterspaced.
         if (category.length() > 0) {
-            p.setColor(Color.parseColor("#2DD4BF"));
+            p.setColor(Color.parseColor("#7ED3C0"));
             p.setTextSize(34);
             p.setTypeface(Typeface.DEFAULT_BOLD);
             p.setTextAlign(Paint.Align.CENTER);
@@ -137,7 +121,7 @@ public final class QuoteShare {
         }
 
         // Decorative giant quote mark.
-        p.setColor(Color.argb(90, 45, 212, 191));
+        p.setColor(Color.parseColor("#004D40"));
         p.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
         p.setTextSize(300);
         p.setTextAlign(Paint.Align.CENTER);
@@ -145,7 +129,7 @@ public final class QuoteShare {
 
         // Quote body: serif italic, auto-shrinking to fit the middle band.
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        tp.setColor(Color.parseColor("#F4F7FA"));
+        tp.setColor(Color.parseColor("#E3E8E5"));
         tp.setTypeface(Typeface.create(Typeface.SERIF,
                 arabic ? Typeface.NORMAL : Typeface.ITALIC));
         int textWidth = W - 220;
@@ -183,15 +167,12 @@ public final class QuoteShare {
         float afterQuote = quoteTop + layout.getHeight();
 
         // Accent divider.
-        p.setShader(new LinearGradient(W / 2f - 70, 0, W / 2f + 70, 0,
-                Color.parseColor("#2DD4BF"), Color.parseColor("#A78BFA"),
-                Shader.TileMode.CLAMP));
+        p.setColor(Color.parseColor("#7ED3C0"));
         c.drawRoundRect(new RectF(W / 2f - 70, afterQuote + 46,
                 W / 2f + 70, afterQuote + 52), 3, 3, p);
-        p.setShader(null);
 
         // Author.
-        p.setColor(Color.parseColor("#C9B8FF"));
+        p.setColor(Color.parseColor("#AAB5AF"));
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setTextSize(author.length() > 42 ? 34 : 40);
         p.setTextAlign(Paint.Align.CENTER);
@@ -201,40 +182,29 @@ public final class QuoteShare {
         return bmp;
     }
 
-    private static void glow(Canvas c, float x, float y, float r, int color) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setShader(new RadialGradient(x, y, r,
-                new int[]{color, Color.TRANSPARENT},
-                new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(x, y, r, p);
-    }
-
-    /** Small orbit mark + "Orbit" wordmark along the bottom. */
+        /** Small orbit mark + "Orbit" wordmark along the bottom. */
     private static void drawWordmark(Canvas c) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float cy = H - 108;
         float cx = W / 2f - 92;
 
         // Planet.
-        p.setShader(new LinearGradient(cx - 22, cy - 22, cx + 22, cy + 22,
-                Color.parseColor("#2DD4BF"), Color.parseColor("#818CF8"),
-                Shader.TileMode.CLAMP));
+        p.setColor(Color.parseColor("#7ED3C0"));
         c.drawCircle(cx, cy, 21, p);
-        p.setShader(null);
 
         // Tilted orbit ring + satellite dot.
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(4f);
-        p.setColor(Color.argb(200, 167, 139, 250));
+        p.setColor(Color.parseColor("#8A968F"));
         c.save();
         c.rotate(-22f, cx, cy);
         c.drawOval(new RectF(cx - 46, cy - 16, cx + 46, cy + 16), p);
         c.restore();
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Color.parseColor("#FBBF24"));
+        p.setColor(Color.parseColor("#E8C17A"));
         c.drawCircle(cx + 40, cy - 18, 7, p);
 
-        p.setColor(Color.argb(220, 244, 247, 250));
+        p.setColor(Color.argb(220, 227, 232, 229));
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setTextSize(44);
         p.setTextAlign(Paint.Align.LEFT);

@@ -11,8 +11,7 @@ import android.content.res.Configuration;
  * and exercise this class on a plain JVM. apply() pushes the resolved
  * palette into Ui's mutable fields; every Ui factory then adapts.
  *
- * Contrast (WCAG): body TEXT and MUTED are >= 4.5:1 against BG in both
- * themes (dark ~17.8 / ~9.1, light ~15.5 / ~7.3); FAINT also clears 4.5.
+ * Flat role-based palette (no gradients); see REPORT.md for contrast.
  */
 public final class Theme {
     public static final int MODE_FOLLOW = 0;
@@ -21,69 +20,69 @@ public final class Theme {
 
     private static final String KEY = "theme_mode";
 
-    // ---- Dark palette (deep navy glass, teal/violet accents) ----
-    public static final int DARK_BG = 0xFF0A0F1E;
-    public static final int DARK_BG2 = 0xFF0C1322;
-    public static final int DARK_CARD = 0x18FFFFFF;   // ~9% white glass
-    public static final int DARK_CARD2 = 0x24FFFFFF;  // ~14% white glass
-    public static final int DARK_STROKE = 0x34FFFFFF; // hairline light
-    public static final int DARK_TEAL = 0xFF2DD4BF;
-    public static final int DARK_TEAL_DARK = 0xFF0B2E2A;
-    public static final int DARK_VIOLET = 0xFFA78BFA;
-    public static final int DARK_TEXT = 0xFFF4F7FA;
-    public static final int DARK_MUTED = 0xFFA7B4C4;
-    public static final int DARK_FAINT = 0xFF95A5BA;
-    public static final int DARK_RED = 0xFFF87171;
-    public static final int DARK_AMBER = 0xFFFBBF24;
-    public static final int DARK_GREEN = 0xFF34D399;
-    public static final int DARK_PINK = 0xFFF472B6;
-    public static final int DARK_BLUE = 0xFF60A5FA;
-    public static final int DARK_ON_ACCENT = 0xFF04211C;
-    public static final int DARK_ACCENT_1 = 0xFF14B8A6;
-    public static final int DARK_ACCENT_2 = 0xFF2DD4BF;
-    public static final int DARK_ACCENT_3 = 0xFF818CF8;
+    // ---- Dark palette (flat neutral surfaces, teal primary) ----
+    public static final int DARK_BG = 0xFF101312;
+    public static final int DARK_BG2 = 0xFF1C211E;
+    public static final int DARK_CARD = 0xFF171B19;   // ~9% white glass
+    public static final int DARK_CARD2 = 0xFF1C211E;  // ~14% white glass
+    public static final int DARK_STROKE = 0xFF3A423E; // hairline light
+    public static final int DARK_TEAL = 0xFF7ED3C0;
+    public static final int DARK_TEAL_DARK = 0xFF004D40;
+    public static final int DARK_VIOLET = 0xFFD0BCFF;
+    public static final int DARK_TEXT = 0xFFE3E8E5;
+    public static final int DARK_MUTED = 0xFFAAB5AF;
+    public static final int DARK_FAINT = 0xFFAAB5AF;
+    public static final int DARK_RED = 0xFFF2B8B5;
+    public static final int DARK_AMBER = 0xFFE8C17A;
+    public static final int DARK_GREEN = 0xFF8FD0A8;
+    public static final int DARK_PINK = 0xFFEDB1C9;
+    public static final int DARK_BLUE = 0xFFA8C7F0;
+    public static final int DARK_ON_ACCENT = 0xFF00382F;
+    public static final int DARK_ACCENT_1 = 0xFF6BBFAD;
+    public static final int DARK_ACCENT_2 = 0xFF7ED3C0;
+    public static final int DARK_ACCENT_3 = 0xFF7ED3C0;
     // V4.3.2 dock selected icon: brighter than TEAL so it pops
     // inside the capsule over busy content scrolling behind the
     // frosted dock (the owner: selected colours washed out). Same
     // value as WidgetStyleLogic.accentArgb(true), proven there.
-    public static final int DARK_DOCK_SELECTED = 0xFF99F6E4;
+    public static final int DARK_DOCK_SELECTED = 0xFFB9F0E2;
     // V4.3.5: dock unselected, bolder than MUTED. (V4.3.6:
     // washed selected icon was draw order — capsule elevation
     // composited it over the icon; see MainActivity navBar.)
-    public static final int DARK_DOCK_UNSELECTED = 0xFFD7E3F0;
+    public static final int DARK_DOCK_UNSELECTED = 0xFFAAB5AF;
 
-    // ---- Light palette (soft off-white, white glass, deep accents) ----
-    public static final int LIGHT_BG = 0xFFF4F7F5;
-    public static final int LIGHT_BG2 = 0xFFEDF3F0;
-    public static final int LIGHT_CARD = 0xC7FFFFFF;   // white glass
-    public static final int LIGHT_CARD2 = 0xE8FFFFFF;  // near-opaque white
-    public static final int LIGHT_STROKE = 0x2414201D; // hairline dark
-    public static final int LIGHT_TEAL = 0xFF0F766E;
-    public static final int LIGHT_TEAL_DARK = 0xFFCCFBF1;
-    public static final int LIGHT_VIOLET = 0xFF6D28D9;
-    public static final int LIGHT_TEXT = 0xFF14201D;
-    public static final int LIGHT_MUTED = 0xFF43554F;
-    public static final int LIGHT_FAINT = 0xFF5C6E68;
-    public static final int LIGHT_RED = 0xFFB91C1C;
-    public static final int LIGHT_AMBER = 0xFF92400E;
-    public static final int LIGHT_GREEN = 0xFF047857;
-    public static final int LIGHT_PINK = 0xFFBE185D;
-    public static final int LIGHT_BLUE = 0xFF1D4ED8;
+    // ---- Light palette (flat neutral surfaces, teal primary) ----
+    public static final int LIGHT_BG = 0xFFF7F8F7;
+    public static final int LIGHT_BG2 = 0xFFEEF1EF;
+    public static final int LIGHT_CARD = 0xFFFFFFFF;   // white glass
+    public static final int LIGHT_CARD2 = 0xFFEEF1EF;  // near-opaque white
+    public static final int LIGHT_STROKE = 0xFFD8DEDA; // hairline dark
+    public static final int LIGHT_TEAL = 0xFF00695C;
+    public static final int LIGHT_TEAL_DARK = 0xFFCDE8E1;
+    public static final int LIGHT_VIOLET = 0xFF6750A4;
+    public static final int LIGHT_TEXT = 0xFF141816;
+    public static final int LIGHT_MUTED = 0xFF5C6661;
+    public static final int LIGHT_FAINT = 0xFF5C6661;
+    public static final int LIGHT_RED = 0xFFB3261E;
+    public static final int LIGHT_AMBER = 0xFF855300;
+    public static final int LIGHT_GREEN = 0xFF2E6B45;
+    public static final int LIGHT_PINK = 0xFF9C3D62;
+    public static final int LIGHT_BLUE = 0xFF2D5C9E;
     public static final int LIGHT_ON_ACCENT = 0xFFFFFFFF;
-    public static final int LIGHT_ACCENT_1 = 0xFF0F766E;
-    public static final int LIGHT_ACCENT_2 = 0xFF0E7490;
-    public static final int LIGHT_ACCENT_3 = 0xFF6D28D9;
+    public static final int LIGHT_ACCENT_1 = 0xFF005247;
+    public static final int LIGHT_ACCENT_2 = 0xFF00695C;
+    public static final int LIGHT_ACCENT_3 = 0xFF00695C;
     // V4.3.2 dock selected icon (light): deeper than TEAL, same
     // value as WidgetStyleLogic.accentArgb(false).
-    public static final int LIGHT_DOCK_SELECTED = 0xFF022C22;
-    public static final int LIGHT_DOCK_UNSELECTED = 0xFF1E332C;
+    public static final int LIGHT_DOCK_SELECTED = 0xFF00201B;
+    public static final int LIGHT_DOCK_UNSELECTED = 0xFF5C6661;
 
     // Destructive fill: white label stays >= 4.5:1 in both themes.
-    public static final int DANGER = 0xFFDC2626;
-    public static final int DANGER_PRESSED = 0xFFB91C1C;
+    public static final int DANGER = 0xFFB3261E;
+    public static final int DANGER_PRESSED = 0xFF8C1D18;
     public static final int ON_DANGER = 0xFFFFFFFF;
-    public static final int DARK_DIVIDER = 0x1FFFFFFF;
-    public static final int LIGHT_DIVIDER = 0x1A14201D;
+    public static final int DARK_DIVIDER = 0xFF3A423E;
+    public static final int LIGHT_DIVIDER = 0xFFD8DEDA;
 
     private Theme() {}
 

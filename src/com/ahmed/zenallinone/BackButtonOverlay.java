@@ -2,16 +2,12 @@
 package com.ahmed.zenallinone;
 
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RadialGradient;
 import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
-import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.SystemClock;
@@ -224,20 +220,10 @@ final class BackButtonOverlay {
         private final RenderNode blurred; // null below API 31: static glass
         private boolean sky, dark, lit;
         private int base;
-        // Built once per look, not once per frame.
-        private Shader shadow, tint, glow, rim;
-        private int shaderKey = -1;
 
         Glass(MainActivity a) {
             super(a);
-            if (Build.VERSION.SDK_INT >= 31) {
-                blurred = new RenderNode("orbit-back-blur");
-                float radius = BLUR_DP * getResources().getDisplayMetrics().density;
-                blurred.setRenderEffect(RenderEffect.createBlurEffect(
-                        radius, radius, Shader.TileMode.CLAMP));
-            } else {
-                blurred = null;
-            }
+            blurred = null;   // flat theme: no backdrop blur
         }
 
         void setTone(boolean sky, boolean dark, int base) {
@@ -279,84 +265,17 @@ final class BackButtonOverlay {
         @Override protected void onDraw(Canvas c) {
             float d = getResources().getDisplayMetrics().density;
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 22 * d;
-            paint.setColor(0xFF000000);
-            boolean live = blurred != null && c.isHardwareAccelerated();
-            boolean night = sky || dark;
+                        boolean night = sky || dark;
 
-            int key = (getWidth() << 16 ^ getHeight()) << 4
-                    | (sky ? 8 : 0) | (dark ? 4 : 0) | (lit ? 2 : 0) | (live ? 1 : 0);
-            if (key != shaderKey) {
-                shaderKey = key;
-                shadow = tint = glow = rim = null;
-                circle.rewind();
-                circle.addCircle(cx, cy, r, Path.Direction.CW);
-            }
-
-            // Soft shadow, only outside the circle so the glass stays clear.
-            float outer = r + 6 * d, sy = cy + 1.5f * d;
+                        // Flat surface fill + 1dp control edge; lit while touched.
             paint.setStyle(Paint.Style.FILL);
-            if (shadow == null) shadow = new RadialGradient(cx, sy, outer,
-                    new int[] {0, 0, night ? 0x55000000 : 0x2A0B1220, 0},
-                    new float[] {0f, (r - 2 * d) / outer, r / outer, 1f},
-                    Shader.TileMode.CLAMP);
-            paint.setShader(shadow);
-            c.drawCircle(cx, sy, outer, paint);
-
-            if (live) {
-                c.save();
-                c.clipPath(circle); // the rim stroke covers the clip edge
-                c.translate(cx - r, cy - r);
-                c.drawRenderNode(blurred);
-                c.restore();
-            }
-
-            // Tint: thin over a live backdrop, denser when there is none.
-            int hi = sky ? 0x66273248 : dark ? 0x70384152 : 0x8CFFFFFF;
-            int lo = sky ? 0x80101828 : dark ? 0x8C1B212D : 0x59F1F4F9;
-            if (!live) {
-                hi |= 0xD9000000;
-                lo |= 0xC7000000;
-            }
-            if (tint == null) tint = new LinearGradient(0, cy - r, 0, cy + r, hi, lo,
-                    Shader.TileMode.CLAMP);
-            paint.setShader(tint);
+            paint.setColor(night ? (lit ? 0xFF242A27 : 0xFF171B19)
+                    : (lit ? 0xFFE4E9E6 : 0xFFFFFFFF));
             c.drawCircle(cx, cy, r, paint);
-
-            // Inner glow gathering at the edge, brighter while touched.
-            int glow = lit ? 0x66FFFFFF : night ? 0x30FFFFFF : 0x59FFFFFF;
-            if (this.glow == null) this.glow = new RadialGradient(cx, cy, r,
-                    new int[] {0, 0, glow},
-                    new float[] {0f, 0.66f, 1f}, Shader.TileMode.CLAMP);
-            paint.setShader(this.glow);
-            c.drawCircle(cx, cy, r, paint);
-
-            // Rim: light catches top-left and bounces off bottom-right.
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(1f, 1.2f * d));
-            if (rim == null) rim = new LinearGradient(cx - r, cy - r, cx + r, cy + r,
-                    new int[] {night ? 0xB3FFFFFF : 0xFFFFFFFF,
-                            night ? 0x1AFFFFFF : 0x240B1220,
-                            night ? 0x66FFFFFF : 0xE6FFFFFF},
-                    null, Shader.TileMode.CLAMP);
-            paint.setShader(rim);
-            c.drawCircle(cx, cy, r - 0.6f * d, paint);
-            if (!night) {
-                paint.setShader(null);
-                paint.setStrokeWidth(Math.max(1f, 0.5f * d));
-                paint.setColor(0x1F0B1220);
-                c.drawCircle(cx, cy, r, paint);
-            }
-
-            // Specular streak across the upper curve.
-            paint.setShader(null);
-            paint.setColor(night ? 0x59FFFFFF : 0xCCFFFFFF);
-            paint.setStrokeWidth(1.5f * d);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            float in = r - 3.5f * d;
-            arc.set(cx - in, cy - in, cx + in, cy + in);
-            c.drawArc(arc, 205f, 70f, false, paint);
-            paint.setStrokeCap(Paint.Cap.BUTT);
-            paint.setColor(0xFF000000); // shaders use the paint's alpha
+            paint.setStrokeWidth(Math.max(1f, d));
+            paint.setColor(night ? 0xFF8A968F : 0xFF6F7B75);
+            c.drawCircle(cx, cy, r - 0.5f * d, paint);
         }
     }
 }

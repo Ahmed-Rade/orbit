@@ -35,31 +35,31 @@ import java.util.Locale;
 public final class Ui {
     /** True when the dark palette is active (set by Theme.apply). */
     public static boolean DARK = true;
-    public static int BG = 0xFF0A0F1E;
-    public static int BG2 = 0xFF0C1322;
-    public static int CARD = 0x18FFFFFF;
-    public static int CARD2 = 0x24FFFFFF;
-    public static int STROKE = 0x34FFFFFF;
-    public static int TEAL = 0xFF2DD4BF;
-    public static int TEAL_DARK = 0xFF0B2E2A;
-    public static int VIOLET = 0xFFA78BFA;
-    public static int TEXT = 0xFFF4F7FA;
-    public static int MUTED = 0xFFA7B4C4;
-    public static int FAINT = 0xFF95A5BA;
-    public static int RED = 0xFFF87171;
-    public static int AMBER = 0xFFFBBF24;
-    public static int GREEN = 0xFF34D399;
-    public static int PINK = 0xFFF472B6;
-    public static int BLUE = 0xFF60A5FA;
+    public static int BG = 0xFF101312;
+    public static int BG2 = 0xFF1C211E;
+    public static int CARD = 0xFF171B19;
+    public static int CARD2 = 0xFF1C211E;
+    public static int STROKE = 0xFF3A423E;
+    public static int TEAL = 0xFF7ED3C0;
+    public static int TEAL_DARK = 0xFF004D40;
+    public static int VIOLET = 0xFFD0BCFF;
+    public static int TEXT = 0xFFE3E8E5;
+    public static int MUTED = 0xFFAAB5AF;
+    public static int FAINT = 0xFFAAB5AF;
+    public static int RED = 0xFFF2B8B5;
+    public static int AMBER = 0xFFE8C17A;
+    public static int GREEN = 0xFF8FD0A8;
+    public static int PINK = 0xFFEDB1C9;
+    public static int BLUE = 0xFFA8C7F0;
     /** Text/icon on the accent gradient (>=4.5:1 in both themes). */
-    public static int ON_ACCENT = 0xFF04211C;
-    public static int ACCENT_1 = 0xFF14B8A6;
-    public static int ACCENT_2 = 0xFF2DD4BF;
-    public static int ACCENT_3 = 0xFF818CF8;
+    public static int ON_ACCENT = 0xFF00382F;
+    public static int ACCENT_1 = 0xFF6BBFAD;
+    public static int ACCENT_2 = 0xFF7ED3C0;
+    public static int ACCENT_3 = 0xFF7ED3C0;
     /** Dock selected-icon colour (V4.3.2, set by Theme.apply). */
-    public static int DOCK_SELECTED = 0xFF99F6E4;
+    public static int DOCK_SELECTED = 0xFFB9F0E2;
     /** Dock unselected icon/label colour (V4.3.5, Theme). */
-    public static int DOCK_UNSELECTED = 0xFFD7E3F0;
+    public static int DOCK_UNSELECTED = 0xFFAAB5AF;
 
     // Shared corner radii (dp).
     public static final float R_CONTROL = 16;
@@ -383,21 +383,16 @@ public final class Ui {
         }
     }
 
-    /** Page gradient: deep navy (dark) / soft off-white mint-lilac (light). */
+    /** Flat page colour (name kept for callers). */
     public static GradientDrawable bgGradient() {
-        int[] colors = DARK
-                ? new int[]{0xFF101A33, 0xFF0A0F1E, 0xFF0A1420, 0xFF0D1024}
-                : new int[]{0xFFF7FAF8, 0xFFEFF5F1, 0xFFF3F0FA, 0xFFEAF3F0};
-        return new GradientDrawable(GradientDrawable.Orientation.TL_BR, colors);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(BG);
+        return g;
     }
 
-    /** Teal→violet accent gradient (Theme sets stops for ON_ACCENT contrast). */
+    /** Flat primary shape (name kept for callers). */
     public static GradientDrawable accentGradient(Context c, float radiusDp) {
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{ACCENT_1, ACCENT_2, ACCENT_3});
-        g.setCornerRadius(dp(c, radiusDp));
-        return g;
+        return shape(TEAL, radiusDp, c);
     }
 
     public static GradientDrawable shape(int fill, float radiusDp, Context c) {
@@ -410,26 +405,14 @@ public final class Ui {
     public static GradientDrawable cardBg(Context c) { return glassBg(c, R_CARD); }
 
     public static GradientDrawable glassBg(Context c, float radiusDp) {
-        int[] colors = DARK
-                ? new int[]{0x22FFFFFF, 0x10FFFFFF}
-                : new int[]{0xD9FFFFFF, 0xA8FFFFFF};
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, colors);
-        g.setCornerRadius(dp(c, radiusDp));
+        GradientDrawable g = shape(CARD, radiusDp, c);
         g.setStroke(Math.max(1, dp(c, 1)), STROKE);
         return g;
     }
 
     public static GradientDrawable glassTint(Context c, float radiusDp, int tint) {
-        int r = Color.red(tint), gr = Color.green(tint), b = Color.blue(tint);
-        int[] colors = DARK
-                ? new int[]{Color.argb(52, r, gr, b), 0x12FFFFFF}
-                : new int[]{Color.argb(38, r, gr, b), 0xB8FFFFFF};
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, colors);
-        g.setCornerRadius(dp(c, radiusDp));
-        g.setStroke(Math.max(1, dp(c, 1)),
-                Color.argb(DARK ? 90 : 110, r, gr, b));
+        GradientDrawable g = shape(CARD2, radiusDp, c);
+        g.setStroke(Math.max(1, dp(c, 1)), tint);
         return g;
     }
 
@@ -456,10 +439,8 @@ public final class Ui {
     public static StateListDrawable iconButtonBg(Context c, int tint,
                                                  float radiusDp) {
         int r = Color.red(tint), g = Color.green(tint), b = Color.blue(tint);
-        int fill = DARK ? 0xF21B2440 : 0xF7FFFFFF;
-        int pressed = DARK ? Color.argb(235, r / 3 + 18, g / 3 + 24, b / 3 + 44)
-                : Color.argb(255, 255 - (255 - r) / 4,
-                        255 - (255 - g) / 4, 255 - (255 - b) / 4);
+        int fill = CARD;
+        int pressed = pressedFill();
         GradientDrawable n = shape(fill, radiusDp, c);
         n.setStroke(Math.max(2, dp(c, 1.5f)),
                 Color.argb(DARK ? 200 : 190, r, g, b));
@@ -495,7 +476,7 @@ public final class Ui {
     /** Pressed-state fill that reads correctly in the current theme.
      *  V4.3: a touch deeper, matching the weightier press scale so
      *  the finger-down state is unmistakable on glass. */
-    static int pressedFill() { return DARK ? 0x4DFFFFFF : 0x2414201D; }
+    static int pressedFill() { return DARK ? 0xFF242A27 : 0xFFE4E9E6; }
 
     // ---- Animation helpers (V4.2: all delegate to Motion) ----
 
@@ -597,6 +578,45 @@ public final class Ui {
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
         return l;
+    }
+
+    /** Settings card: the standard card on a tinted, stroked surface. */
+    public static LinearLayout settingsCard(Context c, int tint) {
+        LinearLayout l = card(c);
+        l.setBackground(glassTint(c, R_CARD, tint));
+        return l;
+    }
+
+    /**
+     * Shared Settings card header: 54dp icon circle, title, muted
+     * subtitle. Title and subtitle wrap freely — never truncated, so
+     * large font shows the full text (Backup/Widgets subtitles run
+     * past two lines). Returns the row so callers can append a
+     * trailing edit icon or chevron. Mirrors in RTL (end margin).
+     */
+    public static LinearLayout settingsHeader(Context c, String icon, int tint,
+                                              String title, String subtitle) {
+        LinearLayout head = row(c);
+        LinearLayout circle = column(c);
+        circle.setGravity(Gravity.CENTER);
+        circle.setBackground(glassTint(c, 999, tint));
+        circle.addView(Icons.make(c, icon, tint, 26));
+        LinearLayout.LayoutParams clp = lp(dp(c, 54), dp(c, 54));
+        clp.setMarginEnd(dp(c, 16));
+        head.addView(circle, clp);
+        LinearLayout mid = column(c);
+        TextView name = text(c, title, 16, TEXT, true);
+        mid.addView(name);
+        TextView body = text(c, subtitle, 14, MUTED, false);
+        body.setPadding(0, dp(c, 3), 0, 0);
+        mid.addView(body);
+        head.addView(mid, weight(1f));
+        return head;
+    }
+
+    /** The icon view inside a {@link #settingsHeader} row. */
+    public static View headerIcon(LinearLayout head) {
+        return ((ViewGroup) head.getChildAt(0)).getChildAt(0);
     }
 
     /** Padded glass card. */

@@ -522,10 +522,10 @@ public final class GlassDialog {
 
     // Near-opaque menu glass (readable over any card, both themes;
     // the old translucent glassBg let the note bleed through).
-    static final int MENU_BG_TOP_LIGHT = 0xF7FFFFFF;
-    static final int MENU_BG_BOT_LIGHT = 0xEDF2F5F2;
-    static final int MENU_BG_TOP_DARK = 0xF2233049;
-    static final int MENU_BG_BOT_DARK = 0xF0141E30;
+    static final int MENU_BG_TOP_LIGHT = 0xFFFFFFFF;
+    static final int MENU_BG_BOT_LIGHT = 0xFFFFFFFF;
+    static final int MENU_BG_TOP_DARK = 0xFF171B19;
+    static final int MENU_BG_BOT_DARK = 0xFF171B19;
 
     /**
      * Show the context menu for {@code anchor}. {@code rawX/rawY}
@@ -642,30 +642,9 @@ public final class GlassDialog {
             root.addView(menuCard, menuLp);
         }
 
-        // Scrim: radial vignette dim + faint accent wash (blur-look
-        // without a real blur). One window under the menu.
+        // Flat scrim: one window under the menu.
         final FrameLayout scrimView = new FrameLayout(a);
-        GradientDrawable vignette = new GradientDrawable();
-        vignette.setShape(GradientDrawable.RECTANGLE);
-        vignette.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        vignette.setGradientCenter(0.5f, 0.42f);
-        vignette.setGradientRadius(
-                Math.max(dm.widthPixels, dm.heightPixels) * 0.78f);
-        vignette.setColors(Ui.DARK
-                ? new int[]{0x400A0F1E, 0x73000000}
-                : new int[]{0x2614201D, 0x4D14201D});
-        scrimView.setBackground(vignette);
-        View wash = new View(a);
-        GradientDrawable washBg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{withAlpha(Ui.TEAL, Ui.DARK ? 26 : 18),
-                        0x00000000,
-                        withAlpha(Ui.VIOLET, Ui.DARK ? 30 : 20)});
-        wash.setBackground(washBg);
-        wash.setClickable(false);   // taps fall through to the scrim
-        scrimView.addView(wash, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
+        scrimView.setBackgroundColor(Ui.DARK ? 0x99000000 : 0x52141816);
 
         final PopupWindow scrim = new PopupWindow(scrimView,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -854,14 +833,9 @@ public final class GlassDialog {
     }
 
     private static GradientDrawable menuCardBg(Activity a) {
-        int[] colors = Ui.DARK
-                ? new int[]{MENU_BG_TOP_DARK, MENU_BG_BOT_DARK}
-                : new int[]{MENU_BG_TOP_LIGHT, MENU_BG_BOT_LIGHT};
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, colors);
-        g.setCornerRadius(Ui.dp(a, 22));
-        g.setStroke(Math.max(1, Ui.dp(a, 1)),
-                Ui.DARK ? 0x66FFFFFF : 0x2A14201D);
+        GradientDrawable g = Ui.shape(
+                Ui.DARK ? MENU_BG_TOP_DARK : MENU_BG_TOP_LIGHT, 22, a);
+        g.setStroke(Math.max(1, Ui.dp(a, 1)), Ui.STROKE);
         return g;
     }
 
@@ -963,14 +937,8 @@ public final class GlassDialog {
                                                  MenuPreview preview) {
         LinearLayout card = Ui.column(a);
         int top = Ui.DARK ? MENU_BG_TOP_DARK : MENU_BG_TOP_LIGHT;
-        int bot = Ui.DARK ? MENU_BG_BOT_DARK : MENU_BG_BOT_LIGHT;
-        GradientDrawable bg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{blend(top, preview.accent, 0.16f),
-                        blend(bot, preview.accent, 0.06f)});
-        bg.setCornerRadius(Ui.dp(a, 22));
-        bg.setStroke(Math.max(1, Ui.dp(a, 1)),
-                withAlpha(preview.accent, Ui.DARK ? 110 : 90));
+        GradientDrawable bg = Ui.shape(top, 22, a);
+        bg.setStroke(Math.max(1, Ui.dp(a, 1)), Ui.STROKE);
         card.setBackground(bg);
         card.setElevation(Ui.dp(a, 20));
         card.setClipToOutline(true);
@@ -1030,12 +998,7 @@ public final class GlassDialog {
 
     /** Near-opaque glass so dialog text stays readable over any screen. */
     private static GradientDrawable surfaceBg(Activity a) {
-        int[] colors = Ui.DARK
-                ? new int[]{0xF21B2740, 0xF2121B2E}
-                : new int[]{0xFAFFFFFF, 0xF2F4F8F5};
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, colors);
-        g.setCornerRadius(Ui.dp(a, Ui.R_DIALOG));
+        GradientDrawable g = Ui.shape(Ui.CARD, Ui.R_DIALOG, a);
         g.setStroke(Math.max(1, Ui.dp(a, 1)), Ui.STROKE);
         return g;
     }

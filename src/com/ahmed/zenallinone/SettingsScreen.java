@@ -60,20 +60,34 @@ public final class SettingsScreen {
 
     /** English | العربية; each choice is written in its own language. */
     private static LinearLayout languageCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.addView(Ui.text(a, "Language \u00b7 اللغة", 16, Ui.TEXT, true));
-        LinearLayout row = Ui.row(a);
+        LinearLayout card = Ui.settingsCard(a, Ui.PINK);
+        card.addView(Ui.settingsHeader(a, "globe", Ui.PINK,
+                "Language \u00b7 اللغة",
+                t("English is on", "العربية مفعّلة")));
+        card.addView(Ui.spacer(a, 16));
+
+        // Equal halves; large font stacks them full-width, like Backup.
+        boolean large = Ui.largeFont(a);
+        LinearLayout row = large ? Ui.column(a) : Ui.row(a);
         String[][] options = {{"en", "English"}, {"ar", "العربية"}};
-        for (final String[] option : options) {
-            boolean selected = "ar".equals(option[0]) == CurrencyScreen.arabic();
-            Button chip = Ui.chip(a, option[1], selected);
-            chip.setSelected(selected);
-            chip.setOnClickListener(v -> a.switchLanguage(option[0]));
-            row.addView(chip);
+        for (int i = 0; i < options.length; i++) {
+            final String code = options[i][0];
+            boolean selected = "ar".equals(code) == CurrencyScreen.arabic();
+            Button option = Ui.button(a, options[i][1], false);
+            option.setTextColor(selected ? Ui.ON_ACCENT : Ui.MUTED);
+            option.setBackground(selected
+                    ? Ui.shape(Ui.TEAL, Ui.R_CONTROL, a)
+                    : Ui.glassBg(a, Ui.R_CONTROL));
+            option.setSelected(selected);
+            option.setOnClickListener(v -> a.switchLanguage(code));
+            LinearLayout.LayoutParams lp = large ? Ui.matchWrap() : Ui.weight(1f);
+            if (i < options.length - 1) {
+                if (large) lp.bottomMargin = Ui.dp(a, 10);
+                else lp.setMarginEnd(Ui.dp(a, 10));
+            }
+            row.addView(option, lp);
         }
-        LinearLayout.LayoutParams lp = Ui.matchWrap();
-        lp.topMargin = Ui.dp(a, 10);
-        card.addView(row, lp);
+        card.addView(row);
         return card;
     }
 
@@ -102,11 +116,12 @@ public final class SettingsScreen {
 
     /** Read-only statuses; every row opens the matching system screen. */
     private static LinearLayout reliabilityCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, Ui.AMBER));
-        card.addView(Ui.text(a, t("Alarm reliability", "موثوقية المنبّه"), 16, Ui.TEXT, true));
-        card.addView(Ui.text(a, t("Tap a row to open its system setting.",
-                "اضغط على أي بند لفتح إعداده في النظام."), 14, Ui.MUTED, false));
+        LinearLayout card = Ui.settingsCard(a, Ui.AMBER);
+        card.addView(Ui.settingsHeader(a, "alarm", Ui.AMBER,
+                t("Alarm reliability", "موثوقية المنبّه"),
+                t("Tap a row to open its system setting.",
+                        "اضغط على أي بند لفتح إعداده في النظام.")));
+        card.addView(Ui.spacer(a, 16));
 
         NotificationManager nm = (NotificationManager)
                 a.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -159,7 +174,8 @@ public final class SettingsScreen {
         row.setOnClickListener(v -> open(a, target));
         Ui.pressFeedback(row);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
-        lp.topMargin = Ui.dp(a, 10);
+        // The first row follows the header spacer directly (child 2).
+        lp.topMargin = card.getChildCount() == 2 ? 0 : Ui.dp(a, 10);
         card.addView(row, lp);
     }
 

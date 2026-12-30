@@ -410,6 +410,19 @@ public final class Icons {
                     cv.drawPath(q, stroke);
                     break;
                 }
+                case "globe": { // circle, equator, meridian, two parallels
+                    circle(cv, 12, 12, 8.6f, false);
+                    line(cv, 3.4f, 12, 20.6f, 12);
+                    float half = 3.9f - 1.6f * w;
+                    cv.drawOval(rf(12 - half, 3.4f, 12 + half, 20.6f), stroke);
+                    Path p = scratch();
+                    p.moveTo(5f, 7.3f);
+                    p.quadTo(12, 9.7f, 19f, 7.3f);
+                    p.moveTo(5f, 16.7f);
+                    p.quadTo(12, 14.3f, 19f, 16.7f);
+                    cv.drawPath(p, stroke);
+                    break;
+                }
                 case "device": {
                     rrect(cv, 7.2f, 3f, 16.8f, 21f, 2.5f, false);
                     line(cv, 10.6f - w, 18.4f, 13.4f + w, 18.4f);

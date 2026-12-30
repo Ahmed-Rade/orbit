@@ -646,7 +646,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // Over a full-screen sky: clear status bar with light icons.
         boolean sky = isImmersive(currentPage);
         w.setStatusBarColor(sky ? Color.TRANSPARENT : Ui.BG);
-        w.setNavigationBarColor(Ui.BG2);
+        w.setNavigationBarColor(Ui.BG);
         int vis = w.getDecorView().getSystemUiVisibility();
         if (isDark || sky) {
             vis &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -754,116 +754,16 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         return (alpha << 24) | (argb & 0x00FFFFFF);
     }
 
-    /**
-     * Dock background: frosted translucent glass floating OVER
-     * the scrolling content (V4.3.2; the owner meant the data
-     * itself visible behind the dock, readable + stunning).
-     * RGB language stays the widget Glass spec (WidgetStyleLogic
-     * STYLE_GLASS fill/stroke/highlight/pill read, not copied),
-     * but the alpha ladder is raised from the widget's
-     * 0xC7->0x5C: that bottom was fine over a wallpaper/shell
-     * gradient and unreadable over busy app content (dark
-     * unselected fell to ~1.4:1 over white). Layers,
-     * back-to-front: soft shadow strip cast up onto content,
-     * 3-stop frosted fill + strengthened glass border, faint
-     * sheen wash, bright 1dp top highlight edge, capsule, tab
-     * row. That layering is the fake blur — a true backdrop
-     * blur is not cleanly available dependency-free
-     * (RenderEffect blurs a view's own rendering, not what is
-     * behind it; capturing the scrolling page per frame would
-     * jank the swipe), so translucency + sheen + shadow +
-     * hairline carry the frosted read.
-     *
-     * Capsule: same deep-teal/indigo/violet (dark) / saturated
-     * mint/blue/violet tints (light) as V4.3.1 but at 0xE6
-     * alpha with a stronger accent stroke, and the selected
-     * icon colour moved TEAL -> DOCK_SELECTED (brighter dark /
-     * deeper light, Theme) with unselected FAINT -> MUTED
-     * (applyPill). Selected icon contrast inside the capsule
-     * is >= ~6.2:1 even composited over opposite-extreme
-     * content, >= ~8.7:1 dark (was ~4.3 worst-case). Capsule
-     * geometry, 5dp capsule-label gap, exact icon centring
-     * and the capsule spring trajectory are untouched.
-     */
+    /** Flat dock background and selected capsule. */
     private void applyNavGlass() {
         if (navWrap == null) return;
-        int glass = WidgetStyleLogic.STYLE_GLASS;
-        int fillTop = withAlpha(
-                WidgetStyleLogic.gradientStartArgb(glass, isDark),
-                DOCK_FILL_ALPHA_TOP);
-        int fillMid = withAlpha(
-                WidgetStyleLogic.gradientStartArgb(glass, isDark),
-                DOCK_FILL_ALPHA_MID);
-        int fillBottom = withAlpha(
-                WidgetStyleLogic.gradientEndArgb(glass, isDark),
-                DOCK_FILL_ALPHA_BOTTOM);
-        GradientDrawable navBg = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{fillTop, fillMid, fillBottom});
-        // Border: dark = 1px physical hairline, low alpha
-        // (V4.3.7, see constants); light unchanged 1dp.
-        navBg.setStroke(isDark ? 1 : Math.max(1, Ui.dp(this, 1)),
-                withAlpha(WidgetStyleLogic.strokeArgb(glass, isDark),
-                        isDark ? DOCK_BORDER_ALPHA_DARK
-                                : DOCK_BORDER_ALPHA_LIGHT));
-        int hairline = WidgetStyleLogic.highlightArgb(glass, isDark);
-        // Sheen: a faint wash of the widget highlight, fading
-        // down the top 44dp (alpha = highlight/4 -> /12 -> 0;
-        // dark /6 so sheen + hairline don't stack bright).
-        int sheenTop = (hairline >>> 24) / (isDark ? 6 : 4);
-        GradientDrawable sheen = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.argb(sheenTop, 255, 255, 255),
-                        Color.argb(sheenTop / 3, 255, 255, 255),
-                        Color.argb(0, 255, 255, 255)});
-        GradientDrawable pill;
-        GradientDrawable shadow;
-        if (isDark) {
-            shadow = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{Color.argb(0, 0, 0, 0),
-                            Color.argb(72, 0, 0, 0)});
-            pill = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{withAlpha(
-                            WidgetStyleLogic.pillArgb(glass, true),
-                            DOCK_CAPSULE_ALPHA),
-                            withAlpha(0x1B2A4D, DOCK_CAPSULE_ALPHA),
-                            withAlpha(0x2A2148, DOCK_CAPSULE_ALPHA)});
-            pill.setStroke(Math.max(1, Ui.dp(this, 1)),
-                    Color.argb(255, 45, 212, 191));
-        } else {
-            shadow = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{Color.argb(0, 30, 52, 74),
-                            Color.argb(48, 30, 52, 74)});
-            pill = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{withAlpha(
-                            WidgetStyleLogic.pillArgb(glass, false),
-                            DOCK_CAPSULE_ALPHA),
-                            withAlpha(0xC9D9F5, DOCK_CAPSULE_ALPHA),
-                            withAlpha(0xDCCFF5, DOCK_CAPSULE_ALPHA)});
-            pill.setStroke(Math.max(1, Ui.dp(this, 1)),
-                    Color.argb(255, 15, 118, 110));
-        }
-        navWrap.setBackground(navBg);
-        if (navShadow != null) navShadow.setBackground(shadow);
-        if (navSheen != null) navSheen.setBackground(sheen);
-        if (navHairline != null) {
-            if (isDark) {
-                // Top highlight as a horizontal gradient: zero
-                // at both sides, low peak mid-dock — no harsh
-                // full-width bright line (V4.3.7).
-                int peak = DOCK_HAIRLINE_PEAK_ALPHA_DARK;
-                navHairline.setBackground(new GradientDrawable(
-                        GradientDrawable.Orientation.LEFT_RIGHT,
-                        new int[]{Color.argb(0, 255, 255, 255),
-                                Color.argb(peak * 2 / 3, 255, 255, 255),
-                                Color.argb(peak, 255, 255, 255),
-                                Color.argb(peak * 2 / 3, 255, 255, 255),
-                                Color.argb(0, 255, 255, 255)}));
-            } else {
-                navHairline.setBackgroundColor(hairline);
-            }
-        }
-        pill.setCornerRadius(Ui.dp(this, 999));
+        // Flat dock: opaque surface, 1dp outline, solid capsule.
+        navWrap.setBackgroundColor(Ui.CARD);
+        if (navShadow != null) navShadow.setBackground(null);
+        if (navSheen != null) navSheen.setBackground(null);
+        if (navHairline != null) navHairline.setBackgroundColor(Ui.STROKE);
+        GradientDrawable pill = Ui.shape(Ui.TEAL_DARK, 999, this);
+        pill.setStroke(Math.max(1, Ui.dp(this, 1)), Ui.TEAL);
         if (navPill != null) navPill.setBackground(pill);
     }
 
@@ -1942,11 +1842,6 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             // No extra font padding: the capsule-to-label gap is
             // the measured 5dp (LayoutLogic), not 5dp + padding.
             label.setIncludeFontPadding(false);
-            // Widget text-shadow halo (radius 3, dy 1), alpha
-            // raised 0x59->0x80 in V4.3.2: labels now sit over
-            // real scrolling content behind the frosted dock.
-            label.setShadowLayer(3f, 0f, 1f,
-                    isDark ? 0x80000000 : 0x80FFFFFF);
             // v4.1: label is dp-sized and capped in EVERY mode (not
             // just SMALL), so it stays readable and never clips or
             // balloons the capsule whatever the font scale; autosize

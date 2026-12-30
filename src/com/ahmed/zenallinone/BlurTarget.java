@@ -34,4 +34,3 @@ class BlurTarget extends FrameLayout {
         canvas.drawRenderNode(node);
     }
 }
-

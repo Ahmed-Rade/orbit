@@ -274,14 +274,8 @@ public final class Tour {
                     ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
             card = new ScrollView(c);
             card.setVerticalScrollBarEnabled(false);
-            // Glass: a soft top-to-bottom sheen with a teal hairline.
-            GradientDrawable bg = new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR, Ui.DARK
-                    ? new int[]{0xF2263859, 0xEE17223A}
-                    : new int[]{0xFCFFFFFF, 0xF2EAF6F8});
-            bg.setCornerRadius(Ui.dp(c, Ui.R_DIALOG));
-            bg.setStroke(Math.max(1, Ui.dp(c, 1)),
-                    (Ui.TEAL & 0x00FFFFFF) | 0x66000000);
+            GradientDrawable bg = Ui.shape(Ui.CARD, Ui.R_DIALOG, c);
+            bg.setStroke(Math.max(1, Ui.dp(c, 1)), Ui.STROKE);
             card.setBackground(bg);
             card.setClipToOutline(true);
             card.addView(body);

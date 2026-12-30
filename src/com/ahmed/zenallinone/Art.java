@@ -16,7 +16,7 @@ final class Art {
         return new RippleDrawable(ColorStateList.valueOf(Ui.pressedFill()), bg,
                 Ui.shape(0xFFFFFFFF, radius, c));
     }
-    /** 52dp+ pill. Fill 0 means the theme's primary accent gradient. */
+    /** 52dp+ pill. Fill 0 means the theme's solid primary accent. */
     static Button pill(Context c, String label, int fill, int ink) {
         Button b = Ui.button(c, label, fill == 0);
         Drawable bg = fill == 0 ? Ui.accentGradient(c, 999) : Ui.shape(fill, 999, c);
@@ -61,11 +61,10 @@ final class Art {
 
         private void cloud(Canvas cv, float y) {
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0, y - 7, 0, y + 6, 0xFFFFFFFF, 0xFFB9CBE6, Shader.TileMode.CLAMP));
+            p.setColor(0xFFE8EEF2);
             cv.drawCircle(9, y, 4, p);
             cv.drawCircle(14, y - 2, 5, p);
             cv.drawRoundRect(3, y - 1, 21, y + 6, 3.5f, 3.5f, p);
-            p.setShader(null);
         }
         private void line(Canvas cv, float a, float b, float c, float d, int color) {
             p.setStyle(Paint.Style.STROKE);
@@ -78,9 +77,8 @@ final class Art {
             p.setStyle(Paint.Style.FILL);
             p.setColor(0x33FFC940);
             cv.drawCircle(x, y, r * 1.3f, p);
-            p.setShader(new LinearGradient(x - r, y - r, x + r, y + r, 0xFFFFF0A8, 0xFFFFA928, Shader.TileMode.CLAMP));
+            p.setColor(0xFFFFC940);
             cv.drawCircle(x, y, r, p);
-            p.setShader(null);
             for (int i = 0; i < 8; i++) {
                 float dx = (float) Math.cos(i * Math.PI / 4), dy = (float) Math.sin(i * Math.PI / 4);
                 line(cv, x + dx * r * 1.45f, y + dy * r * 1.45f, x + dx * r * 1.9f, y + dy * r * 1.9f, 0xFFFFD45E);
@@ -109,10 +107,8 @@ final class Art {
             // Northern view: waxing is lit on the right, waning on the left.
             if ((angle > 180) != south) cv.scale(-1, 1, 12, 12);
             p.setColor(0xFFE8ECFF);
-            if (!Ui.DARK) p.setShader(new LinearGradient(6, 5, 18, 19,
-                    0xFFF1ECDD, 0xFFD5D5DA, Shader.TileMode.CLAMP));
+            if (!Ui.DARK) p.setColor(0xFFE8E4D8);
             cv.drawPath(lit, p);
-            p.setShader(null);
             cv.restore();
         }
         @Override protected void onDraw(Canvas cv) {
@@ -217,9 +213,8 @@ final class Art {
             if (rtl) cv.scale(-1, 1, w / 2, 0);
             p.setColor(0x44000000);
             cv.drawRoundRect(0, y, w, y + h, h, h, p);
-            p.setShader(new LinearGradient(0, 0, w, 0, 0xFF8FD3FF, 0xFFFFC46B, Shader.TileMode.CLAMP));
+            p.setColor(Ui.TEAL);
             cv.drawRoundRect(from * w, y, Math.max(to * w, from * w + h), y + h, h, h, p);
-            p.setShader(null);
         }
     }
 }

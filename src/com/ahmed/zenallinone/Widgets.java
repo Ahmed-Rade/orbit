@@ -8,9 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Paint;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -937,35 +935,18 @@ public final class Widgets {
      * text wraps, nothing has a fixed height.
      */
     public static View buildWidgetStyleCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, Ui.TEAL));
-
-        LinearLayout head = Ui.row(a);
-        LinearLayout circle = Ui.column(a);
-        circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.TEAL));
-        circle.addView(Icons.make(a, "today", Ui.TEAL, 24));
-        LinearLayout.LayoutParams clp = Ui.lp(Ui.dp(a, 50), Ui.dp(a, 50));
-        clp.setMarginEnd(Ui.dp(a, 14));
-        circle.setLayoutParams(clp);
-        head.addView(circle);
-        LinearLayout mid = Ui.column(a);
-        TextView title = Ui.text(a, SettingsScreen.t("Home screen widgets", "ودجات الشاشة الرئيسية"), 16, Ui.TEXT, true);
-        Ui.singleLine(title);
-        mid.addView(title);
-        mid.addView(Ui.text(a,
+        LinearLayout card = Ui.settingsCard(a, Ui.TEAL);
+        card.addView(Ui.settingsHeader(a, "today", Ui.TEAL,
+                SettingsScreen.t("Home screen widgets", "ودجات الشاشة الرئيسية"),
                 SettingsScreen.t("Background style for the Notes, Tasks and Today widgets. "
                         + "Applies right away.",
-                        "خلفية ودجات الملاحظات والمهام واليوم. تُطبّق فورًا."),
-                14, Ui.MUTED, false));
-        head.addView(mid, Ui.weight(1f));
-        card.addView(head);
-        card.addView(Ui.spacer(a, 14));
+                        "خلفية ودجات الملاحظات والمهام واليوم. تُطبّق فورًا.")));
+        card.addView(Ui.spacer(a, 16));
 
-        // Live mini-preview over a fake "wallpaper" gradient.
+        // Live mini-preview over a flat stand-in wallpaper.
         final LinearLayout preview = previewWidget(a, widgetStyle(a));
         LinearLayout wallpaper = Ui.column(a);
-        wallpaper.setBackground(Ui.accentGradient(a, 18));
+        wallpaper.setBackground(Ui.shape(Ui.CARD2, 18, a));
         int wp = Ui.dp(a, 14);
         wallpaper.setPadding(wp, wp, wp, wp);
         wallpaper.setLayoutParams(Ui.matchWrap());
@@ -1092,55 +1073,12 @@ public final class Widgets {
     private static void paintPreview(MainActivity a, LinearLayout box,
                                      int style) {
         boolean dark = Ui.DARK;
-        if (WidgetStyleLogic.normalize(style)
-                == WidgetStyleLogic.STYLE_GLASS) {
-            // V4.4.11 liquid glass (restraint redo; V4.4.10 milky):
-            // mirror widget_bg.xml layer for
-            // layer — specular rim gradient, clear diagonal shell
-            // inset by the rim width, top sheen, bottom inner glow —
-            // so the preview matches the home screen.
-            float r = Ui.dp(a, 20);
-            int px = Math.max(1, Ui.dp(a, 1));
-            GradientDrawable shell = new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    new int[]{WidgetStyleLogic.gradientStartArgb(style, dark),
-                            WidgetStyleLogic.gradientEndArgb(style, dark)});
-            shell.setCornerRadius(r);
-            GradientDrawable sheen = new GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{dark ? 0x14FFFFFF : 0x1FFFFFFF, 0x00FFFFFF});
-            sheen.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-            GradientDrawable glow = new GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0x00FFFFFF, dark ? 0x12FFFFFF : 0x1AFFFFFF});
-            glow.setCornerRadii(new float[]{0, 0, 0, 0, r, r, r, r});
-            GradientDrawable lens = new GradientDrawable();
-            lens.setColor(0);
-            lens.setCornerRadius(r - px);
-            lens.setStroke(3 * px, dark ? 0x0DFFFFFF : 0x17FFFFFF);
-            GradientDrawable rim = new GradientDrawable();
-            rim.setColor(0);
-            rim.setCornerRadius(r);
-            rim.setStroke(px, dark ? 0x33FFFFFF : 0x59FFFFFF);
-            LayerDrawable layers = new LayerDrawable(
-                    new Drawable[]{shell, sheen, glow, lens, rim});
-            layers.setLayerHeight(1, Ui.dp(a, 18));
-            layers.setLayerGravity(1, Gravity.TOP);
-            layers.setLayerHeight(2, Ui.dp(a, 22));
-            layers.setLayerGravity(2, Gravity.BOTTOM);
-            layers.setLayerInset(3, px, px, px, px);
-            box.setBackground(layers);
-        } else {
-            GradientDrawable bg = new GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{WidgetStyleLogic.gradientStartArgb(style, dark),
-                            WidgetStyleLogic.gradientEndArgb(style, dark)});
-            bg.setCornerRadius(Ui.dp(a, 20));
-            bg.setStroke(Math.max(1, Ui.dp(a, 1)),
-                    WidgetStyleLogic.strokeArgb(style, dark));
-            box.setBackground(bg);
-        }
-        box.setElevation(Ui.dp(a, 3));
+        GradientDrawable bg = Ui.shape(
+                WidgetStyleLogic.gradientStartArgb(style, dark), 20, a);
+        bg.setStroke(Math.max(1, Ui.dp(a, 1)),
+                WidgetStyleLogic.strokeArgb(style, dark));
+        box.setBackground(bg);
+        box.setElevation(0);
         for (int i = 0; i < box.getChildCount(); i++) {
             View child = box.getChildAt(i);
             if ("row".equals(child.getTag())) {

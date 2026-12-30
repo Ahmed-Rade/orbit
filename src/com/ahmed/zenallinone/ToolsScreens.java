@@ -255,32 +255,11 @@ public final class ToolsScreens {
 
     /** Your-name profile card; same setting as tapping the Today greeting. */
     static LinearLayout profileCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, Ui.TEAL));
-        LinearLayout row = Ui.row(a);
-
-        LinearLayout circle = Ui.column(a);
-        circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.TEAL));
-        circle.addView(Icons.make(a, "name", Ui.TEAL, 26));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(a, 54), Ui.dp(a, 54));
-        clp.setMarginEnd(Ui.dp(a, 16));
-        circle.setLayoutParams(clp);
-        row.addView(circle);
-
-        LinearLayout mid = Ui.column(a);
-        TextView nameTitle = Ui.text(a, SettingsScreen.t("Your name", "اسمك"), 16, Ui.TEXT, true);
-        nameTitle.setSingleLine(true);
-        nameTitle.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(nameTitle);
-        TextView body = Ui.text(a, SettingsScreen.t("Orbit calls you ", "يناديك Orbit: ") + "\"" + a.store.displayName()
-                + "\"" + SettingsScreen.t(" — tap to change", " — اضغط للتغيير"), 14, Ui.MUTED, false);
-        body.setPadding(0, Ui.dp(a, 3), 0, 0);
-        body.setMaxLines(2);
-        body.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(body);
-        row.addView(mid, Ui.weight(1f));
+        LinearLayout card = Ui.settingsCard(a, Ui.TEAL);
+        LinearLayout row = Ui.settingsHeader(a, "name", Ui.TEAL,
+                SettingsScreen.t("Your name", "اسمك"),
+                SettingsScreen.t("Orbit calls you ", "يناديك Orbit: ") + "\"" + a.store.displayName()
+                        + "\"" + SettingsScreen.t(" — tap to change", " — اضغط للتغيير"));
         row.addView(Icons.make(a, "edit", Ui.FAINT, 20));
 
         card.addView(row);
@@ -297,30 +276,10 @@ public final class ToolsScreens {
      * Today tile is hidden.
      */
     static LinearLayout customizeTodayCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, Ui.GREEN));
-        LinearLayout row = Ui.row(a);
-        LinearLayout circle = Ui.column(a);
-        circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.GREEN));
-        circle.addView(Icons.make(a, "today", Ui.GREEN, 26));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(a, 54), Ui.dp(a, 54));
-        clp.setMarginEnd(Ui.dp(a, 16));
-        circle.setLayoutParams(clp);
-        row.addView(circle);
-        LinearLayout mid = Ui.column(a);
-        TextView title = Ui.text(a, SettingsScreen.t("Customize Today", "تخصيص اليوم"), 16, Ui.TEXT, true);
-        title.setSingleLine(true);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(title);
-        TextView body = Ui.text(a,
-                SettingsScreen.t("Reorder, hide and tune your Today tiles", "رتّب بطاقات اليوم وأخفِها وعدّلها"), 14, Ui.MUTED, false);
-        body.setPadding(0, Ui.dp(a, 3), 0, 0);
-        body.setMaxLines(2);
-        body.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(body);
-        row.addView(mid, Ui.weight(1f));
+        LinearLayout card = Ui.settingsCard(a, Ui.GREEN);
+        LinearLayout row = Ui.settingsHeader(a, "today", Ui.GREEN,
+                SettingsScreen.t("Customize Today", "تخصيص اليوم"),
+                SettingsScreen.t("Reorder, hide and tune your Today tiles", "رتّب بطاقات اليوم وأخفِها وعدّلها"));
         TextView chev = Ui.text(a, "\u203a", 22, Ui.FAINT, true);
         Ui.singleLine(chev);
         row.addView(chev);
@@ -339,29 +298,12 @@ public final class ToolsScreens {
      * and asks MainActivity to re-apply (palette + rebuild) via applyTheme().
      */
     static LinearLayout appearanceCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, Ui.VIOLET));
-        LinearLayout head = Ui.row(a);
-        LinearLayout circle = Ui.column(a);
-        circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.VIOLET));
-        circle.addView(Icons.make(a, "settings", Ui.VIOLET, 24));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(a, 50), Ui.dp(a, 50));
-        clp.setMarginEnd(Ui.dp(a, 14));
-        circle.setLayoutParams(clp);
-        head.addView(circle);
-        LinearLayout mid = Ui.column(a);
-        TextView appTitle = Ui.text(a, SettingsScreen.t("Appearance", "المظهر"), 16, Ui.TEXT, true);
-        appTitle.setSingleLine(true);
-        appTitle.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(appTitle);
-        TextView body = Ui.text(a, Theme.isDark(a)
-                ? SettingsScreen.t("Dark theme is on", "المظهر الداكن مفعّل") : SettingsScreen.t("Light theme is on", "المظهر الفاتح مفعّل"), 14, Ui.MUTED, false);
-        body.setPadding(0, Ui.dp(a, 3), 0, 0);
-        mid.addView(body);
-        head.addView(mid, Ui.weight(1f));
-        card.addView(head);
+        LinearLayout card = Ui.settingsCard(a, Ui.VIOLET);
+        card.addView(Ui.settingsHeader(a, "settings", Ui.VIOLET,
+                SettingsScreen.t("Appearance", "المظهر"),
+                Theme.isDark(a)
+                        ? SettingsScreen.t("Dark theme is on", "المظهر الداكن مفعّل")
+                        : SettingsScreen.t("Light theme is on", "المظهر الفاتح مفعّل")));
         card.addView(Ui.spacer(a, 16));
 
         String[] labels = {SettingsScreen.t("Follow phone", "حسب الهاتف"), SettingsScreen.t("Light", "فاتح"), SettingsScreen.t("Dark", "داكن")};
@@ -446,36 +388,15 @@ public final class ToolsScreens {
      * if Orbit ever moves to a new package name / store listing.
      */
     static LinearLayout backupCard(final MainActivity a) {
-        LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, Ui.BLUE));
-        LinearLayout head = Ui.row(a);
-        LinearLayout circle = Ui.column(a);
-        circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.BLUE));
-        View backupIcon = Icons.make(a, "orbit", Ui.BLUE, 24);
-        circle.addView(backupIcon);
+        LinearLayout card = Ui.settingsCard(a, Ui.BLUE);
+        LinearLayout head = Ui.settingsHeader(a, "orbit", Ui.BLUE,
+                SettingsScreen.t("Backup", "النسخ الاحتياطي"),
+                SettingsScreen.t("Export or restore all your Orbit data — "
+                        + "also how you'd move to a future store version.",
+                        "صدّر بيانات Orbit أو استعدها، وهي طريقتك للانتقال إلى إصدار متجر جديد."));
         // Entry micro-delight; stagger is once per build and no
         // in-place data refresh rebuilds this grid.
-        Motion.spin(backupIcon);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(a, 50), Ui.dp(a, 50));
-        clp.setMarginEnd(Ui.dp(a, 14));
-        circle.setLayoutParams(clp);
-        head.addView(circle);
-        LinearLayout mid = Ui.column(a);
-        TextView title = Ui.text(a, SettingsScreen.t("Backup", "النسخ الاحتياطي"), 16, Ui.TEXT, true);
-        title.setSingleLine(true);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(title);
-        TextView body = Ui.text(a, SettingsScreen.t("Export or restore all your Orbit data — "
-                + "also how you'd move to a future store version.",
-                "صدّر بيانات Orbit أو استعدها، وهي طريقتك للانتقال إلى إصدار متجر جديد."),
-                14, Ui.MUTED, false);
-        body.setPadding(0, Ui.dp(a, 3), 0, 0);
-        body.setMaxLines(3);
-        body.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(body);
-        head.addView(mid, Ui.weight(1f));
+        Motion.spin(Ui.headerIcon(head));
         card.addView(head);
         card.addView(Ui.spacer(a, 16));
 

@@ -114,9 +114,7 @@ public final class WeatherScreen {
 
         private final RectF r = new RectF();
         private final Path clip = new Path();
-        private LinearGradient base;
         private float baseW, baseH;
-        private int baseTop, baseMid;
 
         /** cornerDp 32 for the Today card, 0 for the full-screen page. */
         Sky(Context c, WeatherLogic.Forecast f, int cornerDp) {
@@ -155,9 +153,8 @@ public final class WeatherScreen {
         }
         private void glow(Canvas cv, float x, float y, float r, int color) {
             opaque();
-            p.setShader(new RadialGradient(x, y, r, color, color & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            p.setColor(fade(color, 0.35f));
             cv.drawCircle(x, y, r, p);
-            p.setShader(null);
         }
 
         private static int fade(int color, float k) {
@@ -178,17 +175,10 @@ public final class WeatherScreen {
             cv.save();
             cv.clipPath(clip);
             opaque();
-            if (base == null || h != baseH || c[0] != baseTop || c[1] != baseMid) {
-                base = new LinearGradient(0, 0, 0, Math.min(h, 900 * u),
-                        new int[]{c[0], c[1], c[0]}, new float[]{0, 0.55f, 1}, Shader.TileMode.CLAMP);
-                baseTop = c[0];
-                baseMid = c[1];
-            }
             baseW = w;
             baseH = h;
-            p.setShader(base);
+            p.setColor(c[1]);
             cv.drawRect(r, p);
-            p.setShader(null);
             boolean wet = kind == WeatherLogic.RAIN || kind == WeatherLogic.STORM;
             float breathe = 1 + 0.07f * (float) Math.sin(t * 0.8f);
             // Light theme: quieter glows and particles behind the text.
@@ -263,10 +253,8 @@ public final class WeatherScreen {
         return t;
     }
     private static GradientDrawable frost(Context c, float radius) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                // Light theme: smoked glass, so cards never turn pale behind white text.
-                Ui.DARK ? new int[]{0x1FFFFFFF, 0x1A000000, 0x33000000}
-                        : new int[]{0x14000000, 0x24000000, 0x33000000});
+        // Flat smoked panel, so cards never turn pale behind white text.
+        GradientDrawable g = Ui.shape(Ui.DARK ? 0x33000000 : 0x2E000000, radius, c);
         g.setCornerRadius(Ui.dp(c, radius));
         g.setStroke(Math.max(1, Ui.dp(c, 1)), 0x3DFFFFFF);
         return g;

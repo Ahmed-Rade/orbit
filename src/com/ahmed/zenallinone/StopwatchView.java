@@ -3,10 +3,7 @@ package com.ahmed.zenallinone;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
-import android.graphics.Shader;
-import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -14,7 +11,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 /**
  * Orbit · Ahmed Radi
  *
- * Glass stopwatch dial: one turn of the sweep is one minute. Finished
+ * Flat stopwatch dial: one turn of the sweep is one minute. Finished
  * minutes stay as a lit ring, ten segments and a count; laps are marked
  * on the dial with the minute they were taken in. The view only reads the stopwatch; it never changes it. Frames are
  * requested from onDraw, so they stop when the view is not drawn.
@@ -107,12 +104,8 @@ final class StopwatchView extends View {
         int teal = Ui.TEAL & 0x00FFFFFF;
         float b = radius * 0.975f;
         bezel.set(cx - b, cy - b, cx + b, cy + b);
-        metal.setShader(new SweepGradient(cx, cy, new int[]{
-                0x30FFFFFF, 0xB0FFFFFF, 0x18FFFFFF, 0x60808890,
-                0x30FFFFFF, 0xE0FFFFFF, 0x18FFFFFF, 0x30FFFFFF}, null));
-        tail.setShader(new SweepGradient(cx, cy,
-                new int[]{teal, teal, teal | 0xFF000000},
-                new float[]{0f, 0.75f, 1f}));
+        metal.setColor(Ui.STROKE);
+        tail.setColor(Ui.TEAL);
         // Boxes the readout occupies, as fractions of the radius.
         keepOut(0, 0.53f, -0.20f, 0.17f);
         keepOut(1, 0.22f, 0.18f, 0.37f);
@@ -121,17 +114,9 @@ final class StopwatchView extends View {
         keepOut(4, 0.42f, 0.56f, 0.69f);
         oval.set(cx - arcRadius, cy - arcRadius, cx + arcRadius, cy + arcRadius);
 
-        glow.setShader(new RadialGradient(cx, cy, radius * 1.06f,
-                new int[]{teal, teal | (Ui.DARK ? 0x30000000 : 0x24000000), teal},
-                new float[]{0.72f, 0.92f, 1f}, Shader.TileMode.CLAMP));
-        face.setShader(new RadialGradient(cx - radius * 0.35f, cy - radius * 0.45f,
-                radius * 1.7f,
-                Ui.DARK ? new int[]{0x2EFFFFFF, 0x0DFFFFFF}
-                        : new int[]{0xFFFFFFFF, 0xB0FFFFFF},
-                null, Shader.TileMode.CLAMP));
-        arc.setShader(new SweepGradient(cx, cy,
-                new int[]{Ui.ACCENT_1, Ui.ACCENT_2, Ui.ACCENT_3, Ui.ACCENT_1},
-                null));
+        glow.setColor(teal | (Ui.DARK ? 0x18000000 : 0x12000000));
+        face.setColor(Ui.CARD);
+        arc.setColor(Ui.TEAL);
     }
 
     @Override
@@ -166,14 +151,9 @@ final class StopwatchView extends View {
         rim.setColor(Ui.STROKE);
         rim.setStrokeWidth(Math.max(1f, Ui.dp(getContext(), 1)));
         c.drawCircle(cx, cy, radius, rim);
-        // Bezel: brushed-metal ring with two highlights.
+        // Bezel ring.
         metal.setStrokeWidth(radius * 0.035f);
         c.drawCircle(cx, cy, radius * 0.975f, metal);
-        // Light caught along the upper inside edge of the glass.
-        rim.setColor(0x40FFFFFF);
-        rim.setStrokeWidth(radius * 0.012f);
-        c.drawArc(bezel, 200f, 100f, false, rim);
-        rim.setColor(Ui.STROKE);
         // Faint track under the sweep.
         rim.setStrokeWidth(stroke);
         c.drawCircle(cx, cy, arcRadius, rim);
@@ -198,7 +178,7 @@ final class StopwatchView extends View {
     private void drawSweep(Canvas c, float angle, int minutes,
                            boolean running) {
         c.save();
-        c.rotate(-90f, cx, cy); // gradients start at 12 o'clock
+        c.rotate(-90f, cx, cy); // sweep starts at 12 o'clock
         arc.setStrokeWidth(stroke);
         // Finished minutes stay lit, so the ring never looks reset.
         if (minutes > 0) {
@@ -207,11 +187,11 @@ final class StopwatchView extends View {
         }
         arc.setAlpha(running ? 255 : 150);
         c.drawArc(oval, 0f, angle, false, arc);
-        // Comet tail: the gradient turns with the head.
+        // Tail segment turns with the head.
         float length = minutes > 0 ? 90f : Math.min(90f, angle);
         c.rotate(angle, cx, cy);
         tail.setStrokeWidth(stroke);
-        tail.setAlpha(running ? 255 : 120);
+        tail.setAlpha(running ? 90 : 60);
         c.drawArc(oval, -length, length, false, tail);
         c.restore();
 
