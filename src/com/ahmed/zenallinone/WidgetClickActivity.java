@@ -20,11 +20,26 @@ public class WidgetClickActivity extends Activity {
                 .putExtra(EXTRA_COMPLETE, complete);
     }
 
+    private static final String EXTRA_TAB = "open_tab";
+
+    /** A row that just opens a screen (calendar event, quote). */
+    static Intent openTab(String tab) {
+        return new Intent().putExtra(EXTRA_TAB, tab);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         Intent i = getIntent();
         long id = i.getLongExtra(EXTRA_ITEM_ID, -1);
+        String tab = i.getStringExtra(EXTRA_TAB);
+        if (tab != null) {
+            startActivity(new Intent(this, MainActivity.class)
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra("tab", tab));
+        }
         if (id >= 0) {
             if (i.getBooleanExtra(EXTRA_COMPLETE, false)) {
                 sendBroadcast(new Intent(this, Widgets.CompleteTaskReceiver.class)

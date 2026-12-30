@@ -1,8 +1,8 @@
 <h1 align="center">Orbit</h1>
 
-<p align="center"><img alt="Version 0.9.11 pre-release" src="https://img.shields.io/badge/version-0.9.11_pre--release-7c4dff"> <img alt="Android" src="https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white"> <img alt="Java" src="https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white"></p>
+<p align="center"><img alt="Version 0.9.12 pre-release" src="https://img.shields.io/badge/version-0.9.12_pre--release-7c4dff"> <img alt="Android" src="https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white"> <img alt="Java" src="https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white"></p>
 
-<p align="center"><a href="https://github.com/Ahmed-Rade/orbit/releases/tag/v0.9.11-pre"><b>Download Pre-release 0.9.11 APK</b></a></p>
+<p align="center"><a href="https://github.com/Ahmed-Rade/orbit/releases/tag/v0.9.12-pre"><b>Download Pre-release 0.9.12 APK</b></a></p>
 
 **Your day, in one orbit.**
 
@@ -28,7 +28,7 @@ Orbit is an all-in-one Android app that brings your daily essentials together in
 
 ## Version
 
-Current: pre-release 0.9.11. Version 1.0 is reserved for the Google Play release.
+Current: pre-release 0.9.12. Version 1.0 is reserved for the Google Play release.
 
 ## License
 

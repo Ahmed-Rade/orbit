@@ -11,10 +11,12 @@ public final class TodayWidgetLogic {
     private static final int[] KEEP = {TASK, NOTE, CALC, CLOCK, CURRENCY, WEATHER};
 
     public static final class Plan {
-        public boolean date = true, alarm, weather, tasks, launch, more;
+        public boolean date = true, alarm, weather, tasks, launch, list;
         public final boolean[] buttons = new boolean[6];
-        /** Height left for the quote, in dp; 0 = no quote. */
-        public int quoteRoomDp;
+        /** Task lines under the count when there is no scrolling list. */
+        public int taskLines;
+        /** Height of the scrolling list, in dp. */
+        public int listDp;
     }
 
     /** Unknown sizes (0) are treated as the default 4x3 placement. */
@@ -38,14 +40,16 @@ public final class TodayWidgetLogic {
             for (int i = 0; i < count; i++) p.buttons[KEEP[i]] = true;
         }
         if (!small && free >= line) { p.weather = true; free -= line; }
-        int tasks = Math.round(44 * s);
-        if (p.weather && w >= 180 && free >= tasks) { p.tasks = true; free -= tasks; }
-        int more = Math.round(60 * s);
-        if (p.tasks && w >= 250 && h >= 300 && free >= more) {
-            p.more = true;
-            free -= more;
+        if (p.weather && w >= 180 && free >= Math.round(44 * s)) {
+            p.tasks = true;
+            free -= line; // the "Tasks today" heading
+            if (free >= 100) {
+                p.list = true;
+                p.listDp = free - 4; // its top margin
+            } else {
+                p.taskLines = Math.max(1, free / Math.round(20 * s));
+            }
         }
-        if (p.more && free >= 40) p.quoteRoomDp = free - 8;
         return p;
     }
 }

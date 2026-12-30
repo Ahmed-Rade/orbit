@@ -171,7 +171,14 @@ public final class Widgets {
         int[] ids = mgr.getAppWidgetIds(new ComponentName(app, cls));
         for (int id : ids) {
             if (cls == ComboProvider.class) updateCombo(mgr, app, id);
-            else mgr.updateAppWidget(id, buildToday(app, id));
+            else updateToday(mgr, app, id);
+        }
+    }
+
+    private static void updateToday(AppWidgetManager mgr, Context c, int id) {
+        mgr.updateAppWidget(id, buildToday(c, id));
+        if (Build.VERSION.SDK_INT < 31) {
+            mgr.notifyAppWidgetViewDataChanged(id, R.id.widget_today_list);
         }
     }
 
@@ -235,7 +242,7 @@ public final class Widgets {
 
         private void render(Context c, AppWidgetManager mgr, int id) {
             if (this instanceof ComboProvider) updateCombo(mgr, c, id);
-            else mgr.updateAppWidget(id, buildToday(c, id));
+            else updateToday(mgr, c, id);
         }
     }
 
@@ -632,19 +639,28 @@ public final class Widgets {
         show(rv, R.id.widget_today_alarm, plan.alarm);
         show(rv, R.id.widget_today_weather, plan.weather);
         show(rv, R.id.widget_today_tasks, plan.tasks);
-        show(rv, R.id.widget_today_more, plan.more);
+        show(rv, R.id.widget_today_list, plan.list);
+        show(rv, R.id.widget_today_space, !plan.list);
         show(rv, R.id.widget_today_launch, plan.launch);
         rv.setTextViewText(R.id.widget_today_alarm, alarmLine(c, store, ar, h24, now));
         rv.setTextViewText(R.id.widget_today_weather, weatherLine(store, ar, h24, now));
 
         List<JSONObject> open = sortedOpenTasks(store, now);
-        rv.setTextViewText(R.id.widget_today_tasks, taskLines(open, now, h24));
-        if (plan.more) {
-            String more = moreLines(store, open, now, h24);
-            rv.setTextViewText(R.id.widget_today_more, more);
-            show(rv, R.id.widget_today_more, !more.isEmpty());
+        rv.setTextViewText(R.id.widget_today_tasks,
+                taskText(open, now, h24, plan.taskLines));
+        rv.setInt(R.id.widget_today_tasks, "setMaxLines", 1 + plan.taskLines);
+        if (plan.list) {
+            rv.setPendingIntentTemplate(R.id.widget_today_list, rowTemplate(c, appWidgetId));
+            if (Build.VERSION.SDK_INT >= 31) {
+                putTodayRows(c, rv, todayItems(c, appWidgetId, now), look, style, now);
+            } else {
+                Intent adapter = new Intent(c, WidgetListService.class)
+                        .setData(Uri.parse("orbit://today-list/" + appWidgetId))
+                        .putExtra(WidgetListService.EXTRA_WIDGET, appWidgetId)
+                        .putExtra(WidgetListService.EXTRA_TODAY, true);
+                rv.setRemoteAdapter(R.id.widget_today_list, adapter);
+            }
         }
-        bindQuote(c, rv, now, plan.quoteRoomDp, size[0]);
 
         rv.setOnClickPendingIntent(R.id.widget_today_root,
                 openIntent(c, "today", -1, null, 300));
@@ -654,10 +670,6 @@ public final class Widgets {
                 openIntent(c, "weather", -1, null, 311));
         rv.setOnClickPendingIntent(R.id.widget_today_tasks,
                 openIntent(c, "tasks", -1, null, 312));
-        rv.setOnClickPendingIntent(R.id.widget_today_more,
-                openIntent(c, "today", -1, null, 300));
-        rv.setOnClickPendingIntent(R.id.widget_today_quote,
-                openIntent(c, "quotes", -1, null, 313));
 
         int[] ids = {R.id.widget_today_go_clock, R.id.widget_today_go_task,
                 R.id.widget_today_go_note, R.id.widget_today_go_weather,
@@ -754,21 +766,44 @@ public final class Widgets {
         return line;
     }
 
-    /** "2 tasks today" (due today or overdue), then the next open task. */
-    private static String taskLines(List<JSONObject> open, long now, boolean h24) {
+    private static long endOfDay(long now) {
         Calendar end = Calendar.getInstance();
         end.setTimeInMillis(now);
         end.set(Calendar.HOUR_OF_DAY, 23);
         end.set(Calendar.MINUTE, 59);
         end.set(Calendar.SECOND, 59);
-        int today = 0;
+        end.set(Calendar.MILLISECOND, 999);
+        return end.getTimeInMillis();
+    }
+
+    /** Due today or overdue, keeping the app's order. */
+    private static List<JSONObject> dueToday(List<JSONObject> open, long now) {
+        long end = endOfDay(now);
+        List<JSONObject> out = new ArrayList<>();
         for (JSONObject o : open) {
             long due = o.optLong("dueMillis", 0);
-            if (due > 0 && due <= end.getTimeInMillis()) today++;
+            if (due > 0 && due <= end) out.add(o);
         }
-        String head = t("Tasks today: ", "مهام اليوم: ") + today;
-        if (open.isEmpty()) return head + "\n" + t("No open tasks", "لا مهام مفتوحة");
-        return head + "\n" + taskLine(open.get(0), now, h24);
+        return out;
+    }
+
+    /** The count, then as many of today's tasks as there are lines. */
+    private static String taskText(List<JSONObject> open, long now, boolean h24,
+                                   int lines) {
+        List<JSONObject> today = dueToday(open, now);
+        StringBuilder out = new StringBuilder(t("Tasks today: ", "مهام اليوم: "))
+                .append(today.size());
+        if (lines <= 0) return out.toString(); // the list follows
+        List<JSONObject> shown = today.isEmpty() ? open : today;
+        if (shown.isEmpty()) return out + "\n" + t("No open tasks", "لا مهام مفتوحة");
+        int n = today.isEmpty() ? 1 : Math.min(lines, shown.size());
+        for (int i = 0; i < n; i++) {
+            out.append('\n').append(taskLine(shown.get(i), now, h24));
+        }
+        if (!today.isEmpty() && today.size() > n) {
+            out.insert(out.indexOf("\n"), " (+" + (today.size() - n) + t(" more)", " أخرى)"));
+        }
+        return out.toString();
     }
 
     private static String taskLine(JSONObject task, long now, boolean h24) {
@@ -777,55 +812,150 @@ public final class Widgets {
                 + (due.isEmpty() ? "" : " · " + due);
     }
 
-    /** Large only: next timed event today, then the following tasks. */
-    private static String moreLines(Store store, List<JSONObject> open,
-                                    long now, boolean h24) {
-        List<String> lines = new ArrayList<>();
-        try {
-            JSONArray events = store.eventsOn(new SimpleDateFormat(
-                    "yyyy-MM-dd", Locale.ENGLISH).format(new Date(now)));
-            Calendar cal = Calendar.getInstance();
-            cal.setTimeInMillis(now);
-            int nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
-            int best = Integer.MAX_VALUE;
-            String title = null;
-            for (int i = 0; i < events.length(); i++) {
-                JSONObject ev = events.optJSONObject(i);
-                if (ev == null || ev.optBoolean("allDay")) continue;
-                int start = ev.has("startMin") ? ev.optInt("startMin", -1)
-                        : parseLegacyTime(ev.optString("time", ""));
-                String name = ev.optString("title", "").trim();
-                if (!name.isEmpty() && start >= nowMin && start < best) {
-                    best = start;
-                    title = name;
-                }
-            }
-            if (title != null) {
-                lines.add(Ui.ampm(Pure.clockLabel(best, h24)) + " · "
-                        + Pure.truncate(title, 40));
-            }
-        } catch (Exception ignored) {}
-        for (int i = 1; i < open.size() && lines.size() < 3; i++) {
-            lines.add(taskLine(open.get(i), now, h24));
-        }
-        return String.join("\n", lines);
+    /** One row of the Today list. */
+    static final class TodayItem {
+        static final int TASK = 0, EVENT = 1, QUOTE = 2;
+        final int type;
+        JSONObject task;
+        String title = "", sub = "";
+        long at, id;
+        int padPx;
+        TodayItem(int type) { this.type = type; }
     }
 
-    /** Whole quote and reference, or nothing: never a cut-off verse. */
-    private static void bindQuote(Context c, RemoteViews rv, long now,
-                                  int roomDp, int widthDp) {
-        show(rv, R.id.widget_today_quote, false);
-        if (roomDp <= 0) return;
+    private static TodayItem taskItem(JSONObject o) {
+        TodayItem item = new TodayItem(TodayItem.TASK);
+        item.task = o;
+        item.id = o.optLong("id", 0);
+        item.at = o.optLong("dueMillis", 0);
+        return item;
+    }
+
+    /** Events still ahead today and on the next six days. */
+    private static List<TodayItem> upcomingEvents(Store store, long now, boolean h24) {
+        List<TodayItem> out = new ArrayList<>();
+        Calendar day = Calendar.getInstance();
+        day.setTimeInMillis(now);
+        int nowMin = day.get(Calendar.HOUR_OF_DAY) * 60 + day.get(Calendar.MINUTE);
+        for (int d = 0; d < 7; d++, day.add(Calendar.DATE, 1)) {
+            try {
+                JSONArray events = store.eventsOn(new SimpleDateFormat(
+                        "yyyy-MM-dd", Locale.ENGLISH).format(day.getTime()));
+                for (int i = 0; i < events.length(); i++) {
+                    JSONObject ev = events.optJSONObject(i);
+                    if (ev == null) continue;
+                    String title = ev.optString("title", "").trim();
+                    boolean allDay = ev.optBoolean("allDay");
+                    int start = allDay ? 0 : ev.has("startMin") ? ev.optInt("startMin", -1)
+                            : parseLegacyTime(ev.optString("time", ""));
+                    if (title.isEmpty() || (d == 0 && !allDay && start < nowMin)) continue;
+                    Calendar at = (Calendar) day.clone();
+                    at.set(Calendar.HOUR_OF_DAY, Math.max(0, start) / 60);
+                    at.set(Calendar.MINUTE, Math.max(0, start) % 60);
+                    TodayItem item = new TodayItem(TodayItem.EVENT);
+                    item.title = title;
+                    item.at = at.getTimeInMillis();
+                    item.id = ev.optLong("id", i) * 7 + d;
+                    String when = d == 0 ? t("Today", "اليوم")
+                            : new SimpleDateFormat("EEE d MMM", Ui.dateLocale())
+                                    .format(at.getTime());
+                    item.sub = when + " · " + (allDay || start < 0
+                            ? t("All day", "طوال اليوم")
+                            : Ui.ampm(Pure.clockLabel(start, h24)));
+                    out.add(item);
+                }
+            } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
+    /**
+     * Today's tasks, then upcoming tasks and events by time, then tasks
+     * with no date. The quote closes the list only if it fits whole in
+     * the space left, and is padded to fill that space.
+     */
+    static List<TodayItem> todayItems(Context c, int appWidgetId, long now) {
+        Store store = new Store(c);
+        boolean h24 = TimeFmt.is24(c);
+        List<JSONObject> open = sortedOpenTasks(store, now);
+        List<JSONObject> today = dueToday(open, now);
+        List<TodayItem> out = new ArrayList<>();
+        for (JSONObject o : today) out.add(taskItem(o));
+        List<TodayItem> later = upcomingEvents(store, now, h24);
+        List<TodayItem> undated = new ArrayList<>();
+        for (JSONObject o : open) {
+            if (today.contains(o)) continue;
+            (o.optLong("dueMillis", 0) > 0 ? later : undated).add(taskItem(o));
+        }
+        Collections.sort(later, (x, y) -> Long.compare(x.at, y.at));
+        out.addAll(later);
+        out.addAll(undated);
+
+        int[] size = sizeDp(c, appWidgetId);
+        float scale = c.getResources().getConfiguration().fontScale;
+        TodayWidgetLogic.Plan plan = TodayWidgetLogic.plan(size[0], size[1], scale);
+        int used = 0; // estimated row heights, with the 4dp divider
+        for (TodayItem item : out) {
+            used += Math.round((item.type == TodayItem.TASK && item.at > 0 ? 60 : 50)
+                    * Math.max(1f, scale)) + 4;
+            if (used >= plan.listDp) return out;
+        }
         boolean ar = CurrencyScreen.arabic();
         int q = Quotes.ofTheDay(new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
                 .format(new Date(now)));
-        String text = "\u201C" + Quotes.primary(q, ar) + "\u201D\n\u2014 "
+        TodayItem quote = new TodayItem(TodayItem.QUOTE);
+        quote.title = "\u201C" + Quotes.primary(q, ar) + "\u201D\n\u2014 "
                 + Quotes.author(q, ar) + " \u00B7 "
                 + Quotes.categoryLabel(Quotes.category(q), ar);
-        int width = dpPx(c, Math.max(80, (widthDp > 0 ? widthDp : 300) - 32));
-        if (textHeight(c, text, 14, width) > dpPx(c, roomDp)) return;
-        rv.setTextViewText(R.id.widget_today_quote, text);
-        show(rv, R.id.widget_today_quote, true);
+        int width = dpPx(c, Math.max(80, (size[0] > 0 ? size[0] : 300) - 40));
+        int left = dpPx(c, plan.listDp - used - 12) - textHeight(c, quote.title, 14, width);
+        if (left >= 0) {
+            quote.padPx = left / 2;
+            quote.id = q;
+            out.add(quote);
+        }
+        return out;
+    }
+
+    static RemoteViews todayRow(Context c, TodayItem item, int look, int style, long now) {
+        if (item.type == TodayItem.TASK) {
+            return buildRow(c, item.task, true, look, style, now);
+        }
+        RemoteViews rv = emptyRow(c, look, style);
+        boolean quote = item.type == TodayItem.QUOTE;
+        rv.setTextViewText(R.id.combo_title, item.title);
+        rv.setInt(R.id.combo_title, "setMaxLines", quote ? 30 : 1);
+        rv.setTextViewText(R.id.combo_sub, item.sub);
+        show(rv, R.id.combo_sub, !quote);
+        show(rv, R.id.combo_check, false);
+        show(rv, R.id.combo_strip, false);
+        show(rv, R.id.combo_meta, false);
+        // setViewPadding takes pixels; 12dp keeps the text off the row edge.
+        int side = dpPx(c, 12);
+        rv.setViewPadding(R.id.combo_row, side, item.padPx, side, item.padPx);
+        rv.setOnClickFillInIntent(R.id.combo_row,
+                WidgetClickActivity.openTab(quote ? "quotes" : "calendar"));
+        return rv;
+    }
+
+    private static long rowId(TodayItem item) { return item.id * 4 + item.type; }
+
+    /** Android 12+: the rows travel with the update, within the size budget. */
+    private static void putTodayRows(Context c, RemoteViews rv, List<TodayItem> items,
+                                     int look, int style, long now) {
+        RemoteViews.RemoteCollectionItems.Builder rows =
+                new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true);
+        int bytes = 0;
+        for (TodayItem item : items) {
+            RemoteViews row = todayRow(c, item, look, style, now);
+            Parcel p = Parcel.obtain();
+            row.writeToParcel(p, 0);
+            bytes += p.dataSize();
+            p.recycle();
+            if (bytes > ROW_BYTES_BUDGET) break;
+            rows.addItem(rowId(item), row);
+        }
+        rv.setRemoteAdapter(R.id.widget_today_list, rows.build());
     }
 
     private static int textHeight(Context c, String text, float sp, int widthPx) {
