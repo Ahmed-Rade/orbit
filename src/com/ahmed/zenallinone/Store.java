@@ -207,11 +207,13 @@ public final class Store {
 
     // ---- Notes ----
     public JSONArray notes() { return getArray("notes"); }
-    public void saveNotes(JSONArray a) { put("notes", a); refreshWidgets(); }
+    public void saveNotes(JSONArray a) { put("notes", a);
+        try { Widgets.refreshNotes(appCtx); } catch (Throwable ignored) {} }
 
     // ---- Tasks ----
     public JSONArray tasks() { return getArray("tasks"); }
-    public void saveTasks(JSONArray a) { put("tasks", a); refreshWidgets(); }
+    public void saveTasks(JSONArray a) { put("tasks", a);
+        try { Widgets.refreshTasks(appCtx); } catch (Throwable ignored) {} }
 
     // ---- Events ----
     public JSONObject events() { return getObject("events"); }

@@ -218,7 +218,7 @@ public final class TasksScreen {
     // ---- Small shared widgets ----
 
     /** 42dp glass square with a centered canvas icon. */
-    private static FrameLayout iconButton(MainActivity a, String kind, int color,
+    private static FrameLayout iconButton(android.content.Context a, String kind, int color,
                                           String desc) {
         FrameLayout f = new FrameLayout(a);
         f.setBackground(Ui.glassBg(a, Ui.R_CONTROL));
@@ -244,7 +244,7 @@ public final class TasksScreen {
      * selector still spells out what the chosen level does.
      * Long-press shows the level name as a tooltip.
      */
-    private static View prioritySelector(final MainActivity a, String label,
+    static View prioritySelector(final android.content.Context a, String label,
                                          int selected,
                                          final Consumer<Integer> onPick) {
         LinearLayout buttons = Ui.row(a);
@@ -311,7 +311,7 @@ public final class TasksScreen {
      * font the actions drop to their own wrapping row under the date
      * instead of crushing it; the date itself ellipsizes last-resort.
      */
-    private static View dueControl(final MainActivity a, long due,
+    static View dueControl(final android.content.Context a, long due,
                                    boolean overdue, boolean pickSelected,
                                    final Runnable onPick, final Runnable onClear) {
         LinearLayout head = Ui.row(a);
@@ -793,6 +793,7 @@ public final class TasksScreen {
             check.setEnabled(false);
             Motion.tick(check);
             boolean nowDone = !done;
+            if (nowDone) SoundFx.play(SoundLogic.DONE);
             check.setBackground(nowDone
                     ? Ui.glassTint(a, 999, Ui.TEAL) : Ui.glassBg(a, 999));
             if (checkIcon instanceof Icons.IconView) {
@@ -835,6 +836,7 @@ public final class TasksScreen {
                     Float.NaN, MotionLogic.SNAPPY, 0L, fire);
             new Handler(Looper.getMainLooper()).postDelayed(fire, 600L);
         };
+        SoundFx.quiet(check);
         check.setOnClickListener(v -> toggleAction.run());
 
         // V4.3.1: same premium context menu as Notes (Tasks had
@@ -1073,9 +1075,11 @@ public final class TasksScreen {
                 try {
                     o.put("title", title);
                     o.put("priority", editPriority);
+                    boolean wasDone = o.optBoolean("done");
                     // Untouched here: keep a widget's newer toggle.
                     if (editDone == editBaseDone) editDone = o.optBoolean("done");
                     o.put("done", editDone);
+                    if (editDone && !wasDone) SoundFx.play(SoundLogic.DONE);
                     o.put("dueMillis", editDue);
                     o.put("reminderMin", editDue > 0 ? editReminder : -1);
                 } catch (JSONException ignored) {}

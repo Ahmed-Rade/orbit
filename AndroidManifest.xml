@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ahmed.zenallinone"
-    android:versionCode="70"
-    android:versionName="0.9.2">
+    android:versionCode="78"
+    android:versionName="0.9.10">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
 
@@ -103,29 +103,7 @@
             android:foregroundServiceType="mediaPlayback"
             android:stopWithTask="false" />
 
-        <!-- Home-screen widgets: Notes / Tasks / Today. -->
-        <receiver
-            android:name=".Widgets$NotesProvider"
-            android:exported="false"
-            android:label="Orbit Notes">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_notes_info" />
-        </receiver>
-        <receiver
-            android:name=".Widgets$TasksProvider"
-            android:exported="false"
-            android:label="Orbit Tasks">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_tasks_info" />
-        </receiver>
+        <!-- Home-screen widgets: Today and Notes + Tasks. -->
         <receiver
             android:name=".Widgets$TodayProvider"
             android:exported="false"
@@ -137,7 +115,24 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_today_info" />
         </receiver>
-        <!-- Tasks-widget checkbox: explicit PendingIntent from Orbit itself. -->
+        <receiver android:name=".Widgets$ComboProvider" android:exported="false" android:label="@string/widget_combo_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_combo_info" />
+        </receiver>
+        <activity android:name=".QuickTaskActivity" android:exported="false" android:taskAffinity=""
+            android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard"
+            android:theme="@style/QuickEdit" />
+        <!-- Scrolling list inside the Notes + Tasks widget. -->
+        <service
+            android:name=".WidgetListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- Target of every tap on a list row or its checkbox. -->
+        <activity android:name=".WidgetClickActivity" android:exported="false" android:taskAffinity=""
+            android:excludeFromRecents="true" android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Completes a task ticked in the widget. -->
         <receiver
             android:name=".Widgets$CompleteTaskReceiver"
             android:exported="false" />

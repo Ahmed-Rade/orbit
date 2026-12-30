@@ -174,8 +174,11 @@ public final class QuoteShare {
         // Author.
         p.setColor(Color.parseColor("#AAB5AF"));
         p.setTypeface(Typeface.DEFAULT_BOLD);
-        p.setTextSize(author.length() > 42 ? 34 : 40);
+        p.setTextSize(40);
         p.setTextAlign(Paint.Align.CENTER);
+        // Long references shrink to stay inside the border.
+        float wide = p.measureText("\u2014 " + author);
+        if (wide > W - 160) p.setTextSize(40 * (W - 160) / wide);
         c.drawText("\u2014 " + author, W / 2f, afterQuote + 130, p);
 
         drawWordmark(c);

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_task_low">#5C6661</color>
+    <color name="widget_task_normal">#855300</color>
+    <color name="widget_task_high">#B3261E</color>
+    <color name="widget_task_card">#FFFFFF</color>
+    <color name="widget_task_card2">#EEF1EF</color>
+    <color name="widget_task_stroke">#D8DEDA</color>
+</resources>

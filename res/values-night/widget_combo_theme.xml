@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Combined widget glass palette. f = follows phone, l = app Light, d = app Dark. -->
+<resources>
+    <color name="cf_card">#BF171B19</color>
+    <color name="cf_card_translucent">#D9171B19</color>
+    <color name="cf_card_opaque">#FF171B19</color>
+    <color name="cf_row">#662A322E</color>
+    <color name="cf_row_translucent">#4D2A322E</color>
+    <color name="cf_row_opaque">#FF1C211E</color>
+    <color name="cf_stroke">#33FFFFFF</color>
+</resources>

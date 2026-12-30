@@ -99,12 +99,12 @@ public final class Quotes {
         {"Whenever you find yourself on the side of the majority, it is time to pause and reflect.", "Mark Twain", "كلما وجدت نفسك في صف الأغلبية، فقد حان الوقت لتتوقف وتتأمل.", "مارك توين", OTHER, ""},
         {"Courage is resistance to fear, mastery of fear — not absence of fear.", "Mark Twain", "الشجاعة مقاومة الخوف والتغلّب عليه، لا انعدامه.", "مارك توين", OTHER, ""},
         // ---- Islamic collection: Qur'an (Sahih International style) ----
-        {"For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.", "Qur'an 94:5-6", "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا", "القرآن الكريم، الشرح ٥-٦", QURAN, "94:5-6"},
+        {"For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.", "Qur'an 94:5-6", "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "القرآن الكريم، الشرح ٥-٦", QURAN, "94:5-6"},
         {"Allah does not charge a soul except [with that within] its capacity.", "Qur'an 2:286", "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", "القرآن الكريم، البقرة ٢٨٦", QURAN, "2:286"},
-        {"So remember Me; I will remember you. Be grateful to Me and do not deny Me.", "Qur'an 2:152", "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", "القرآن الكريم، البقرة ١٥٢", QURAN, "2:152"},
-        {"And whoever relies upon Allah — then He is sufficient for him.", "Qur'an 65:3", "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "القرآن الكريم، الطلاق ٣", QURAN, "65:3"},
+        {"So remember Me; I will remember you. Be grateful to Me and do not deny Me.", "Qur'an 2:152", "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ", "القرآن الكريم، البقرة ١٥٢", QURAN, "2:152"},
+        {"And whoever relies upon Allah — then He is sufficient for him.", "Qur'an 65:3", "وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ", "القرآن الكريم، الطلاق ٣", QURAN, "65:3"},
         {"Unquestionably, by the remembrance of Allah hearts are assured.", "Qur'an 13:28", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", "القرآن الكريم، الرعد ٢٨", QURAN, "13:28"},
-        {"O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.", "Qur'an 2:153", "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "القرآن الكريم، البقرة ١٥٣", QURAN, "2:153"},
+        {"O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.", "Qur'an 2:153", "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ", "القرآن الكريم، البقرة ١٥٣", QURAN, "2:153"},
         {"So do not weaken and do not grieve, and you will be superior if you are [true] believers.", "Qur'an 3:139", "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ", "القرآن الكريم، آل عمران ١٣٩", QURAN, "3:139"},
         {"Call upon Me; I will respond to you.", "Qur'an 40:60", "ادْعُونِي أَسْتَجِبْ لَكُمْ", "القرآن الكريم، غافر ٦٠", QURAN, "40:60"},
         {"If you are grateful, I will surely increase you [in favor].", "Qur'an 14:7", "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "القرآن الكريم، إبراهيم ٧", QURAN, "14:7"},
@@ -124,8 +124,8 @@ public final class Quotes {
         {"Purity is half of faith, and Alhamdulillah (praise be to Allah) fills the scale.", "Prophet Muhammad ﷺ — Sahih Muslim", "الطهور شطر الإيمان، والحمد لله تملأ الميزان.", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim"},
         {"Make things easy and do not make them difficult; give glad tidings and do not repel people.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "يسروا ولا تعسروا، وبشروا ولا تنفروا.", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim"},
         {"The best among you are those who learn the Qur'an and teach it.", "Prophet Muhammad ﷺ — Sahih al-Bukhari", "خيركم من تعلم القرآن وعلمه.", "النبي محمد ﷺ — صحيح البخاري", HADITH, "Sahih al-Bukhari"},
-        {"None of you truly believes until he loves for his brother what he loves for himself.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه.", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim"},
-        {"The strong believer is better and more beloved to Allah than the weak believer, while there is good in both.", "Prophet Muhammad ﷺ — Sahih Muslim", "المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير.", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim"},
+        {"None of you truly believes until he loves for his brother what he loves for himself.", "Prophet Muhammad ﷺ — al-Bukhari & Muslim · Nawawi 13", "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه.", "النبي محمد ﷺ — البخاري ومسلم · الأربعون النووية ١٣", HADITH, "Sahih al-Bukhari & Muslim"},
+        {"The strong believer is better and more beloved to Allah than the weak believer, while there is good in both.", "Prophet Muhammad ﷺ — Sahih Muslim · Riyad as-Salihin 100", "المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير.", "النبي محمد ﷺ — صحيح مسلم · رياض الصالحين ١٠٠", HADITH, "Sahih Muslim"},
         {"Whoever believes in Allah and the Last Day, let him speak good or remain silent.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت.", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim"},
         {"Your smiling in the face of your brother is charity.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi", "تبسمك في وجه أخيك لك صدقة.", "النبي محمد ﷺ — جامع الترمذي", HADITH, "Jami' at-Tirmidhi"},
         {"Allah is Beautiful and He loves beauty.", "Prophet Muhammad ﷺ — Sahih Muslim", "إن الله جميل يحب الجمال.", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim"},
@@ -178,7 +178,7 @@ public final class Quotes {
         {"Indeed, the most noble of you in the sight of Allah is the most righteous of you.", "Qur'an 49:13", "إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ", "القرآن الكريم، الحجرات ١٣", QURAN, "49:13"},
         {"And that there is not for man except that [good] for which he strives.", "Qur'an 53:39", "وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ", "القرآن الكريم، النجم ٣٩", QURAN, "53:39"},
         {"No disaster strikes except by permission of Allah. And whoever believes in Allah — He will guide his heart.", "Qur'an 64:11", "مَا أَصَابَ مِن مُّصِيبَةٍ إِلَّا بِإِذْنِ اللَّهِ ۗ وَمَن يُؤْمِن بِاللَّهِ يَهْدِ قَلْبَهُ", "القرآن الكريم، التغابن ١١", QURAN, "64:11"},
-        {"Allah will bring about, after hardship, ease.", "Qur'an 65:7", "سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا", "القرآن الكريم، الطلاق ٧", QURAN, "65:7"},
+        {"Allah will bring about, after hardship, ease.", "Qur'an 65:7", "سَيَجْعَلُ ٱللَّهُ بَعْدَ عُسْرٍ يُسْرًا", "القرآن الكريم، الطلاق ٧", QURAN, "65:7"},
         {"Your Lord has not taken leave of you, [O Muhammad], nor has He detested [you].", "Qur'an 93:3", "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", "القرآن الكريم، الضحى ٣", QURAN, "93:3"},
         {"And your Lord is going to give you, and you will be satisfied.", "Qur'an 93:5", "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", "القرآن الكريم، الضحى ٥", QURAN, "93:5"},
         {"But perhaps you hate a thing and it is good for you; and perhaps you love a thing and it is bad for you. And Allah Knows, while you know not.", "Qur'an 2:216", "وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ ۖ وَعَسَىٰ أَن تُحِبُّوا شَيْئًا وَهُوَ شَرٌّ لَّكُمْ ۗ وَاللَّهُ يَعْلَمُ وَأَنتُمْ لَا تَعْلَمُونَ", "القرآن الكريم، البقرة ٢١٦", QURAN, "2:216"},
@@ -323,24 +323,24 @@ public final class Quotes {
         {"Our Lord, in You we trust, to You we turn, and to You is the return.", "Qur'an 60:4", "رَّبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ ٱلْمَصِيرُ", "القرآن الكريم، الممتحنة ٤", QURAN, "60:4"},
         {"Our Lord, perfect our light for us and forgive us. You have power over all things.", "Qur'an 66:8", "رَبَّنَآ أَتْمِمْ لَنَا نُورَنَا وَٱغْفِرْ لَنَآ ۖ إِنَّكَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ", "القرآن الكريم، التحريم ٨", QURAN, "66:8"},
         // 280-299 hadith (Nawawi 40 numbering)
-        {"Religion is sincere goodwill.", "Prophet Muhammad ﷺ — Sahih Muslim", "الدِّينُ النَّصِيحَةُ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 7"},
-        {"Leave what makes you doubt for what does not make you doubt.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi", "دَعْ مَا يُرِيبُك إلَى مَا لَا يُرِيبُك", "النبي محمد ﷺ — جامع الترمذي", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 11"},
-        {"Part of the excellence of a person's Islam is leaving what does not concern him.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi", "مِنْ حُسْنِ إسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ", "النبي محمد ﷺ — جامع الترمذي", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 12"},
+        {"Religion is sincere goodwill.", "Prophet Muhammad ﷺ — Sahih Muslim · Nawawi 7", "الدِّينُ النَّصِيحَةُ", "النبي محمد ﷺ — صحيح مسلم · الأربعون النووية ٧", HADITH, "Sahih Muslim; Nawawi 40: 7"},
+        {"Leave what makes you doubt for what does not make you doubt.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi (Hasan Sahih) · Nawawi 11", "دَعْ مَا يُرِيبُك إلَى مَا لَا يُرِيبُك", "النبي محمد ﷺ — جامع الترمذي (حسن صحيح) · الأربعون النووية ١١", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 11"},
+        {"Part of the excellence of a person's Islam is leaving what does not concern him.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi (Hasan) · Nawawi 12", "مِنْ حُسْنِ إسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ", "النبي محمد ﷺ — جامع الترمذي (حسن) · الأربعون النووية ١٢", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 12"},
         {"Whoever believes in Allah and the Last Day, let him be generous to his neighbour.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "مَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ جَارَهُ", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim; Nawawi 40: 15"},
-        {"Do not become angry.", "Prophet Muhammad ﷺ — Sahih al-Bukhari", "لَا تَغْضَبْ", "النبي محمد ﷺ — صحيح البخاري", HADITH, "Sahih al-Bukhari; Nawawi 40: 16"},
+        {"Do not become angry.", "Prophet Muhammad ﷺ — Sahih al-Bukhari · Nawawi 16", "لَا تَغْضَبْ", "النبي محمد ﷺ — صحيح البخاري · الأربعون النووية ١٦", HADITH, "Sahih al-Bukhari; Nawawi 40: 16"},
         {"Be mindful of Allah wherever you are, follow a bad deed with a good one that erases it, and treat people with good character.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi", "اتَّقِ اللَّهَ حَيْثُمَا كُنْت، وَأَتْبِعْ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا، وَخَالِقْ النَّاسَ بِخُلُقٍ حَسَنٍ", "النبي محمد ﷺ — جامع الترمذي", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 18"},
         {"Be mindful of Allah and He will protect you; be mindful of Allah and you will find Him before you.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi", "احْفَظْ اللَّهَ يَحْفَظْك، احْفَظْ اللَّهَ تَجِدْهُ تُجَاهَك", "النبي محمد ﷺ — جامع الترمذي", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 19"},
-        {"Say: I believe in Allah, then stay steadfast.", "Prophet Muhammad ﷺ — Sahih Muslim", "قُلْ: آمَنْت بِاَللَّهِ ثُمَّ اسْتَقِمْ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 21"},
+        {"Say: I believe in Allah, then stay steadfast.", "Prophet Muhammad ﷺ — Sahih Muslim · Nawawi 21", "قُلْ: آمَنْت بِاَللَّهِ ثُمَّ اسْتَقِمْ", "النبي محمد ﷺ — صحيح مسلم · الأربعون النووية ٢١", HADITH, "Sahih Muslim; Nawawi 40: 21"},
         {"Prayer is light, charity is proof, and patience is illumination.", "Prophet Muhammad ﷺ — Sahih Muslim", "الصَّلَاةُ نُورٌ، وَالصَّدَقَةُ بُرْهَانٌ، وَالصَّبْرُ ضِيَاءٌ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 23"},
         {"A good word is charity.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim; Nawawi 40: 26"},
         {"Removing something harmful from the road is charity.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "تُمِيطُ الْأَذَى عَنْ الطَّرِيقِ صَدَقَةٌ", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim; Nawawi 40: 26"},
-        {"Righteousness is good character.", "Prophet Muhammad ﷺ — Sahih Muslim", "الْبِرُّ حُسْنُ الْخُلُقِ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 27"},
+        {"Righteousness is good character.", "Prophet Muhammad ﷺ — Sahih Muslim · Nawawi 27", "الْبِرُّ حُسْنُ الْخُلُقِ", "النبي محمد ﷺ — صحيح مسلم · الأربعون النووية ٢٧", HADITH, "Sahih Muslim; Nawawi 40: 27"},
         {"Charity extinguishes sin as water extinguishes fire.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi", "الصَّدَقَةُ تُطْفِئُ الْخَطِيئَةَ كَمَا يُطْفِئُ الْمَاءُ النَّارَ", "النبي محمد ﷺ — جامع الترمذي", HADITH, "Jami' at-Tirmidhi; Nawawi 40: 29"},
         {"Whoever eases things for someone in difficulty, Allah will ease things for him in this world and the Hereafter.", "Prophet Muhammad ﷺ — Sahih Muslim", "مَنْ يَسَّرَ عَلَى مُعْسِرٍ، يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالْآخِرَةِ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 36"},
         {"Whoever takes a path seeking knowledge, Allah makes easy for him a path to Paradise.", "Prophet Muhammad ﷺ — Sahih Muslim", "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إلَى الْجَنَّةِ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 36"},
         {"Allah helps His servant as long as the servant helps his brother.", "Prophet Muhammad ﷺ — Sahih Muslim", "اللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 36"},
         {"Whoever covers a Muslim's faults, Allah will cover his in this world and the Hereafter.", "Prophet Muhammad ﷺ — Sahih Muslim", "مَنْ سَتَرَ مُسْلِما سَتَرَهُ اللهُ فِي الدُّنْيَا وَالْآخِرَةِ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 36"},
-        {"Allah has prescribed excellence in all things.", "Prophet Muhammad ﷺ — Sahih Muslim", "إنَّ اللَّهَ كَتَبَ الْإِحْسَانَ عَلَى كُلِّ شَيْءٍ", "النبي محمد ﷺ — صحيح مسلم", HADITH, "Sahih Muslim; Nawawi 40: 17"},
+        {"Allah has prescribed excellence in all things.", "Prophet Muhammad ﷺ — Sahih Muslim · Nawawi 17", "إنَّ اللَّهَ كَتَبَ الْإِحْسَانَ عَلَى كُلِّ شَيْءٍ", "النبي محمد ﷺ — صحيح مسلم · الأربعون النووية ١٧", HADITH, "Sahih Muslim; Nawawi 40: 17"},
         {"In the body is a piece of flesh: if it is sound, the whole body is sound; if it is corrupt, the whole body is corrupt. It is the heart.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً إذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ، وَإذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ، أَلَا وَهِيَ الْقَلْبُ", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim; Nawawi 40: 6"},
         {"Whoever intends a good deed but does not do it, Allah records it with Himself as a complete good deed.", "Prophet Muhammad ﷺ — Sahih al-Bukhari & Muslim", "فَمَنْ هَمَّ بِحَسَنَةٍ فَلَمْ يَعْمَلْهَا كَتَبَهَا اللَّهُ عِنْدَهُ حَسَنَةً كَامِلَةً", "النبي محمد ﷺ — صحيح البخاري ومسلم", HADITH, "Sahih al-Bukhari & Muslim; Nawawi 40: 37"},
         // 300-319 wisdom / life / motivation / love / humor
@@ -364,6 +364,23 @@ public final class Quotes {
         {"I like work: it fascinates me. I can sit and look at it for hours.", "Jerome K. Jerome", "أنا أحب العمل، إنه يسحرني، أستطيع أن أجلس وأتأمله ساعات.", "جيروم ك. جيروم", OTHER, ""},
         {"Man is the only animal that blushes. Or needs to.", "Mark Twain", "الإنسان هو الحيوان الوحيد الذي يحمرّ خجلًا، أو يحتاج إلى ذلك.", "مارك توين", OTHER, ""},
         {"Laugh and the world laughs with you; snore and you sleep alone.", "Anthony Burgess", "اضحك يضحك العالم معك، واشخر تنم وحدك.", "أنتوني برجس", OTHER, ""},
+        // ---- 0.9.6: verified Qur'an (Clear Quran English) and hadith ----
+        {"So, surely with hardship comes ease.", "Qur'an 94:5", "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "القرآن الكريم", QURAN, "94:5"},
+        {"Turning to your Lord alone with hope.", "Qur'an 94:8", "وَإِلَىٰ رَبِّكَ فَٱرْغَب", "القرآن الكريم", QURAN, "94:8"},
+        {"And provide for them from sources they could never imagine.", "Qur'an 65:3", "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ", "القرآن الكريم", QURAN, "65:3"},
+        {"Certainly Allah achieves His Will. Allah has already set a destiny for everything.", "Qur'an 65:3", "إِنَّ ٱللَّهَ بَـٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍ قَدْرًا", "القرآن الكريم", QURAN, "65:3"},
+        {"Allah does not require of any soul beyond what He has given it.", "Qur'an 65:7", "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا مَآ ءَاتَىٰهَا", "القرآن الكريم", QURAN, "65:7"},
+        {"There is no moving creature on earth whose provision is not guaranteed by Allah.", "Qur'an 11:6", "وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا", "القرآن الكريم", QURAN, "11:6"},
+        {"How wonderful is the case of a believer; there is good for him in everything and this applies only to a believer. If prosperity attends him, he expresses gratitude to Allah and that is good for him; and if adversity befalls him, he endures it patiently and that is better for him.", "Prophet Muhammad ﷺ — Sahih Muslim · Riyad as-Salihin 27", "عجبا لأمر المؤمن إن أمره كله له خير، وليس ذلك لأحد إلا للمؤمن: إن أصابته سراء شكر فكان خيراً له، وإن أصابته ضراء صبر فكان خيراً له", "النبي محمد ﷺ — صحيح مسلم · رياض الصالحين ٢٧", HADITH, "Sahih Muslim · Riyad as-Salihin 27"},
+        {"Never a believer is stricken with a discomfort, an illness, an anxiety, a grief or mental worry or even the pricking of a thorn but Allah will expiate his sins on account of his patience.", "Prophet Muhammad ﷺ — al-Bukhari & Muslim · Riyad as-Salihin 37", "ما يصيب المسلم من نصب ولا وصب ولا هم ولا حزن ولا أذى ولا غم، حتى الشوكة يشاكها إلا كفر الله بها من خطاياه", "النبي محمد ﷺ — البخاري ومسلم · رياض الصالحين ٣٧", HADITH, "al-Bukhari & Muslim · Riyad as-Salihin 37"},
+        {"If you were to rely upon Allah with the required reliance, then He would provide for you just as a bird is provided for, it goes out in the morning empty, and returns full.", "Prophet Muhammad ﷺ — Jami' at-Tirmidhi 2344 (Hasan)", "لَوْ أَنَّكُمْ كُنْتُمْ تَوَكَّلُونَ عَلَى اللَّهِ حَقَّ تَوَكُّلِهِ لَرُزِقْتُمْ كَمَا تُرْزَقُ الطَّيْرُ تَغْدُو خِمَاصًا وَتَرُوحُ بِطَانًا", "النبي محمد ﷺ — جامع الترمذي ٢٣٤٤ (حسن)", HADITH, "Jami' at-Tirmidhi 2344 (Hasan)"},
+        {"When a Muslim spends something on his family intending to receive Allah's reward it is regarded as Sadaqa for him.", "Prophet Muhammad ﷺ — Sahih al-Bukhari 5351", "إِذَا أَنْفَقَ الْمُسْلِمُ نَفَقَةً عَلَى أَهْلِهِ وَهْوَ يَحْتَسِبُهَا، كَانَتْ لَهُ صَدَقَةً", "النبي محمد ﷺ — صحيح البخاري ٥٣٥١", HADITH, "Sahih al-Bukhari 5351"},
+        {"Allah said, 'O son of Adam! Spend, and I shall spend on you.'", "Prophet Muhammad ﷺ — Sahih al-Bukhari 5352", "قَالَ اللَّهُ أَنْفِقْ يَا ابْنَ آدَمَ أُنْفِقْ عَلَيْكَ", "النبي محمد ﷺ — صحيح البخاري ٥٣٥٢", HADITH, "Sahih al-Bukhari 5352"},
+        {"There are two statements that are light for the tongue to remember, heavy in the Scales and are dear to the Merciful: Subhan-Allahi wa bihamdihi, Subhan-Allahil-Azim.", "Prophet Muhammad ﷺ — al-Bukhari & Muslim · Riyad as-Salihin 1408", "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم", "النبي محمد ﷺ — البخاري ومسلم · رياض الصالحين ١٤٠٨", HADITH, "al-Bukhari & Muslim · Riyad as-Salihin 1408"},
+        {"O Allah! I beseech You for guidance, piety, chastity and contentment.", "Prophet Muhammad ﷺ — Sahih Muslim · Riyad as-Salihin 1468", "اللهم إني أسألك الهدى، والتقى، والعفاف، والغنى", "النبي محمد ﷺ — صحيح مسلم · رياض الصالحين ١٤٦٨", HADITH, "Sahih Muslim · Riyad as-Salihin 1468"},
+        {"The Prophet David used not to eat except from the earnings of his manual labor.", "Prophet Muhammad ﷺ — Sahih al-Bukhari 2073", "أَنَّ دَاوُدَ ـ عَلَيْهِ السَّلاَمُ ـ كَانَ لاَ يَأْكُلُ إِلاَّ مِنْ عَمَلِ يَدِهِ", "النبي محمد ﷺ — صحيح البخاري ٢٠٧٣", HADITH, "Sahih al-Bukhari 2073"},
+        {"Kindness is not to be found in anything but that it adds to its beauty and it is not withdrawn from anything but it makes it defective.", "Prophet Muhammad ﷺ — Sahih Muslim 2594a", "إن الرفق لا يكون في شئ إلا زانه، ولا ينزع من شئ إلا شانه", "النبي محمد ﷺ — صحيح مسلم ٢٥٩٤", HADITH, "Sahih Muslim 2594a"},
+        {"Nobody can be given a blessing better and more encompassing than patience.", "Prophet Muhammad ﷺ — al-Bukhari & Muslim · Riyad as-Salihin 26", "وما أعطي أحد عطاءً خيراً وأوسع من الصبر", "النبي محمد ﷺ — البخاري ومسلم · رياض الصالحين ٢٦", HADITH, "al-Bukhari & Muslim · Riyad as-Salihin 26"},
     };
 
     /** Parallel to ALL: one category per quote index. */
@@ -440,6 +457,11 @@ public final class Quotes {
         "Motivation", "Motivation", "Motivation", "Motivation",
         "Love", "Love", "Love", "Love",
         "Humor", "Humor", "Humor", "Humor",
+        // 320-335 0.9.6
+        "Islamic", "Islamic", "Islamic", "Islamic", "Islamic",
+        "Islamic", "Islamic", "Islamic", "Islamic", "Islamic",
+        "Islamic", "Islamic", "Islamic", "Islamic", "Islamic",
+        "Islamic",
     };
 
     public static int count() { return ALL.length; }
@@ -485,9 +507,80 @@ public final class Quotes {
         return q[arField] != null ? q[arField] : q[enField];
     }
 
+    /** Surah number, English name, Arabic name (surahs used in ALL). */
+    private static final String[][] SURAHS = {
+        {"2", "Al-Baqarah", "البقرة"},
+        {"3", "Ali 'Imran", "آل عمران"},
+        {"5", "Al-Ma'idah", "المائدة"},
+        {"7", "Al-A'raf", "الأعراف"},
+        {"8", "Al-Anfal", "الأنفال"},
+        {"9", "At-Tawbah", "التوبة"},
+        {"11", "Hud", "هود"},
+        {"12", "Yusuf", "يوسف"},
+        {"13", "Ar-Ra'd", "الرعد"},
+        {"14", "Ibrahim", "إبراهيم"},
+        {"16", "An-Nahl", "النحل"},
+        {"18", "Al-Kahf", "الكهف"},
+        {"20", "Ta-Ha", "طه"},
+        {"21", "Al-Anbya", "الأنبياء"},
+        {"23", "Al-Mu'minun", "المؤمنون"},
+        {"25", "Al-Furqan", "الفرقان"},
+        {"28", "Al-Qasas", "القصص"},
+        {"29", "Al-'Ankabut", "العنكبوت"},
+        {"37", "As-Saffat", "الصافات"},
+        {"39", "Az-Zumar", "الزمر"},
+        {"40", "Ghafir", "غافر"},
+        {"49", "Al-Hujurat", "الحجرات"},
+        {"53", "An-Najm", "النجم"},
+        {"55", "Ar-Rahman", "الرحمن"},
+        {"57", "Al-Hadid", "الحديد"},
+        {"59", "Al-Hashr", "الحشر"},
+        {"60", "Al-Mumtahanah", "الممتحنة"},
+        {"64", "At-Taghabun", "التغابن"},
+        {"65", "At-Talaq", "الطلاق"},
+        {"66", "At-Tahrim", "التحريم"},
+        {"93", "Ad-Duhaa", "الضحى"},
+        {"94", "Ash-Sharh", "الشرح"},
+    };
+
+    private static String arabicDigits(String s) {
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            b.append(c >= '0' && c <= '9' ? (char) ('\u0660' + c - '0') : c);
+        }
+        return b.toString();
+    }
+
+    /** "Surah Ash-Sharh (الشرح) 94:5"; Arabic mode "سورة الشرح ٩٤:٥". */
+    private static String surahRef(String ref, boolean ar) {
+        String num = ref.substring(0, ref.indexOf(':'));
+        for (String[] s : SURAHS) {
+            if (!s[0].equals(num)) continue;
+            if (ar) return "سورة " + s[2] + " " + arabicDigits(ref);
+            // LRM keeps the reference after the Arabic name.
+            return "Surah " + s[1] + " \u200E(" + s[2] + ")\u200E " + ref;
+        }
+        return ref;
+    }
+
+    /** Arabic verse with its ayah number(s); ranges are split on U+06DD. */
+    private static String numbered(String text, String ref) {
+        int ayah = Integer.parseInt(
+                ref.substring(ref.indexOf(':') + 1).split("-")[0]);
+        StringBuilder b = new StringBuilder();
+        for (String part : text.split(" \u06DD ")) {
+            if (b.length() > 0) b.append(' ');
+            b.append(part).append(' ')
+                    .append(arabicDigits(String.valueOf(ayah++)));
+        }
+        return b.toString();
+    }
+
     /** Main line. Arabic mode: Arabic. English mode: Arabic for Qur'an/hadith. */
     public static String primary(int i, boolean ar) {
         String[] q = entry(i);
+        if (QURAN.equals(q[TYPE])) return numbered(q[AR], q[REF]);
         return ar || !OTHER.equals(q[TYPE]) ? pick(q, AR, EN) : q[EN];
     }
 
@@ -499,6 +592,7 @@ public final class Quotes {
 
     public static String author(int i, boolean ar) {
         String[] q = entry(i);
+        if (QURAN.equals(q[TYPE])) return surahRef(q[REF], ar);
         return ar ? pick(q, AUTHOR_AR, AUTHOR_EN) : q[AUTHOR_EN];
     }
 
@@ -520,6 +614,10 @@ public final class Quotes {
 
     public static String formatted(int i, boolean ar) {
         String second = secondary(i, ar);
+        if (!OTHER.equals(entry(i)[TYPE])) {
+            return primary(i, ar) + (second.isEmpty() ? "" : "\n" + second)
+                    + "\n— " + author(i, ar);
+        }
         return "\u201C" + primary(i, ar) + "\u201D"
                 + (second.isEmpty() ? "" : "\n\n\u201C" + second + "\u201D")
                 + "\n— " + author(i, ar);

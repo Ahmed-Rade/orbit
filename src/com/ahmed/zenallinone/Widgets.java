@@ -7,11 +7,14 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.SharedPreferences;
 import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Parcel;
 import android.text.TextPaint;
 import android.text.StaticLayout;
 import android.text.Layout;
@@ -36,55 +39,30 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Orbit v4 home-screen widgets: Notes, Tasks, Today.
+ * Orbit home-screen widgets: Tasks + Notes, and Today.
  *
- * Design choices (robustness first):
- *  - Fixed RemoteViews rows (max 8), no RemoteViewsService/collection:
- *    nothing to bind, nothing to leak, updates are one cheap broadcast.
- *    v4.3 free resize (110-560dp): row count, secondary lines, pills,
- *    padding and type adapt to the placed size bucket
- *    (WidgetStyleLogic.bucketFor) via onAppWidgetOptionsChanged;
- *    refreshAll rebuilds each widget from its own options, so a
- *    refresh never resets a widget's size adaptation. Medium bucket
- *    is exactly the shipped v4/v4.1 look; background styles apply in
- *    every bucket. v4.3.1: the Notes/Tasks add button stays visible
- *    at the smallest size as an icon-only "+" (44x40dp touch target)
- *    instead of hiding below 180dp width.
- *  - Theming follows the SYSTEM night mode through res/values(-night)/
- *    widget_colors.xml + drawables, because the launcher host inflates
- *    widget layouts, not Orbit. Orbit's in-app Light/Dark override cannot
- *    reach a widget; "Follow phone" users see a perfect match either way.
- *  - Deep links use the module-B MainActivity contract:
- *      extras "tab" (today|notes|calendar|tasks|tools),
- *             "note_id" (long), "action" (new_note|new_task).
- *    Intents carry NEW_TASK|CLEAR_TOP|SINGLE_TOP so a tap reuses the
- *    running MainActivity (onNewIntent) instead of stacking instances.
- *  - Completing a task from the widget is silent (no toast, no undo):
- *    flip done in Store, cancel its reminder, refresh all widgets.
+ *  - Tasks + Notes shows notes / open tasks in a scrolling ListView. On
+ *    Android 12+ the rows travel inside the widget update itself, so tab
+ *    and rows change together; older versions use
+ *    {@link WidgetListService}. Row taps and checkbox taps share
+ *    one PendingIntent template that opens {@link WidgetClickActivity}.
+ *  - The combined widget follows the app's appearance setting through
+ *    fixed light/dark layouts; Today follows the system night mode.
  *
- * Refresh: call {@link #refreshAll(Context)} after any note/task/event
- * mutation. It is cheap and a no-op when no widget is placed. A modest
- * 30-minute updatePeriodMillis (the platform minimum) covers date/due
- * label rollover even if a call site is missed.
+ * Call {@link #refreshAll(Context)} after any data change. It is a no-op
+ * when no widget is placed. The 30-minute updatePeriodMillis covers
+ * date/due label rollover.
  *
- * v4.1 background style (Opaque / Translucent / Glass, default Glass):
- * persisted via Store's generic string prefs under "widget_bg_style"
- * (same "zen_store" file + getString/putString convention as Theme's
- * "theme_mode" — no Store change needed). Applied per RemoteViews build
- * with setInt(viewId, "setBackgroundResource", drawableId) on the root,
- * every row and every pill, so a style change + refreshAll restyles all
- * three widgets immediately. Pure mapping/spec: WidgetStyleLogic.
- * Settings UI: {@link #buildWidgetStyleCard(MainActivity)}.
+ * Background style (Opaque / Translucent / Glass) is persisted under
+ * "widget_bg_style"; see WidgetStyleLogic.
  */
 public final class Widgets {
     private Widgets() {}
 
-    /** Broadcast action for the Tasks widget checkbox (explicit intent). */
+    /** Broadcast action for the widget checkbox (explicit intent). */
     public static final String ACTION_COMPLETE_TASK =
             "com.ahmed.zenallinone.WIDGET_COMPLETE_TASK";
     public static final String EXTRA_TASK_ID = "task_id";
-
-    static final int MAX_ROWS = WidgetStyleLogic.MAX_ROWS;
 
     // ---- Language (saved choice, same CurrencyScreen.arabic() logic) ----
 
@@ -137,26 +115,74 @@ public final class Widgets {
         try {
             Context app = c.getApplicationContext();
             AppWidgetManager mgr = AppWidgetManager.getInstance(app);
-            refresh(mgr, app, NotesProvider.class);
-            refresh(mgr, app, TasksProvider.class);
             refresh(mgr, app, TodayProvider.class);
+            refresh(mgr, app, ComboProvider.class);
         } catch (Exception ignored) {
             // Widgets must never crash the app that hosts their data.
+        }
+    }
+
+    /**
+     * A task save touches only what shows tasks: a combo widget switched
+     * to Tasks, and Today's "next" line. The line
+     * goes as a partial update, so Today's quote is not re-measured.
+     */
+    static void refreshTasks(Context c) {
+        try {
+            Context app = c.getApplicationContext();
+            AppWidgetManager mgr = AppWidgetManager.getInstance(app);
+            refreshCombo(mgr, app, true);
+            int[] today = mgr.getAppWidgetIds(new ComponentName(app, TodayProvider.class));
+            if (today.length == 0) return;
+            Store store = new Store(app);
+            long now = System.currentTimeMillis();
+            String dateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+                    .format(new Date(now));
+            RemoteViews rv = new RemoteViews(app.getPackageName(), R.layout.widget_today);
+            rv.setTextViewText(R.id.widget_today_next,
+                    nextLine(store, dateKey, now, TimeFmt.is24(app)));
+            mgr.partiallyUpdateAppWidget(today, rv);
+        } catch (Exception ignored) {
+            // Widgets must never crash the app that hosts their data.
+        }
+    }
+
+    /** A note save touches only a combo widget showing Notes. */
+    static void refreshNotes(Context c) {
+        try {
+            Context app = c.getApplicationContext();
+            AppWidgetManager mgr = AppWidgetManager.getInstance(app);
+            refreshCombo(mgr, app, false);
+        } catch (Exception ignored) {
+            // Widgets must never crash the app that hosts their data.
+        }
+    }
+
+    private static void refreshCombo(AppWidgetManager mgr, Context app, boolean tasks) {
+        for (int id : mgr.getAppWidgetIds(new ComponentName(app, ComboProvider.class))) {
+            if (comboShowsTasks(app, id) == tasks) {
+                updateCombo(mgr, app, id);
+            }
         }
     }
 
     private static void refresh(AppWidgetManager mgr, Context app,
                                 Class<? extends AppWidgetProvider> cls) {
         int[] ids = mgr.getAppWidgetIds(new ComponentName(app, cls));
-        for (int id : ids) mgr.updateAppWidget(id, build(app, cls, id));
+        for (int id : ids) {
+            if (cls == ComboProvider.class) updateCombo(mgr, app, id);
+            else mgr.updateAppWidget(id, buildToday(app, id));
+        }
     }
 
-    private static RemoteViews build(Context c,
-                                     Class<? extends AppWidgetProvider> cls,
-                                     int appWidgetId) {
-        if (cls == NotesProvider.class) return buildNotes(c, appWidgetId);
-        if (cls == TasksProvider.class) return buildTasks(c, appWidgetId);
-        return buildToday(c, appWidgetId);
+    /** Redraw one widget. */
+    private static void updateCombo(AppWidgetManager mgr, Context c, int id) {
+        mgr.updateAppWidget(id, buildCombo(c, id));
+        // Never on 12+: there the rows are already in the update, and this
+        // call can make Android re-send the views it had stored before.
+        if (Build.VERSION.SDK_INT < 31) {
+            mgr.notifyAppWidgetViewDataChanged(id, R.id.combo_list);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -191,91 +217,334 @@ public final class Widgets {
 
     /** R drawable for a style/part; mirrors WidgetStyleLogic.drawableName. */
     private static int styleDrawableRes(int style, int part) {
+        boolean pill = part == WidgetStyleLogic.PART_PILL;
+        boolean panel = part == WidgetStyleLogic.PART_PANEL;
         switch (WidgetStyleLogic.normalize(style)) {
             case WidgetStyleLogic.STYLE_OPAQUE:
-                return part == WidgetStyleLogic.PART_ROW
-                        ? R.drawable.widget_row_bg_opaque
-                        : part == WidgetStyleLogic.PART_PILL
-                                ? R.drawable.widget_pill_opaque
-                                : part == WidgetStyleLogic.PART_PANEL
-                                        ? R.drawable.widget_panel_opaque
-                                        : R.drawable.widget_bg_opaque;
+                return pill ? R.drawable.widget_pill_opaque
+                        : panel ? R.drawable.widget_panel_opaque
+                                : R.drawable.widget_bg_opaque;
             case WidgetStyleLogic.STYLE_TRANSLUCENT:
-                return part == WidgetStyleLogic.PART_ROW
-                        ? R.drawable.widget_row_bg_translucent
-                        : part == WidgetStyleLogic.PART_PILL
-                                ? R.drawable.widget_pill_translucent
-                                : part == WidgetStyleLogic.PART_PANEL
-                                        ? R.drawable.widget_panel_translucent
-                                        : R.drawable.widget_bg_translucent;
+                return pill ? R.drawable.widget_pill_translucent
+                        : panel ? R.drawable.widget_panel_translucent
+                                : R.drawable.widget_bg_translucent;
             default: // Glass: the unsuffixed drawables layouts reference.
-                return part == WidgetStyleLogic.PART_ROW
-                        ? R.drawable.widget_row_bg
-                        : part == WidgetStyleLogic.PART_PILL
-                                ? R.drawable.widget_pill
-                                : part == WidgetStyleLogic.PART_PANEL
-                                        ? R.drawable.widget_panel
-                                        : R.drawable.widget_bg;
+                return pill ? R.drawable.widget_pill
+                        : panel ? R.drawable.widget_panel : R.drawable.widget_bg;
         }
     }
 
-    /**
-     * Restyle one widget's RemoteViews: root background + row fills +
-     * pill fills + Today panel fills (v4.3.2: the quote/next panels
-     * use the lighter PART_PANEL spec so Today matches Notes/Tasks
-     * transparency; the root PART_BG is the same drawable on all
-     * three widgets in every style and size bucket).
-     * setBackgroundResource via setInt is RemoteViews-safe
-     * (public View method, int arg) and the drawable's @color refs still
-     * resolve against the launcher host's light/dark configuration.
-     */
+    /** Restyle Today: root background, pill fills and panel fills. */
     private static void applyStyle(Context c, RemoteViews rv, int rootId,
-                                   int[] rowIds, int[] pillIds,
-                                   int[] panelIds) {
+                                   int[] pillIds, int[] panelIds) {
         int style = widgetStyle(c); // builds a Store: loads the language
         rv.setInt(rootId, "setLayoutDirection", Ui.dir());
         rv.setInt(rootId, "setBackgroundResource",
                 styleDrawableRes(style, WidgetStyleLogic.PART_BG));
-        if (rowIds != null) {
-            int row = styleDrawableRes(style, WidgetStyleLogic.PART_ROW);
-            for (int id : rowIds) rv.setInt(id, "setBackgroundResource", row);
-        }
-        if (pillIds != null) {
-            int pill = styleDrawableRes(style, WidgetStyleLogic.PART_PILL);
-            for (int id : pillIds) rv.setInt(id, "setBackgroundResource", pill);
-        }
-        if (panelIds != null) {
-            int panel = styleDrawableRes(style, WidgetStyleLogic.PART_PANEL);
-            for (int id : panelIds) {
-                rv.setInt(id, "setBackgroundResource", panel);
-            }
-        }
+        int pill = styleDrawableRes(style, WidgetStyleLogic.PART_PILL);
+        for (int id : pillIds) rv.setInt(id, "setBackgroundResource", pill);
+        int panel = styleDrawableRes(style, WidgetStyleLogic.PART_PANEL);
+        for (int id : panelIds) rv.setInt(id, "setBackgroundResource", panel);
     }
 
     // ------------------------------------------------------------------
     // Providers (manifest receivers; see report for exact entries)
     // ------------------------------------------------------------------
 
-    public static class NotesProvider extends Base {}
-    public static class TasksProvider extends Base {}
     public static class TodayProvider extends Base {}
 
     public abstract static class Base extends AppWidgetProvider {
         @Override
         public void onUpdate(Context c, AppWidgetManager mgr, int[] ids) {
-            for (int id : ids) {
-                mgr.updateAppWidget(id, build(c, getClass(), id));
-            }
+            for (int id : ids) render(c, mgr, id);
         }
 
         @Override
         public void onAppWidgetOptionsChanged(Context c, AppWidgetManager mgr,
                                               int appWidgetId, Bundle options) {
-            mgr.updateAppWidget(appWidgetId, build(c, getClass(), appWidgetId));
+            render(c, mgr, appWidgetId);
+        }
+
+        private void render(Context c, AppWidgetManager mgr, int id) {
+            if (this instanceof ComboProvider) updateCombo(mgr, c, id);
+            else mgr.updateAppWidget(id, buildToday(c, id));
         }
     }
 
-    /** Checkbox tap on the Tasks widget: complete silently, then refresh. */
+    // Combined Tasks | Notes widget; the choice is stored per instance.
+    private static final String COMBO_PREFS = "orbit_combo_widget";
+    private static final String ACTION_SHOW = "com.ahmed.zenallinone.COMBO_SHOW";
+    private static final String KEY_TABS_KEPT = "tabs_kept_0910";
+    public static class ComboProvider extends Base {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            if (!ACTION_SHOW.equals(i.getAction())) { super.onReceive(c, i); return; }
+            int id = i.getIntExtra("id", 0);
+            if (id == 0) return;
+            c.getSharedPreferences(COMBO_PREFS, 0).edit()
+                    .putBoolean("tasks" + id, i.getBooleanExtra("tasks", false)).commit();
+            updateCombo(AppWidgetManager.getInstance(c), c, id);
+        }
+
+        @Override
+        public void onDeleted(Context c, int[] ids) {
+            for (int id : ids) {
+                c.getSharedPreferences(COMBO_PREFS, 0).edit().remove("tasks" + id).apply();
+            }
+        }
+    }
+
+    private static PendingIntent showIntent(Context c, int id, boolean tasks) {
+        Intent i = new Intent(c, ComboProvider.class).setAction(ACTION_SHOW)
+                .setData(Uri.parse("orbit://combo/" + id + "/" + tasks))
+                .putExtra("id", id).putExtra("tasks", tasks)
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND); // a tap: no queueing
+        return PendingIntent.getBroadcast(c, 0, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static Intent editorIntent(Context c, boolean task, long id) {
+        return new Intent(c, QuickTaskActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .setData(Uri.parse("orbit://edit/" + task + "/" + id))
+                .putExtra("task", task).putExtra("id", id);
+    }
+
+    static PendingIntent editIntent(Context c, boolean task, long id) {
+        Intent i = editorIntent(c, task, id);
+        return PendingIntent.getActivity(c, 0, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    // Combined widget art, indexed [Theme.mode][priority 0..2].
+    private static final int[][] STRIP_ART = {
+            {R.drawable.widget_strip_low, R.drawable.widget_strip_normal, R.drawable.widget_strip_high},
+            {R.drawable.combo_l_strip_low, R.drawable.combo_l_strip_normal, R.drawable.combo_l_strip_high},
+            {R.drawable.combo_d_strip_low, R.drawable.combo_d_strip_normal, R.drawable.combo_d_strip_high}};
+    private static final int[][] PRIO_ART = {
+            {R.drawable.widget_prio_low, R.drawable.widget_prio_normal, R.drawable.widget_prio_high},
+            {R.drawable.combo_l_prio_low, R.drawable.combo_l_prio_normal, R.drawable.combo_l_prio_high},
+            {R.drawable.combo_d_prio_low, R.drawable.combo_d_prio_normal, R.drawable.combo_d_prio_high}};
+    private static final int[][] PRIO_BG_ART = {
+            {R.drawable.widget_prio_bg_low, R.drawable.widget_prio_bg_normal, R.drawable.widget_prio_bg_high},
+            {R.drawable.combo_l_prio_bg_low, R.drawable.combo_l_prio_bg_normal, R.drawable.combo_l_prio_bg_high},
+            {R.drawable.combo_d_prio_bg_low, R.drawable.combo_d_prio_bg_normal, R.drawable.combo_d_prio_bg_high}};
+
+    private static int comboRow(int look, int style) {
+        boolean opaque = style == WidgetStyleLogic.STYLE_OPAQUE;
+        boolean clearer = style == WidgetStyleLogic.STYLE_GLASS;
+        if (look == Theme.MODE_LIGHT) {
+            return opaque ? R.drawable.combo_l_row_opaque
+                    : clearer ? R.drawable.combo_l_row : R.drawable.combo_l_row_translucent;
+        }
+        if (look == Theme.MODE_DARK) {
+            return opaque ? R.drawable.combo_d_row_opaque
+                    : clearer ? R.drawable.combo_d_row : R.drawable.combo_d_row_translucent;
+        }
+        return opaque ? R.drawable.combo_f_row_opaque
+                : clearer ? R.drawable.combo_f_row : R.drawable.combo_f_row_translucent;
+    }
+
+    /** Card background for the combined widget, in the app's appearance. */
+    private static void applyComboStyle(RemoteViews rv, int look, int style) {
+        boolean opaque = style == WidgetStyleLogic.STYLE_OPAQUE;
+        boolean clearer = style == WidgetStyleLogic.STYLE_GLASS;
+        int bg;
+        if (look == Theme.MODE_LIGHT) {
+            bg = opaque ? R.drawable.combo_l_bg_opaque
+                    : clearer ? R.drawable.combo_l_bg : R.drawable.combo_l_bg_translucent;
+        } else if (look == Theme.MODE_DARK) {
+            bg = opaque ? R.drawable.combo_d_bg_opaque
+                    : clearer ? R.drawable.combo_d_bg : R.drawable.combo_d_bg_translucent;
+        } else {
+            bg = opaque ? R.drawable.combo_f_bg_opaque
+                    : clearer ? R.drawable.combo_f_bg : R.drawable.combo_f_bg_translucent;
+        }
+        rv.setInt(R.id.combo_root, "setLayoutDirection", Ui.dir());
+        rv.setInt(R.id.combo_root, "setBackgroundResource", bg);
+    }
+
+    static boolean comboShowsTasks(Context c, int appWidgetId) {
+        keepExistingComboTabs(c);
+        return c.getSharedPreferences(COMBO_PREFS, 0)
+                .getBoolean("tasks" + appWidgetId, true);
+    }
+
+    /**
+     * 0.9.10 made Tasks the default. Before that, a widget that was never
+     * switched had nothing stored and showed Notes, so on the first run
+     * after an update, store Notes for each such widget. Runs once.
+     */
+    static synchronized void keepExistingComboTabs(Context c) {
+        try {
+            SharedPreferences p = c.getSharedPreferences(COMBO_PREFS, 0);
+            if (p.getBoolean(KEY_TABS_KEPT, false)) return;
+            PackageInfo info = c.getPackageManager()
+                    .getPackageInfo(c.getPackageName(), 0);
+            SharedPreferences.Editor e = p.edit();
+            // A fresh install has no older widgets to preserve.
+            if (info.lastUpdateTime > info.firstInstallTime) {
+                for (int id : AppWidgetManager.getInstance(c).getAppWidgetIds(
+                        new ComponentName(c, ComboProvider.class))) {
+                    if (!p.contains("tasks" + id)) e.putBoolean("tasks" + id, false);
+                }
+            }
+            e.putBoolean(KEY_TABS_KEPT, true).commit();
+        } catch (Exception ignored) {
+            // Leave the flag unset so the next call tries again.
+        }
+    }
+
+    /** Everything the list shows, in app order. No row cap. */
+    static List<JSONObject> comboItems(Context c, boolean tasks, long now) {
+        Store store = new Store(c);
+        return tasks ? sortedOpenTasks(store, now) : sortedNotes(store);
+    }
+
+    static RemoteViews buildCombo(Context c, int appWidgetId) {
+        int style = widgetStyle(c); // builds a Store: loads the language
+        int look = Theme.mode(c);   // the app's appearance setting
+        // One layout per appearance: a changed layout id makes the launcher
+        // re-inflate, so no colour from the previous appearance survives.
+        RemoteViews rv = new RemoteViews(c.getPackageName(),
+                look == Theme.MODE_LIGHT ? R.layout.widget_combo_light
+                        : look == Theme.MODE_DARK ? R.layout.widget_combo_dark
+                                : R.layout.widget_combo);
+        applyComboStyle(rv, look, style);
+        boolean tasks = comboShowsTasks(c, appWidgetId);
+        long now = System.currentTimeMillis();
+        List<JSONObject> items = comboItems(c, tasks, now);
+        boolean isEmpty = items.isEmpty();
+
+        String n = t("Notes", "الملاحظات"), k = t("Tasks", "المهام");
+        rv.setTextViewText(R.id.combo_notes_on, n);
+        rv.setTextViewText(R.id.combo_notes_off, n);
+        rv.setTextViewText(R.id.combo_tasks_on, k);
+        rv.setTextViewText(R.id.combo_tasks_off, k);
+        rv.setViewVisibility(R.id.combo_notes_on, tasks ? View.GONE : View.VISIBLE);
+        rv.setViewVisibility(R.id.combo_notes_off, tasks ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.combo_tasks_on, tasks ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.combo_tasks_off, tasks ? View.GONE : View.VISIBLE);
+        rv.setOnClickPendingIntent(R.id.combo_notes_off, showIntent(c, appWidgetId, false));
+        rv.setOnClickPendingIntent(R.id.combo_tasks_off, showIntent(c, appWidgetId, true));
+
+        rv.setOnClickPendingIntent(R.id.combo_add, editIntent(c, tasks, -1));
+        // Tapping the selected segment opens that tab (the footer hides when short).
+        rv.setOnClickPendingIntent(tasks ? R.id.combo_tasks_on : R.id.combo_notes_on,
+                openIntent(c, tasks ? "tasks" : "notes", -1, null, 303));
+        rv.setContentDescription(R.id.combo_add,
+                tasks ? t("New task", "مهمة جديدة") : t("New note", "ملاحظة جديدة"));
+
+        int hidden = 0;
+        if (Build.VERSION.SDK_INT >= 31) {
+            hidden = items.size() - putRows(c, rv, items, tasks, look, style, now);
+        } else {
+            // The data URI gives each widget and tab its own list adapter.
+            Intent adapter = new Intent(c, WidgetListService.class)
+                    .setData(Uri.parse("orbit://combo-list/" + appWidgetId + "/" + tasks))
+                    .putExtra(WidgetListService.EXTRA_WIDGET, appWidgetId)
+                    .putExtra(WidgetListService.EXTRA_TASKS, tasks);
+            rv.setRemoteAdapter(R.id.combo_list, adapter);
+        }
+        rv.setEmptyView(R.id.combo_list, R.id.combo_empty);
+        rv.setPendingIntentTemplate(R.id.combo_list, rowTemplate(c, appWidgetId));
+
+        float scale = c.getResources().getConfiguration().fontScale;
+        int[] size = sizeDp(c, appWidgetId);
+        // Strips beside the list never reach it, so a page swipe starting
+        // there stays with the launcher. Skipped on narrow widgets.
+        int lane = size[0] <= 0 || size[0] >= 180 ? dpPx(c, 14) : 0;
+        rv.setViewPadding(R.id.combo_list_area, lane, 0, lane, 0);
+        boolean footer = size[1] >= 157;
+        String empty = tasks ? t("No open tasks", "لا مهام مفتوحة") : t("No notes yet", "لا ملاحظات بعد");
+        if (footer && scale <= 1.3f) empty += "\n" + t("Tap + to add one", "اضغط + للإضافة");
+        // Blank while there are items, so nothing flashes as the list loads.
+        rv.setTextViewText(R.id.combo_empty, isEmpty ? empty : "");
+        rv.setViewVisibility(R.id.combo_more, footer ? View.VISIBLE : View.GONE);
+        rv.setTextViewText(R.id.combo_more, hidden > 0
+                ? "+" + hidden + t(" more · Open Orbit", " أخرى · افتح Orbit")
+                : t("Open Orbit", "افتح Orbit"));
+        rv.setOnClickPendingIntent(R.id.combo_more,
+                openIntent(c, tasks ? "tasks" : "notes", -1, null, 303));
+        return rv;
+    }
+
+    /** Keeps one widget update well inside Android's 1 MB transfer limit. */
+    static final int ROW_BYTES_BUDGET = 500_000;
+
+    /** Android 12+: put the rows in the update. Returns how many fit. */
+    private static int putRows(Context c, RemoteViews rv, List<JSONObject> items,
+                               boolean tasks, int look, int style, long now) {
+        RemoteViews.RemoteCollectionItems.Builder rows =
+                new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true);
+        int bytes = 0, n = 0;
+        for (JSONObject o : items) {
+            RemoteViews row = buildRow(c, o, tasks, look, style, now);
+            Parcel p = Parcel.obtain();
+            row.writeToParcel(p, 0);
+            bytes += p.dataSize();
+            p.recycle();
+            if (bytes > ROW_BYTES_BUDGET) break;
+            rows.addItem(o.optLong("id", n), row);
+            n++;
+        }
+        rv.setRemoteAdapter(R.id.combo_list, rows.build());
+        return n;
+    }
+
+    /** Mutable so each row can fill in which item was tapped. */
+    private static PendingIntent rowTemplate(Context c, int appWidgetId) {
+        Intent i = new Intent(c, WidgetClickActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                        | Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .setData(Uri.parse("orbit://combo-click/" + appWidgetId));
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+        return PendingIntent.getActivity(c, 0, i, flags);
+    }
+
+    /** One list row. */
+    static RemoteViews buildRow(Context c, JSONObject o, boolean tasks, int look,
+                                int style, long now) {
+        RemoteViews rv = emptyRow(c, look, style);
+        long id = o.optLong("id", -1);
+        String title = o.optString("title", "").trim();
+        String body = tasks ? "" : o.optString("body", "");
+        if (title.isEmpty()) { title = Pure.truncate(body, 48); body = ""; }
+        if (title.isEmpty()) title = t("Untitled", "بدون عنوان");
+        boolean roomy = c.getResources().getConfiguration().fontScale <= 1.3f;
+        rv.setTextViewText(R.id.combo_title, Pure.truncate(title, 60));
+        rv.setTextViewText(R.id.combo_sub, Pure.truncate(body, 90));
+        rv.setViewVisibility(R.id.combo_sub,
+                body.trim().isEmpty() || !roomy ? View.GONE : View.VISIBLE);
+        rv.setViewVisibility(R.id.combo_check, tasks ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.combo_strip, tasks ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.combo_meta, tasks ? View.VISIBLE : View.GONE);
+        rv.setOnClickFillInIntent(R.id.combo_row,
+                WidgetClickActivity.fillIn(tasks, id, false));
+        if (tasks) {
+            bindMeta(c, rv, o, now, 12, R.id.combo_strip, R.id.combo_prio,
+                    R.id.combo_due, R.id.combo_over, look);
+            rv.setContentDescription(R.id.combo_check, t("Complete ", "إكمال ") + title);
+            rv.setOnClickFillInIntent(R.id.combo_check,
+                    WidgetClickActivity.fillIn(true, id, true));
+        }
+        return rv;
+    }
+
+    /** A styled, unfilled row; also the placeholder while rows load. */
+    static RemoteViews emptyRow(Context c, int look, int style) {
+        RemoteViews rv = new RemoteViews(c.getPackageName(),
+                look == Theme.MODE_LIGHT ? R.layout.widget_combo_item_l
+                        : look == Theme.MODE_DARK ? R.layout.widget_combo_item_d
+                                : R.layout.widget_combo_item_f);
+        rv.setInt(R.id.combo_row, "setLayoutDirection", Ui.dir());
+        rv.setInt(R.id.combo_row, "setBackgroundResource", comboRow(look, style));
+        rv.setViewVisibility(R.id.combo_check, View.GONE);
+        return rv;
+    }
+
+    /** Checkbox tap in the widget: complete silently, then refresh. */
     public static class CompleteTaskReceiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent intent) {
@@ -298,109 +567,13 @@ public final class Widgets {
                 if (changed) {
                     store.saveTasks(arr);
                     Reminders.cancelTask(c, taskId);
+                    return; // saveTasks already refreshed the widgets
                 }
             } catch (Exception ignored) {
                 // Never crash on a widget tap; refresh below still runs.
             }
             refreshAll(c);
         }
-    }
-
-    // ------------------------------------------------------------------
-    // Notes widget
-    // ------------------------------------------------------------------
-
-    private static final int[] NOTE_ROWS = {
-            R.id.widget_note_row0, R.id.widget_note_row1, R.id.widget_note_row2,
-            R.id.widget_note_row3, R.id.widget_note_row4, R.id.widget_note_row5,
-            R.id.widget_note_row6, R.id.widget_note_row7};
-    private static final int[] NOTE_TITLES = {
-            R.id.widget_note_title0, R.id.widget_note_title1, R.id.widget_note_title2,
-            R.id.widget_note_title3, R.id.widget_note_title4,
-            R.id.widget_note_title5, R.id.widget_note_title6,
-            R.id.widget_note_title7};
-    private static final int[] NOTE_SNIPPETS = {
-            R.id.widget_note_snippet0, R.id.widget_note_snippet1,
-            R.id.widget_note_snippet2, R.id.widget_note_snippet3,
-            R.id.widget_note_snippet4, R.id.widget_note_snippet5,
-            R.id.widget_note_snippet6, R.id.widget_note_snippet7};
-
-    static RemoteViews buildNotes(Context c, int appWidgetId) {
-        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_notes);
-        applyStyle(c, rv, R.id.widget_notes_root, NOTE_ROWS,
-                new int[]{R.id.widget_notes_new}, null);
-        rv.setOnClickPendingIntent(R.id.widget_notes_header,
-                openIntent(c, "notes", -1, null, 100));
-        rv.setOnClickPendingIntent(R.id.widget_notes_new,
-                openIntent(c, "notes", -1, "new_note", 101));
-
-        List<JSONObject> notes = sortedNotes(new Store(c));
-        int[] size = sizeDp(c, appWidgetId);
-        int bucket = WidgetStyleLogic.bucketFor(size[0], size[1]);
-        applyBucket(c, rv, R.id.widget_notes_root, bucket, 0);
-        applyHeaderPadding(c, rv, R.id.widget_notes_header, bucket);
-        rv.setTextViewText(R.id.widget_notes_title,
-                WidgetStyleLogic.headerLabel(t("NOTES", "الملاحظات"),
-                        notes.size(), bucket, fit(c, size[0])));
-        rv.setTextViewTextSize(R.id.widget_notes_title,
-                TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.headerTextSp(bucket));
-        // v4.3.1: add button never hides; narrow = icon-only "+".
-        applyAddButton(rv, R.id.widget_notes_new, t("+ New", "+ جديد"),
-                t("New note", "ملاحظة جديدة"), fit(c, size[0]), size[1]);
-        int rows = Math.min(Pure.rowsForHeight(fit(c, size[1])), notes.size());
-        rv.setViewVisibility(R.id.widget_notes_empty,
-                notes.isEmpty() ? View.VISIBLE : View.GONE);
-        if (notes.isEmpty()) {
-            rv.setTextViewText(R.id.widget_notes_empty,
-                    WidgetStyleLogic.addButtonIconOnly(fit(c, size[0]))
-                            ? t("No notes yet — tap + to write one.",
-                                    "لا ملاحظات بعد — اضغط + للكتابة.")
-                            : t("No notes yet — tap + New to write one.",
-                                    "لا ملاحظات بعد — اضغط «+ جديد» للكتابة."));
-            rv.setOnClickPendingIntent(R.id.widget_notes_empty,
-                    openIntent(c, "notes", -1, "new_note", 102));
-        }
-        for (int i = 0; i < MAX_ROWS; i++) {
-            if (i >= rows) {
-                rv.setViewVisibility(NOTE_ROWS[i], View.GONE);
-                continue;
-            }
-            JSONObject n = notes.get(i);
-            long id = n.optLong("id", -1);
-            String title = n.optString("title", "").trim();
-            String body = n.optString("body", "");
-            boolean titleFromBody = title.isEmpty();
-            if (titleFromBody) title = Pure.truncate(body, 48);
-            if (title.isEmpty()) title = t("Untitled", "بدون عنوان");
-            if (n.optBoolean("pinned")) title = "★ " + title;
-            // Don't repeat the title as its own snippet.
-            String snippet = titleFromBody ? "" : Pure.truncate(body, 90);
-            rv.setViewVisibility(NOTE_ROWS[i], View.VISIBLE);
-            rv.setTextViewText(NOTE_TITLES[i], Pure.truncate(title, 60));
-            rv.setTextViewTextSize(NOTE_TITLES[i],
-                    TypedValue.COMPLEX_UNIT_SP,
-                    WidgetStyleLogic.titleTextSp(bucket));
-            rv.setTextViewText(NOTE_SNIPPETS[i], snippet);
-            rv.setTextViewTextSize(NOTE_SNIPPETS[i],
-                    TypedValue.COMPLEX_UNIT_SP,
-                    WidgetStyleLogic.secondaryTextSp(bucket));
-            rv.setViewVisibility(NOTE_SNIPPETS[i],
-                    snippet.isEmpty() || !WidgetStyleLogic.showSecondary(bucket)
-                            ? View.GONE : View.VISIBLE);
-            rv.setContentDescription(NOTE_ROWS[i], t("Open note ", "فتح الملاحظة ") + title);
-            rv.setOnClickPendingIntent(NOTE_ROWS[i],
-                    openIntent(c, "notes", id, null, 110 + i));
-        }
-        int more = notes.size() - rows;
-        rv.setViewVisibility(R.id.widget_notes_more,
-                more > 0 ? View.VISIBLE : View.GONE);
-        if (more > 0) {
-            rv.setTextViewText(R.id.widget_notes_more, "+" + more + t(" more", " أخرى"));
-            rv.setOnClickPendingIntent(R.id.widget_notes_more,
-                    openIntent(c, "notes", -1, null, 103));
-        }
-        return rv;
     }
 
     private static List<JSONObject> sortedNotes(Store store) {
@@ -416,128 +589,36 @@ public final class Widgets {
         return list;
     }
 
-    // ------------------------------------------------------------------
-    // Tasks widget
-    // ------------------------------------------------------------------
+    /** "Overdue · Today 09:00", worded like the app's task rows. "" = no date. */
+    private static String rowDue(Context c, JSONObject task, long now) {
+        long due = task.optLong("dueMillis", 0);
+        if (due <= 0) return "";
+        return (Pure.isOverdue(due, now) ? t("Overdue · ", "متأخرة · ") : "")
+                + TasksScreen.dueLabel(c, due);
+    }
 
-    private static final int[] TASK_ROWS = {
-            R.id.widget_task_row0, R.id.widget_task_row1, R.id.widget_task_row2,
-            R.id.widget_task_row3, R.id.widget_task_row4, R.id.widget_task_row5,
-            R.id.widget_task_row6, R.id.widget_task_row7};
-    private static final int[] TASK_CHECKS = {
-            R.id.widget_task_check0, R.id.widget_task_check1, R.id.widget_task_check2,
-            R.id.widget_task_check3, R.id.widget_task_check4, R.id.widget_task_check5,
-            R.id.widget_task_check6, R.id.widget_task_check7};
-    private static final int[] TASK_DOTS = {
-            R.id.widget_task_dot0, R.id.widget_task_dot1, R.id.widget_task_dot2,
-            R.id.widget_task_dot3, R.id.widget_task_dot4, R.id.widget_task_dot5,
-            R.id.widget_task_dot6, R.id.widget_task_dot7};
-    private static final int[] TASK_TITLES = {
-            R.id.widget_task_title0, R.id.widget_task_title1, R.id.widget_task_title2,
-            R.id.widget_task_title3, R.id.widget_task_title4, R.id.widget_task_title5,
-            R.id.widget_task_title6, R.id.widget_task_title7};
-    private static final int[] TASK_DUES = {
-            R.id.widget_task_due0, R.id.widget_task_due1, R.id.widget_task_due2,
-            R.id.widget_task_due3, R.id.widget_task_due4, R.id.widget_task_due5,
-            R.id.widget_task_due6, R.id.widget_task_due7};
-
-    static RemoteViews buildTasks(Context c, int appWidgetId) {
-        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_tasks);
-        applyStyle(c, rv, R.id.widget_tasks_root, TASK_ROWS,
-                new int[]{R.id.widget_tasks_add}, null);
-        rv.setOnClickPendingIntent(R.id.widget_tasks_header,
-                openIntent(c, "tasks", -1, null, 200));
-        rv.setOnClickPendingIntent(R.id.widget_tasks_add,
-                openIntent(c, "tasks", -1, "new_task", 201));
-
-        long now = System.currentTimeMillis();
-        List<JSONObject> open = sortedOpenTasks(new Store(c), now);
-        int[] size = sizeDp(c, appWidgetId);
-        int bucket = WidgetStyleLogic.bucketFor(size[0], size[1]);
-        applyBucket(c, rv, R.id.widget_tasks_root, bucket, 0);
-        applyHeaderPadding(c, rv, R.id.widget_tasks_header, bucket);
-        rv.setTextViewText(R.id.widget_tasks_title,
-                WidgetStyleLogic.headerLabel(t("TASKS", "المهام"),
-                        open.size(), bucket, fit(c, size[0])));
-        rv.setTextViewTextSize(R.id.widget_tasks_title,
-                TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.headerTextSp(bucket));
-        // v4.3.1: add button never hides; narrow = icon-only "+".
-        applyAddButton(rv, R.id.widget_tasks_add, t("+ Add", "+ إضافة"),
-                t("Add task", "إضافة مهمة"), fit(c, size[0]), size[1]);
-        int rows = Math.min(Pure.rowsForHeight(fit(c, size[1])), open.size());
-        rv.setViewVisibility(R.id.widget_tasks_empty,
-                open.isEmpty() ? View.VISIBLE : View.GONE);
-        if (open.isEmpty()) {
-            rv.setTextViewText(R.id.widget_tasks_empty,
-                    WidgetStyleLogic.addButtonIconOnly(fit(c, size[0]))
-                            ? t("All clear. No open tasks — tap + to add one.",
-                                    "لا مهام مفتوحة — اضغط + للإضافة.")
-                            : t("All clear. No open tasks — tap + Add for a new one.",
-                                    "لا مهام مفتوحة — اضغط «+ إضافة» لمهمة جديدة."));
-            rv.setOnClickPendingIntent(R.id.widget_tasks_empty,
-                    openIntent(c, "tasks", -1, "new_task", 202));
-        }
-        for (int i = 0; i < MAX_ROWS; i++) {
-            if (i >= rows) {
-                rv.setViewVisibility(TASK_ROWS[i], View.GONE);
-                continue;
-            }
-            JSONObject t = open.get(i);
-            long id = t.optLong("id", -1);
-            int priority = Pure.clampPriority(t.optInt("priority", 1));
-            long due = t.optLong("dueMillis", 0);
-            String title = t.optString("title", "").trim();
-            if (title.isEmpty()) title = t("Untitled task", "مهمة بدون عنوان");
-            rv.setViewVisibility(TASK_ROWS[i], View.VISIBLE);
-            rv.setTextViewText(TASK_TITLES[i], Pure.truncate(title, 60));
-            rv.setTextViewTextSize(TASK_TITLES[i],
-                    TypedValue.COMPLEX_UNIT_SP,
-                    WidgetStyleLogic.titleTextSp(bucket));
-            rv.setTextViewTextSize(TASK_CHECKS[i],
-                    TypedValue.COMPLEX_UNIT_SP,
-                    WidgetStyleLogic.checkTextSp(bucket));
-            rv.setTextColor(TASK_DOTS[i], Pure.priorityColorArgb(priority));
-            String dueText = due(due, now, TimeFmt.is24(c));
-            if (dueText.isEmpty() && priority != 1) {
-                // V4.3: priority is an icon glyph, not text (matches
-                // the in-app chevron language); name stays accessible.
-                dueText = Pure.priorityGlyph(priority);
-                rv.setTextColor(TASK_DUES[i],
-                        Pure.priorityColorArgb(priority));
-                rv.setContentDescription(TASK_DUES[i],
-                        priority == 2 ? t("High priority", "أولوية عالية")
-                                : t("Low priority", "أولوية منخفضة"));
-            }
-            rv.setTextViewText(TASK_DUES[i], dueText);
-            rv.setTextViewTextSize(TASK_DUES[i],
-                    TypedValue.COMPLEX_UNIT_SP,
-                    WidgetStyleLogic.secondaryTextSp(bucket));
-            // Compact drops the due line, except overdue stays visible:
-            // that is the one due state worth scarce space.
-            rv.setViewVisibility(TASK_DUES[i],
-                    dueText.isEmpty()
-                            || (!WidgetStyleLogic.showSecondary(bucket)
-                                    && !Pure.isOverdue(due, now))
-                            ? View.GONE : View.VISIBLE);
-            if (Pure.isOverdue(due, now)) {
-                rv.setTextColor(TASK_DUES[i], Pure.OVERDUE_ARGB);
-            }
-            rv.setContentDescription(TASK_CHECKS[i], t("Complete task ", "إكمال المهمة ") + title);
-            rv.setOnClickPendingIntent(TASK_CHECKS[i], completeIntent(c, id, 220 + i));
-            rv.setContentDescription(TASK_ROWS[i], t("Open task ", "فتح المهمة ") + title);
-            rv.setOnClickPendingIntent(TASK_ROWS[i],
-                    openIntent(c, "tasks", -1, null, 210 + i));
-        }
-        int more = open.size() - rows;
-        rv.setViewVisibility(R.id.widget_tasks_more,
-                more > 0 ? View.VISIBLE : View.GONE);
-        if (more > 0) {
-            rv.setTextViewText(R.id.widget_tasks_more, "+" + more + t(" more open", " مهام أخرى"));
-            rv.setOnClickPendingIntent(R.id.widget_tasks_more,
-                    openIntent(c, "tasks", -1, null, 203));
-        }
-        return rv;
+    /**
+     * Priority strip, priority chip and due chip, as on the app's task
+     * rows. Colours sit in resources so the launcher resolves light/dark;
+     * overdue is a second TextView for the same reason.
+     */
+    private static void bindMeta(Context c, RemoteViews rv, JSONObject task, long now,
+                                 float sp, int strip, int prio, int due, int over, int look) {
+        int p = Pure.clampPriority(task.optInt("priority", 1));
+        boolean overdue = Pure.isOverdue(task.optLong("dueMillis", 0), now);
+        int level = overdue || p == 2 ? 2 : p;
+        rv.setInt(strip, "setBackgroundResource", STRIP_ART[look][level]);
+        rv.setImageViewResource(prio, PRIO_ART[look][p]);
+        rv.setInt(prio, "setBackgroundResource", PRIO_BG_ART[look][p]);
+        rv.setContentDescription(prio, p == 2 ? t("High priority", "أولوية عالية")
+                : p == 0 ? t("Low priority", "أولوية منخفضة")
+                : t("Normal priority", "أولوية عادية"));
+        String label = rowDue(c, task, now);
+        int shown = overdue ? over : due;
+        rv.setViewVisibility(due, !overdue && !label.isEmpty() ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(over, overdue ? View.VISIBLE : View.GONE);
+        rv.setTextViewText(shown, label);
+        rv.setTextViewTextSize(shown, TypedValue.COMPLEX_UNIT_SP, sp);
     }
 
     private static List<JSONObject> sortedOpenTasks(Store store, long now) {
@@ -565,7 +646,7 @@ public final class Widgets {
         // At row density they covered most of the card and composited
         // with the gradient to near-opaque, so Today read as less
         // transparent than Notes/Tasks despite the identical root.
-        applyStyle(c, rv, R.id.widget_today_root, null,
+        applyStyle(c, rv, R.id.widget_today_root,
                 new int[]{R.id.widget_today_new_note,
                         R.id.widget_today_new_task},
                 new int[]{R.id.widget_today_quote_box,
@@ -575,7 +656,7 @@ public final class Widgets {
         rv.setOnClickPendingIntent(R.id.widget_today_new_note,
                 openIntent(c, "notes", -1, "new_note", 301));
         rv.setOnClickPendingIntent(R.id.widget_today_new_task,
-                openIntent(c, "tasks", -1, "new_task", 302));
+                editIntent(c, true, -1));
 
         rv.setTextViewText(R.id.widget_today_new_note, t("+ Note", "+ ملاحظة"));
         rv.setTextViewText(R.id.widget_today_new_task, t("+ Task", "+ مهمة"));
@@ -886,37 +967,6 @@ public final class Widgets {
         return Math.round(dp * c.getResources().getDisplayMetrics().density);
     }
 
-    /**
-     * Notes/Tasks header add button (v4.3.1): ALWAYS visible, at every
-     * size including the 110dp minimum — narrow widths get an icon-only
-     * "+" instead of the full label. The 44x40dp min touch target and
-     * centering live in the layouts (minWidth/minHeight/gravity on the
-     * pill), so they hold in every bucket and on first inflate; the
-     * pill background still restyles via applyStyle. The caller sets
-     * the deep-link PendingIntent (new_note / new_task) as before; the
-     * content description keeps the full action name when icon-only.
-     */
-    private static void applyAddButton(RemoteViews rv, int pillId,
-                                       String fullLabel, String description,
-                                       int widthDp, int heightDp) {
-        rv.setViewVisibility(pillId,
-                WidgetStyleLogic.showAddButton(widthDp, heightDp)
-                        ? View.VISIBLE : View.GONE);
-        rv.setTextViewText(pillId,
-                WidgetStyleLogic.addButtonLabel(fullLabel, widthDp));
-        rv.setTextViewTextSize(pillId, TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.addButtonTextSp(widthDp));
-        rv.setContentDescription(pillId, description);
-    }
-
-    /** Header bottom padding: compact trims 8dp -> 4dp so the taller
-     *  40dp add-button touch target doesn't push rows down as far. */
-    private static void applyHeaderPadding(Context c, RemoteViews rv,
-                                           int headerId, int bucket) {
-        int bottom = bucket == WidgetStyleLogic.BUCKET_COMPACT ? 4 : 8;
-        rv.setViewPadding(headerId, 0, 0, 0, dpPx(c, bottom));
-    }
-
     // ------------------------------------------------------------------
     // Tools UI: widget background style card (coordinator inserts this
     // into ToolsScreens.buildGrid, e.g. after appearanceCard(a))
@@ -924,7 +974,7 @@ public final class Widgets {
 
     /**
      * Self-contained Tools card: Opaque/Translucent/Glass selector chips
-     * + a live mini-preview of a Notes widget over a fake wallpaper (so
+     * + a live mini widget preview over a fake wallpaper (so
      * transparency is actually visible) + one-line description. Selecting
      * persists via {@link #setWidgetStyle} and refreshes all placed
      * widgets immediately; the preview/description/chips update in place
@@ -938,9 +988,9 @@ public final class Widgets {
         LinearLayout card = Ui.settingsCard(a, Ui.TEAL);
         card.addView(Ui.settingsHeader(a, "today", Ui.TEAL,
                 SettingsScreen.t("Home screen widgets", "ودجات الشاشة الرئيسية"),
-                SettingsScreen.t("Background style for the Notes, Tasks and Today widgets. "
+                SettingsScreen.t("Background style for the Tasks + Notes and Today widgets. "
                         + "Applies right away.",
-                        "خلفية ودجات الملاحظات والمهام واليوم. تُطبّق فورًا.")));
+                        "خلفية ودجتي الملاحظات والمهام واليوم. تُطبّق فورًا.")));
         card.addView(Ui.spacer(a, 16));
 
         // Live mini-preview over a flat stand-in wallpaper.
@@ -953,9 +1003,10 @@ public final class Widgets {
         wallpaper.addView(preview);
         card.addView(wallpaper);
         TextView caption = Ui.text(a,
-                SettingsScreen.t("Preview: Notes widget. On your home screen the widgets "
-                        + "follow the phone's light/dark mode.",
-                        "معاينة ودجة الملاحظات. على الشاشة الرئيسية تتبع الودجات مظهر الهاتف."),
+                SettingsScreen.t("Style preview. On your home screen, Tasks + Notes "
+                        + "follows Orbit's appearance; Today follows the phone.",
+                        "معاينة النمط. على الشاشة الرئيسية تتبع ودجة الملاحظات والمهام "
+                        + "مظهر Orbit، وتتبع ودجة اليوم مظهر الهاتف."),
                 12, Ui.FAINT, false);
         LinearLayout.LayoutParams capLp = Ui.matchWrap();
         capLp.topMargin = Ui.dp(a, 8);
@@ -967,6 +1018,10 @@ public final class Widgets {
                 styleDesc(widgetStyle(a)),
                 13, Ui.MUTED, false);
         card.addView(desc);
+        card.addView(Ui.spacer(a, 10));
+        card.addView(Ui.text(a, t("Tasks + Notes widget: scroll through all open tasks and notes. Add it from your home screen's widget picker.",
+                "أداة الملاحظات والمهام: مرر بين كل الملاحظات والمهام المفتوحة. أضفها من قائمة الأدوات في الشاشة الرئيسية."),
+                13, Ui.MUTED, false));
         card.addView(Ui.spacer(a, 10));
 
         // Selector chips (scroll row: natural width at large font).
@@ -1019,7 +1074,7 @@ public final class Widgets {
                 : WidgetStyleLogic.descriptionFor(style);
     }
 
-    /** Mini Notes-widget mock; paintPreview() restyles it in place. */
+    /** Mini widget mock; paintPreview() restyles it in place. */
     private static LinearLayout previewWidget(MainActivity a, int style) {
         LinearLayout box = Ui.column(a);
         int p = Ui.dp(a, 14);
@@ -1032,7 +1087,7 @@ public final class Widgets {
         label.setLetterSpacing(0.14f);
         Ui.singleLine(label);
         head.addView(label, Ui.weight(1f));
-        TextView pill = Ui.text(a, t("+ New", "+ جديد"), 12,
+        TextView pill = Ui.text(a, "+", 12,
                 WidgetStyleLogic.accentArgb(Ui.DARK), true);
         Ui.singleLine(pill);
         pill.setPadding(Ui.dp(a, 10), Ui.dp(a, 4),
@@ -1230,15 +1285,6 @@ public final class Widgets {
                                       boolean pinnedB, long editedB) {
             if (pinnedA != pinnedB) return pinnedA ? -1 : 1;
             return Long.compare(editedB, editedA);
-        }
-
-        /**
-         * Rows that fit a widget of this height; 0/unknown = medium
-         * default (5). Spec: WidgetStyleLogic.rowsForHeight (v4.3
-         * extends past 5 rows for tall widgets, up to MAX_ROWS).
-         */
-        public static int rowsForHeight(int minHeightDp) {
-            return WidgetStyleLogic.rowsForHeight(minHeightDp);
         }
 
         /** "Sunday, 20 Dec" for the Today widget header. */

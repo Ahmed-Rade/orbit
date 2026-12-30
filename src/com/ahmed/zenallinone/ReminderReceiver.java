@@ -39,6 +39,9 @@ public class ReminderReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            Widgets.keepExistingComboTabs(c);
+        }
         PowerManager.WakeLock wl = acquireWakeLock(c);
         try {
             handle(c, intent, action);

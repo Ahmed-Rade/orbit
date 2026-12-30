@@ -128,7 +128,6 @@ public final class WidgetStyleLogic {
     public static String drawableName(int style, int part) {
         String base;
         switch (part) {
-            case PART_ROW: base = "widget_row_bg"; break;
             case PART_PILL: base = "widget_pill"; break;
             case PART_PANEL: base = "widget_panel"; break;
             default: base = "widget_bg"; break;
@@ -340,36 +339,15 @@ public final class WidgetStyleLogic {
         return dark ? 0xFF9BE3D4 : 0xFF00453C;
     }
 
-    // ---- v4.3 free-resize size buckets ----
+    // ---- Today widget size buckets ----
     //
-    // Widgets are freely resizable (provider min 110dp, max 560dp).
-    // Widgets reads the placed size from AppWidgetManager options
-    // (OPTION_APPWIDGET_MIN_WIDTH / MIN_HEIGHT, refined by the API 31+
-    // OPTION_APPWIDGET_SIZES list when present) and maps it to one of
-    // three buckets; every visual difference between buckets is decided
-    // here so it is JVM-testable:
-    //  - COMPACT: narrow (<180dp) or short (<150dp) — top item(s) only,
-    //    no snippet/due secondary line, tighter padding/type. The add
-    //    pill never disappears (v4.3.1): when narrow it shrinks to an
-    //    icon-only "+" with a full-size touch target instead of hiding
-    //    (the owner resized to the smallest size and lost the + button).
-    //    The header gains a count ("NOTES · 12") since rows are scarce,
-    //    except when narrow, where the count yields so the title fits
-    //    beside the "+" without ellipsizing.
-    //  - MEDIUM: the v4/v4.1 look, unchanged.
-    //  - LARGE: wide (>=320dp) and tall (>=300dp) — more rows (up to
-    //    MAX_ROWS), bigger type and padding.
-    // Unknown size (either dimension <= 0, e.g. options unavailable)
-    // is MEDIUM, so a widget never renders compact by accident.
+    //  - COMPACT: narrow (<180dp) or short (<150dp).
+    //  - MEDIUM: everything else, including unknown size.
+    //  - LARGE: wide (>=320dp) and tall (>=300dp).
 
     public static final int BUCKET_COMPACT = 0;
     public static final int BUCKET_MEDIUM = 1;
     public static final int BUCKET_LARGE = 2;
-
-    /** Fixed RemoteViews rows in the Notes/Tasks layouts. */
-    public static final int MAX_ROWS = 8;
-    /** Rows shown when the height is unknown (the medium default). */
-    public static final int MEDIUM_ROWS = 5;
 
     public static int normalizeBucket(int bucket) {
         return (bucket == BUCKET_COMPACT || bucket == BUCKET_LARGE)
@@ -384,78 +362,9 @@ public final class WidgetStyleLogic {
         return BUCKET_MEDIUM;
     }
 
-    /**
-     * Rows that fit a widget of this height. Thresholds up to 300dp are
-     * the shipped v4 ones (proven on device); taller widgets keep
-     * gaining rows up to MAX_ROWS instead of stopping at five.
-     * Unknown height = MEDIUM_ROWS, not MAX_ROWS: never overflow a
-     * widget whose size we could not read.
-     */
-    public static int rowsForHeight(int heightDp) {
-        if (heightDp <= 0) return MEDIUM_ROWS;
-        if (heightDp < 110) return 1;
-        if (heightDp < 130) return 2;
-        if (heightDp < 175) return 3;
-        if (heightDp < 220) return 4;
-        if (heightDp < 340) return 5;
-        if (heightDp < 400) return 6;
-        if (heightDp < 460) return 7;
-        return MAX_ROWS;
-    }
-
-    /** Snippet / due-date secondary line: hidden when compact. */
-    public static boolean showSecondary(int bucket) {
-        return normalizeBucket(bucket) != BUCKET_COMPACT;
-    }
-
-    /**
-     * Full labelled "+ New" / "+ Add" pill fits only when wide enough
-     * to share the header row with the title. Unknown width keeps it
-     * (medium). Narrow does NOT hide the add button (v4.3.1) — see
-     * {@link #addButtonIconOnly}; this only decides label vs icon.
-     * (Today's two labelled pills still key off this: at narrow/short
-     * sizes they yield entirely, root tap opens Today.)
-     */
+    /** Today's two labelled pills fit only when wide enough. */
     public static boolean showPill(int widthDp) {
         return widthDp <= 0 || widthDp >= 180;
-    }
-
-    // ---- v4.3.1 compact add button (Notes/Tasks header) ----
-    //
-    // Root cause of the disappearing +: buildNotes/buildTasks set the
-    // pill GONE whenever showPill(width) was false, i.e. at every width
-    // under 180dp — including the smallest placement. The add action
-    // is the one affordance that must survive shrinking, so visibility
-    // is now unconditional and only the label adapts.
-
-    /** Min touch target (dp) for the header add button, any bucket. */
-    public static final int ADD_BUTTON_MIN_WIDTH_DP = 44;
-    public static final int ADD_BUTTON_MIN_HEIGHT_DP = 40;
-
-    /**
-     * Notes/Tasks add button is visible at every placed size —
-     * provider minimum (110x110), unknown size, and everything between.
-     * Kept as a named decision so tests pin the invariant and no future
-     * density pass re-hides it by accident.
-     */
-    public static boolean showAddButton(int widthDp, int heightDp) {
-        return true;
-    }
-
-    /** Narrow header: icon-only "+" instead of the full "+ New" label. */
-    public static boolean addButtonIconOnly(int widthDp) {
-        return !showPill(widthDp);
-    }
-
-    /** Add button text for this width: "+" when narrow, else full. */
-    public static String addButtonLabel(String fullLabel, int widthDp) {
-        if (addButtonIconOnly(widthDp)) return "+";
-        return fullLabel == null ? "+" : fullLabel;
-    }
-
-    /** Add button text size (sp): the lone "+" renders larger. */
-    public static float addButtonTextSp(int widthDp) {
-        return addButtonIconOnly(widthDp) ? 20f : 13f;
     }
 
     /** Today widget's "next" line: needs a little vertical room. */
@@ -473,7 +382,7 @@ public final class WidgetStyleLogic {
         return heightDp <= 0 || heightDp >= 140;
     }
 
-    /** Root padding (dp) for Notes/Tasks; Today adds 2dp on top. */
+    /** Root padding (dp); Today adds 2dp on top. */
     public static int rootPaddingDp(int bucket) {
         switch (normalizeBucket(bucket)) {
             case BUCKET_COMPACT: return 10;
@@ -509,15 +418,6 @@ public final class WidgetStyleLogic {
         }
     }
 
-    /** Tasks checkbox glyph size (sp); stays a fat tap target. */
-    public static float checkTextSp(int bucket) {
-        switch (normalizeBucket(bucket)) {
-            case BUCKET_COMPACT: return 18f;
-            case BUCKET_LARGE: return 22f;
-            default: return 20f;
-        }
-    }
-
     /** Today quote text size (sp). Medium = shipped 16sp. */
     public static float quoteTextSp(int bucket) {
         switch (normalizeBucket(bucket)) {
@@ -534,32 +434,6 @@ public final class WidgetStyleLogic {
             case BUCKET_LARGE: return 7;
             default: return 4;
         }
-    }
-
-    /**
-     * Header label: compact widgets trade rows for a count, so the
-     * header carries it ("NOTES · 12"); other buckets keep the plain
-     * shipped label. Count <= 0 never appends.
-     */
-    public static String headerLabel(String base, int count, int bucket) {
-        if (base == null) base = "";
-        if (normalizeBucket(bucket) == BUCKET_COMPACT && count > 0) {
-            return base + " · " + count;
-        }
-        return base;
-    }
-
-    /**
-     * Width-aware header label (v4.3.1): a narrow header now shares its
-     * row with the icon-only "+" (44dp touch target), so the compact
-     * count is dropped there — "NOTES" fits beside the button at the
-     * 110dp minimum width, "NOTES · 12" ellipsized. Short-but-wide
-     * compact widgets keep the count.
-     */
-    public static String headerLabel(String base, int count, int bucket,
-                                     int widthDp) {
-        if (addButtonIconOnly(widthDp)) return base == null ? "" : base;
-        return headerLabel(base, count, bucket);
     }
 
     /**

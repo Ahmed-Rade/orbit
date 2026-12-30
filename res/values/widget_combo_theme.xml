@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Combined widget glass palette. f = follows phone, l = app Light, d = app Dark. -->
+<resources>
+    <color name="cf_card">#BFFFFFFF</color>
+    <color name="cf_card_translucent">#D9FFFFFF</color>
+    <color name="cf_card_opaque">#FFFFFFFF</color>
+    <color name="cf_row">#66EEF1EF</color>
+    <color name="cf_row_translucent">#4DEEF1EF</color>
+    <color name="cf_row_opaque">#FFEEF1EF</color>
+    <color name="cf_stroke">#33141816</color>
+    <color name="cl_card">#BFFFFFFF</color>
+    <color name="cl_card_translucent">#D9FFFFFF</color>
+    <color name="cl_card_opaque">#FFFFFFFF</color>
+    <color name="cl_row">#66EEF1EF</color>
+    <color name="cl_row_translucent">#4DEEF1EF</color>
+    <color name="cl_row_opaque">#FFEEF1EF</color>
+    <color name="cl_stroke">#33141816</color>
+    <color name="cl_text">#141816</color>
+    <color name="cl_muted">#333B37</color>
+    <color name="cl_accent">#00453C</color>
+    <color name="cl_on_accent">#FFFFFF</color>
+    <color name="cl_task_low">#5C6661</color>
+    <color name="cl_task_normal">#855300</color>
+    <color name="cl_task_high">#B3261E</color>
+    <color name="cl_task_card">#FFFFFF</color>
+    <color name="cl_task_card2">#EEF1EF</color>
+    <color name="cl_task_stroke">#D8DEDA</color>
+    <color name="cd_card">#BF171B19</color>
+    <color name="cd_card_translucent">#D9171B19</color>
+    <color name="cd_card_opaque">#FF171B19</color>
+    <color name="cd_row">#662A322E</color>
+    <color name="cd_row_translucent">#4D2A322E</color>
+    <color name="cd_row_opaque">#FF1C211E</color>
+    <color name="cd_stroke">#33FFFFFF</color>
+    <color name="cd_text">#E3E8E5</color>
+    <color name="cd_muted">#C3CCC7</color>
+    <color name="cd_accent">#9BE3D4</color>
+    <color name="cd_on_accent">#101216</color>
+    <color name="cd_task_low">#AAB5AF</color>
+    <color name="cd_task_normal">#E8C17A</color>
+    <color name="cd_task_high">#F2B8B5</color>
+    <color name="cd_task_card">#171B19</color>
+    <color name="cd_task_card2">#1C211E</color>
+    <color name="cd_task_stroke">#3A423E</color>
+</resources>

@@ -239,7 +239,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     }
 
     /** True on a list tool itself (not on an editor opened from it). */
-    private boolean isListPage() {
+    boolean isListPage() {
         return isListTool(tab) && "tools".equals(backTab);
     }
 
@@ -312,6 +312,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 & Configuration.UI_MODE_NIGHT_MASK;
         store = new Store(this);
         builtArabic = CurrencyScreen.arabic();
+        SoundFx.init(this); // renders and loads off the main thread
         Reminders.ensureChannel(this);
         Reminders.rescheduleAll(this);
 
@@ -476,6 +477,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         boolean deepLinked = handleDeepLink(getIntent());
         if (!deepLinked) goTab(reopen ? "settings" : "today");
         Tour.maybeStart(this, deepLinked);
+        SoundFx.launch(savedInstanceState == null);
     }
 
     @Override
@@ -676,6 +678,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     public void applyTheme() {
         isDark = Theme.apply(this);
         applyWindowBars();
+        Widgets.refreshAll(this); // the combined widget follows the appearance
         if (shell == null) return;
         shell.setBackground(Ui.bgGradient());
         content.setBackground(Ui.bgGradient());
@@ -1148,6 +1151,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         if (!t.equals(tab) && navBar != null) {
             View cell = navBar.getChildAt(indexOfTab(t));
             if (cell != null) Motion.tick(cell);
+            SoundFx.play(SoundLogic.TAB);
         }
         if (previewPage != null && previewTarget == indexOfTab(t)
                 && previewDirection == direction) {
@@ -1859,8 +1863,12 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             cell.addView(label);
             navIcons[i] = icon;
             navLabels[i] = label;
+            SoundFx.quiet(cell);
             cell.setOnClickListener(v -> {
-                if (!id.equals(tab)) Motion.tick(v);
+                if (!id.equals(tab)) {
+                    Motion.tick(v);
+                    SoundFx.play(SoundLogic.TAB);
+                }
                 goTab(id);
             });
             Ui.pressFeedback(cell);
@@ -1898,6 +1906,13 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                     applyPill(pillPosTabs, 0f);
                 }
             });
+        }
+    }
+
+    /** After the Sounds toggle: the dock takes or drops the system click. */
+    void refreshDockClicks() {
+        for (int i = 0; i < navBar.getChildCount(); i++) {
+            SoundFx.quiet(navBar.getChildAt(i));
         }
     }
 

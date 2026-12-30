@@ -3,12 +3,14 @@ package com.ahmed.zenallinone;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 
 /** Settings tab: name, appearance, Today, widgets, alarm reliability, backup. */
@@ -36,6 +38,7 @@ public final class SettingsScreen {
         root.addView(appearance);
         Tour.mark(appearance, "tools.appearance");
         root.addView(languageCard(a));
+        root.addView(soundsCard(a));
         root.addView(ToolsScreens.customizeTodayCard(a));
         View widgets = Widgets.buildWidgetStyleCard(a);
         root.addView(widgets);
@@ -56,6 +59,42 @@ public final class SettingsScreen {
         root.addView(credit, Ui.matchWrap());
         Ui.stagger(root);
         return null;
+    }
+
+    /** App sounds on/off. Alarms and timers have their own settings. */
+    private static LinearLayout soundsCard(final MainActivity a) {
+        LinearLayout card = Ui.settingsCard(a, Ui.TEAL);
+        card.addView(Ui.settingsHeader(a, "sound", Ui.TEAL,
+                t("Sounds", "الأصوات"),
+                t("Soft sounds for launch, tabs, saves and finished tasks.",
+                        "أصوات هادئة عند التشغيل والتنقل والحفظ وإنجاز المهام.")));
+        card.addView(Ui.spacer(a, 16));
+
+        Switch sw = new Switch(a);
+        sw.setText(t("App sounds", "أصوات التطبيق"));
+        sw.setTextColor(Ui.TEXT);
+        sw.setTextSize(15);
+        sw.setMinHeight(Ui.dp(a, 48));
+        sw.setChecked(a.store.getBool(SoundFx.KEY, true));
+        sw.setThumbTintList(new ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{Ui.TEAL, Ui.FAINT}));
+        sw.setTrackTintList(new ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{(Ui.TEAL & 0x00FFFFFF) | 0x6E000000, Ui.STROKE}));
+        sw.setOnCheckedChangeListener((v, on) -> {
+            a.store.putBool(SoundFx.KEY, on);
+            a.refreshDockClicks();
+            if (on) SoundFx.play(SoundLogic.SAVE); // a taste of the family
+        });
+        card.addView(sw, Ui.matchWrap());
+        card.addView(Ui.text(a,
+                t("Uses media volume. Quiet on silent, vibrate and Do Not Disturb. "
+                        + "Alarms and timers are not affected.",
+                        "تعمل بمستوى صوت الوسائط، وتصمت في الوضع الصامت والاهتزاز وعدم الإزعاج. "
+                        + "لا تتأثر المنبّهات والمؤقّتات."),
+                12, Ui.FAINT, false));
+        return card;
     }
 
     /** English | العربية; each choice is written in its own language. */

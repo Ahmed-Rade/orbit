@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_notes_desc">Pinned and latest notes from Orbit</string>
-    <string name="widget_tasks_desc">Open tasks from Orbit — tap the circle to complete one</string>
     <string name="widget_today_desc">Today in Orbit: quote of the day and what is next</string>
 </resources>

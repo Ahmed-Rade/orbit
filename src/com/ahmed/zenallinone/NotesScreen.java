@@ -721,6 +721,17 @@ public final class NotesScreen {
             root.addView(meta);
             root.addView(Ui.spacer(act, 16));
 
+            // What was last announced by the save sound (starts as stored).
+            final String[] sounded = {titleIn.getText().toString().trim() + '\u0000'
+                    + bodyIn.getText().toString().trim() + '\u0000' + pinned[0]};
+            final Runnable saveSound = () -> {
+                String now = titleIn.getText().toString().trim() + '\u0000'
+                        + bodyIn.getText().toString().trim() + '\u0000' + pinned[0];
+                if (now.equals(sounded[0])) return;
+                sounded[0] = now;
+                SoundFx.play(SoundLogic.SAVE);
+            };
+
             // Persist current contents; returns false if there's nothing to save.
             final java.util.concurrent.Callable<Boolean> persist = () -> {
                 if (deleted[0]) return false;
@@ -772,12 +783,14 @@ public final class NotesScreen {
             save.setOnClickListener(v -> {
                 try {
                     if (persist.call()) {
+                        saveSound.run();
                         act.goTab("notes");
                     } else {
                         act.toast(SettingsScreen.t("Write something first", "اكتب شيئًا أولًا"));
                     }
                 } catch (Exception ignored) {}
             });
+            SoundFx.quiet(save);
             root.addView(save);
 
             // Equal thirds at normal font; wrapping natural-width
@@ -815,7 +828,11 @@ public final class NotesScreen {
             };
             // Save on back / any navigation away (cleanup runs before re-render).
             return () -> {
-                try { persist.call(); } catch (Exception ignored) {}
+                try {
+                    // Sound only when Back lands on the list, not on a
+                    // theme/font rebuild of the editor or app teardown.
+                    if (persist.call() && act.isListPage()) saveSound.run();
+                } catch (Exception ignored) {}
             };
         });
     }

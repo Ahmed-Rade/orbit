@@ -219,6 +219,7 @@ public final class Backup {
             case "calendar_sync":
             case "calc_degrees":
             case "tour_seen":
+            case "sounds_on":
                 return v instanceof Boolean;
             default:
                 return true; // unknown/future scalar rides along
