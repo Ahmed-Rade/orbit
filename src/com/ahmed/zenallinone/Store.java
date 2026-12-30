@@ -254,7 +254,8 @@ public final class Store {
 
     // Wake-up alarms: [{id,hour,minute,label,days,on}], see Alarms.
     public JSONArray alarms() { return getArray("alarms"); }
-    public void saveAlarms(JSONArray a) { put("alarms", a); }
+    public void saveAlarms(JSONArray a) { put("alarms", a);
+        try { Widgets.refreshToday(appCtx); } catch (Throwable ignored) {} }
 
     public boolean calendarSync() { return prefs.getBoolean("calendar_sync", false); }
     public void setCalendarSync(boolean on) {

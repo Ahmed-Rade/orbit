@@ -7,6 +7,9 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.content.pm.PackageInfo;
 import android.content.SharedPreferences;
 import android.graphics.Paint;
@@ -37,6 +40,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /**
  * Orbit home-screen widgets: Tasks + Notes, and Today.
@@ -122,26 +126,22 @@ public final class Widgets {
         }
     }
 
-    /**
-     * A task save touches only what shows tasks: a combo widget switched
-     * to Tasks, and Today's "next" line. The line
-     * goes as a partial update, so Today's quote is not re-measured.
-     */
+    /** A task save touches only what shows tasks. */
     static void refreshTasks(Context c) {
         try {
             Context app = c.getApplicationContext();
-            AppWidgetManager mgr = AppWidgetManager.getInstance(app);
-            refreshCombo(mgr, app, true);
-            int[] today = mgr.getAppWidgetIds(new ComponentName(app, TodayProvider.class));
-            if (today.length == 0) return;
-            Store store = new Store(app);
-            long now = System.currentTimeMillis();
-            String dateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
-                    .format(new Date(now));
-            RemoteViews rv = new RemoteViews(app.getPackageName(), R.layout.widget_today);
-            rv.setTextViewText(R.id.widget_today_next,
-                    nextLine(store, dateKey, now, TimeFmt.is24(app)));
-            mgr.partiallyUpdateAppWidget(today, rv);
+            refreshCombo(AppWidgetManager.getInstance(app), app, true);
+            refreshToday(app);
+        } catch (Exception ignored) {
+            // Widgets must never crash the app that hosts their data.
+        }
+    }
+
+    /** Alarm, task or weather data changed: redraw Today from cache. */
+    static void refreshToday(Context c) {
+        try {
+            Context app = c.getApplicationContext();
+            refresh(AppWidgetManager.getInstance(app), app, TodayProvider.class);
         } catch (Exception ignored) {
             // Widgets must never crash the app that hosts their data.
         }
@@ -213,38 +213,6 @@ public final class Widgets {
             // so the preview/widgets at least match for this session.
         }
         refreshAll(c);
-    }
-
-    /** R drawable for a style/part; mirrors WidgetStyleLogic.drawableName. */
-    private static int styleDrawableRes(int style, int part) {
-        boolean pill = part == WidgetStyleLogic.PART_PILL;
-        boolean panel = part == WidgetStyleLogic.PART_PANEL;
-        switch (WidgetStyleLogic.normalize(style)) {
-            case WidgetStyleLogic.STYLE_OPAQUE:
-                return pill ? R.drawable.widget_pill_opaque
-                        : panel ? R.drawable.widget_panel_opaque
-                                : R.drawable.widget_bg_opaque;
-            case WidgetStyleLogic.STYLE_TRANSLUCENT:
-                return pill ? R.drawable.widget_pill_translucent
-                        : panel ? R.drawable.widget_panel_translucent
-                                : R.drawable.widget_bg_translucent;
-            default: // Glass: the unsuffixed drawables layouts reference.
-                return pill ? R.drawable.widget_pill
-                        : panel ? R.drawable.widget_panel : R.drawable.widget_bg;
-        }
-    }
-
-    /** Restyle Today: root background, pill fills and panel fills. */
-    private static void applyStyle(Context c, RemoteViews rv, int rootId,
-                                   int[] pillIds, int[] panelIds) {
-        int style = widgetStyle(c); // builds a Store: loads the language
-        rv.setInt(rootId, "setLayoutDirection", Ui.dir());
-        rv.setInt(rootId, "setBackgroundResource",
-                styleDrawableRes(style, WidgetStyleLogic.PART_BG));
-        int pill = styleDrawableRes(style, WidgetStyleLogic.PART_PILL);
-        for (int id : pillIds) rv.setInt(id, "setBackgroundResource", pill);
-        int panel = styleDrawableRes(style, WidgetStyleLogic.PART_PANEL);
-        for (int id : panelIds) rv.setInt(id, "setBackgroundResource", panel);
     }
 
     // ------------------------------------------------------------------
@@ -345,8 +313,8 @@ public final class Widgets {
                 : clearer ? R.drawable.combo_f_row : R.drawable.combo_f_row_translucent;
     }
 
-    /** Card background for the combined widget, in the app's appearance. */
-    private static void applyComboStyle(RemoteViews rv, int look, int style) {
+    /** Card background shared by both widgets, in the app's appearance. */
+    private static int comboBg(int look, int style) {
         boolean opaque = style == WidgetStyleLogic.STYLE_OPAQUE;
         boolean clearer = style == WidgetStyleLogic.STYLE_GLASS;
         int bg;
@@ -360,8 +328,7 @@ public final class Widgets {
             bg = opaque ? R.drawable.combo_f_bg_opaque
                     : clearer ? R.drawable.combo_f_bg : R.drawable.combo_f_bg_translucent;
         }
-        rv.setInt(R.id.combo_root, "setLayoutDirection", Ui.dir());
-        rv.setInt(R.id.combo_root, "setBackgroundResource", bg);
+        return bg;
     }
 
     static boolean comboShowsTasks(Context c, int appWidgetId) {
@@ -410,7 +377,8 @@ public final class Widgets {
                 look == Theme.MODE_LIGHT ? R.layout.widget_combo_light
                         : look == Theme.MODE_DARK ? R.layout.widget_combo_dark
                                 : R.layout.widget_combo);
-        applyComboStyle(rv, look, style);
+        rv.setInt(R.id.combo_root, "setLayoutDirection", Ui.dir());
+        rv.setInt(R.id.combo_root, "setBackgroundResource", comboBg(look, style));
         boolean tasks = comboShowsTasks(c, appWidgetId);
         long now = System.currentTimeMillis();
         List<JSONObject> items = comboItems(c, tasks, now);
@@ -641,159 +609,223 @@ public final class Widgets {
     // ------------------------------------------------------------------
 
     static RemoteViews buildToday(Context c, int appWidgetId) {
-        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_today);
-        // v4.3.2: quote/next are PART_PANEL (light fill), not PART_ROW.
-        // At row density they covered most of the card and composited
-        // with the gradient to near-opaque, so Today read as less
-        // transparent than Notes/Tasks despite the identical root.
-        applyStyle(c, rv, R.id.widget_today_root,
-                new int[]{R.id.widget_today_new_note,
-                        R.id.widget_today_new_task},
-                new int[]{R.id.widget_today_quote_box,
-                        R.id.widget_today_next});
-        rv.setOnClickPendingIntent(R.id.widget_today_root,
-                openIntent(c, "today", -1, null, 300));
-        rv.setOnClickPendingIntent(R.id.widget_today_new_note,
-                openIntent(c, "notes", -1, "new_note", 301));
-        rv.setOnClickPendingIntent(R.id.widget_today_new_task,
-                editIntent(c, true, -1));
-
-        rv.setTextViewText(R.id.widget_today_new_note, t("+ Note", "+ ملاحظة"));
-        rv.setTextViewText(R.id.widget_today_new_task, t("+ Task", "+ مهمة"));
+        int style = widgetStyle(c); // builds a Store: loads the language
+        int look = Theme.mode(c);
+        Store store = new Store(c);
+        boolean ar = CurrencyScreen.arabic();
+        RemoteViews rv = new RemoteViews(c.getPackageName(),
+                look == Theme.MODE_LIGHT ? R.layout.widget_today_light
+                        : look == Theme.MODE_DARK ? R.layout.widget_today_dark
+                                : R.layout.widget_today);
+        rv.setInt(R.id.widget_today_root, "setLayoutDirection", Ui.dir());
+        rv.setInt(R.id.widget_today_root, "setBackgroundResource", comboBg(look, style));
 
         int[] size = sizeDp(c, appWidgetId);
-        int bucket = WidgetStyleLogic.bucketFor(size[0], size[1]);
-        // Compact drops Today's +2 root padding (v4.3.1 min-size sanity:
-        // date + quote must fit the 110dp minimum height unclipped).
-        applyBucket(c, rv, R.id.widget_today_root, bucket,
-                bucket == WidgetStyleLogic.BUCKET_COMPACT ? 0 : 2);
-        if (bucket == WidgetStyleLogic.BUCKET_COMPACT) {
-            rv.setViewPadding(R.id.widget_today_quote_box,
-                    dpPx(c, 10), dpPx(c, 8), dpPx(c, 10), dpPx(c, 8));
-        }
-        rv.setTextViewTextSize(R.id.widget_today_date,
-                TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.headerTextSp(bucket));
-        rv.setTextViewTextSize(R.id.widget_today_quote,
-                TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.quoteTextSp(bucket));
-        rv.setInt(R.id.widget_today_quote, "setMaxLines",
-                c.getResources().getConfiguration().fontScale > 1.15f
-                        ? Math.max(2, WidgetStyleLogic.quoteMaxLines(bucket) - 1)
-                        : WidgetStyleLogic.quoteMaxLines(bucket));
-        rv.setTextViewTextSize(R.id.widget_today_author,
-                TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.secondaryTextSp(bucket));
-        rv.setTextViewTextSize(R.id.widget_today_next,
-                TypedValue.COMPLEX_UNIT_SP,
-                WidgetStyleLogic.titleTextSp(bucket) - 1.5f);
-        rv.setInt(R.id.widget_today_next, "setMaxLines",
-                bucket == WidgetStyleLogic.BUCKET_LARGE ? 3 : 2);
-        // Short compact: date + quote only; root tap still opens Today.
-        // Author hides too when short — it clipped at the 110dp minimum
-        // height (v4.3.1); next line and pills already hid there.
-        rv.setViewVisibility(R.id.widget_today_author,
-                WidgetStyleLogic.showQuoteAuthor(fit(c, size[1]))
-                        ? View.VISIBLE : View.GONE);
-        rv.setViewVisibility(R.id.widget_today_next,
-                WidgetStyleLogic.showNextLine(fit(c, size[1]))
-                        ? View.VISIBLE : View.GONE);
-        int pillVis = WidgetStyleLogic.showPill(fit(c, size[0]))
-                && WidgetStyleLogic.showNextLine(fit(c, size[1]))
-                ? View.VISIBLE : View.GONE;
-        rv.setViewVisibility(R.id.widget_today_new_note, pillVis);
-        rv.setViewVisibility(R.id.widget_today_new_task, pillVis);
-
+        float scale = c.getResources().getConfiguration().fontScale;
+        TodayWidgetLogic.Plan plan = TodayWidgetLogic.plan(size[0], size[1], scale);
         long now = System.currentTimeMillis();
-        String dateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
-                .format(new Date(now));
-        int q = Quotes.ofTheDay(dateKey);
-        rv.setTextViewText(R.id.widget_today_date, CurrencyScreen.arabic()
-                ? new SimpleDateFormat("EEEE، d MMM", Ui.dateLocale())
-                        .format(new Date(now))
+        boolean h24 = TimeFmt.is24(c);
+
+        rv.setTextViewText(R.id.widget_today_date, ar
+                ? new SimpleDateFormat("EEEE، d MMM", Ui.dateLocale()).format(new Date(now))
                 : Pure.dateLabel(now));
-        bindQuote(c, rv, q, bucket, size);
-        rv.setTextViewText(R.id.widget_today_next, nextLine(new Store(c), dateKey, now, TimeFmt.is24(c)));
+        show(rv, R.id.widget_today_alarm, plan.alarm);
+        show(rv, R.id.widget_today_weather, plan.weather);
+        show(rv, R.id.widget_today_tasks, plan.tasks);
+        show(rv, R.id.widget_today_more, plan.more);
+        show(rv, R.id.widget_today_launch, plan.launch);
+        rv.setTextViewText(R.id.widget_today_alarm, alarmLine(c, store, ar, h24, now));
+        rv.setTextViewText(R.id.widget_today_weather, weatherLine(store, ar, h24, now));
+
+        List<JSONObject> open = sortedOpenTasks(store, now);
+        rv.setTextViewText(R.id.widget_today_tasks, taskLines(open, now, h24));
+        if (plan.more) {
+            String more = moreLines(store, open, now, h24);
+            rv.setTextViewText(R.id.widget_today_more, more);
+            show(rv, R.id.widget_today_more, !more.isEmpty());
+        }
+        bindQuote(c, rv, now, plan.quoteRoomDp, size[0]);
+
+        rv.setOnClickPendingIntent(R.id.widget_today_root,
+                openIntent(c, "today", -1, null, 300));
+        rv.setOnClickPendingIntent(R.id.widget_today_alarm,
+                openIntent(c, "alarm", -1, null, 310));
+        rv.setOnClickPendingIntent(R.id.widget_today_weather,
+                openIntent(c, "weather", -1, null, 311));
+        rv.setOnClickPendingIntent(R.id.widget_today_tasks,
+                openIntent(c, "tasks", -1, null, 312));
+        rv.setOnClickPendingIntent(R.id.widget_today_more,
+                openIntent(c, "today", -1, null, 300));
+        rv.setOnClickPendingIntent(R.id.widget_today_quote,
+                openIntent(c, "quotes", -1, null, 313));
+
+        int[] ids = {R.id.widget_today_go_clock, R.id.widget_today_go_task,
+                R.id.widget_today_go_note, R.id.widget_today_go_weather,
+                R.id.widget_today_go_currency, R.id.widget_today_go_calc};
+        String[] icons = {"clock", "tasks", "notes", "weather", "currency", "calc"};
+        String[] labels = {t("Clock and alarms", "الساعة والمنبهات"),
+                t("New task", "مهمة جديدة"), t("New note", "ملاحظة جديدة"),
+                t("Weather", "الطقس"), t("Currency", "العملات"),
+                t("Calculator", "الحاسبة")};
+        PendingIntent[] go = {openIntent(c, "alarm", -1, null, 310),
+                editIntent(c, true, -1), editIntent(c, false, -1),
+                openIntent(c, "weather", -1, null, 311),
+                openIntent(c, "currency", -1, null, 314),
+                openIntent(c, "calc", -1, null, 315)};
+        for (int i = 0; i < ids.length; i++) {
+            show(rv, ids[i], plan.buttons[i]);
+            if (!plan.launch || !plan.buttons[i]) continue;
+            boolean add = i == TodayWidgetLogic.TASK || i == TodayWidgetLogic.NOTE;
+            rv.setImageViewBitmap(ids[i], glyph(c, icons[i], add));
+            rv.setContentDescription(ids[i], labels[i]);
+            rv.setOnClickPendingIntent(ids[i], go[i]);
+        }
         return rv;
     }
 
-    /** Today quote in the app language, measured so it is never cut off:
-     *  English translation drops first, then next line/pills, then date. */
-    private static void bindQuote(Context c, RemoteViews rv, int q,
-                                  int bucket, int[] size) {
-        boolean ar = CurrencyScreen.arabic();
-        String main = "\u201C" + Quotes.primary(q, ar) + "\u201D";
-        String second = Quotes.secondary(q, ar);
-        boolean scripture = !Quotes.OTHER.equals(Quotes.ALL[q][Quotes.TYPE]);
-        String author = "\u2014 " + Quotes.author(q, ar) + " \u00B7 "
-                + Quotes.categoryLabel(Quotes.category(q), ar);
-        // Unknown size (0): assume the smallest common placement.
-        int w = size[0] > 0 ? size[0] : 250;
-        int h = size[1] > 0 ? size[1] : 110;
-        boolean compact = bucket == WidgetStyleLogic.BUCKET_COMPACT;
-        int root = WidgetStyleLogic.rootPaddingDp(bucket) + (compact ? 0 : 2);
-        // widget_today.xml paddings/heights are estimates.
-        int textW = dpPx(c, Math.max(80, w - 2 * root - (compact ? 20 : 28) - 8));
-        int free = dpPx(c, h - 2 * root - (compact ? 16 : 24));
-        float base = WidgetStyleLogic.quoteTextSp(bucket);
-        float small = WidgetStyleLogic.secondaryTextSp(bucket);
-        // Qur'an/hadith always keep their reference line.
-        boolean showAuthor = scripture
-                || WidgetStyleLogic.showQuoteAuthor(fit(c, size[1]));
-        boolean showNext = WidgetStyleLogic.showNextLine(fit(c, size[1]));
-        boolean showPills = showNext
-                && WidgetStyleLogic.showPill(fit(c, size[0]));
-        int authorH = showAuthor ? textHeight(c, author, small, textW) : 0;
-        int dateH = lineHeight(c, WidgetStyleLogic.headerTextSp(bucket));
-        int nextH = showNext ? (bucket == WidgetStyleLogic.BUCKET_LARGE ? 3 : 2)
-                * lineHeight(c, WidgetStyleLogic.titleTextSp(bucket) - 1.5f)
-                + dpPx(c, 8) : 0;
-        int pillH = showPills ? dpPx(c, 40) : 0;
+    private static void show(RemoteViews rv, int id, boolean on) {
+        rv.setViewVisibility(id, on ? View.VISIBLE : View.GONE);
+    }
 
-        String both = second.isEmpty() ? null
-                : main + "\n\u201C" + second + "\u201D";
-        String[] texts = {both, main, main, main};
-        int[] rooms = {
-                free - dateH - authorH - nextH - pillH,
-                free - dateH - authorH - nextH - pillH,
-                free - dateH - authorH,
-                free - authorH};
-        String text = null;
-        float sp = base;
-        int pick = -1;
-        for (int i = 0; i < texts.length && text == null; i++) {
-            if (texts[i] == null) continue;
-            // Keep the translation only near the normal size.
-            float min = i == 0 ? base - 1.5f : 11f;
-            for (float s = base; s >= min; s -= 0.5f) {
-                if (textHeight(c, texts[i], s, textW) <= rooms[i]) {
-                    text = texts[i];
-                    sp = s;
-                    pick = i;
-                    break;
+    /** The app's own icon in white; the layout tints it for the appearance. */
+    private static Bitmap glyph(Context c, String kind, boolean plus) {
+        int px = dpPx(c, 28);
+        Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        int icon = plus ? Math.round(px * 0.8f) : dpPx(c, 24);
+        Icons.IconView v = new Icons.IconView(c, kind, Color.WHITE);
+        v.measure(View.MeasureSpec.makeMeasureSpec(icon, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(icon, View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, icon, icon);
+        canvas.save();
+        float inset = plus ? 0 : (px - icon) / 2f;
+        canvas.translate(inset, plus ? px - icon : inset);
+        v.draw(canvas);
+        canvas.restore();
+        if (plus) {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(Color.WHITE);
+            p.setStrokeWidth(dpPx(c, 2));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            float r = px * 0.16f, x = px - r - dpPx(c, 1), y = r + dpPx(c, 1);
+            canvas.drawLine(x - r, y, x + r, y, p);
+            canvas.drawLine(x, y - r, x, y + r, p);
+        }
+        return b;
+    }
+
+    private static String alarmLine(Context c, Store store, boolean ar,
+                                    boolean h24, long now) {
+        try {
+            Alarms.Upcoming up = Alarms.next(Alarms.parse(store.alarms().toString()),
+                    now, TimeZone.getDefault(), Reminders.alarmSnoozes(c));
+            if (up != null) {
+                String day = new SimpleDateFormat("EEE", Ui.dateLocale())
+                        .format(new Date(up.at));
+                Calendar at = Calendar.getInstance();
+                at.setTimeInMillis(up.at);
+                return "\u23F0 " + day + " " + Alarms.formatTime(ar, h24,
+                        at.get(Calendar.HOUR_OF_DAY), at.get(Calendar.MINUTE));
+            }
+        } catch (Exception ignored) {}
+        return "\u23F0 " + t("No alarm", "لا منبه");
+    }
+
+    /** Cache only, never a fetch. Old readings carry their time. */
+    private static String weatherLine(Store store, boolean ar, boolean h24, long now) {
+        WeatherLogic.Forecast f = WeatherScreen.cached(store);
+        if (f == null) return t("Open Weather to load", "افتح الطقس للتحميل");
+        String[] en = {"Clear", "Cloudy", "Fog", "Rain", "Snow", "Storm"};
+        String[] arabic = {"صحو", "غائم", "ضباب", "مطر", "ثلج", "عاصفة"};
+        int[] kinds = {WeatherLogic.CLEAR, WeatherLogic.CLOUD, WeatherLogic.FOG,
+                WeatherLogic.RAIN, WeatherLogic.SNOW, WeatherLogic.STORM};
+        int kind = WeatherLogic.kind(f.code);
+        String condition = "";
+        for (int i = 0; i < kinds.length; i++) {
+            if (kinds[i] == kind) condition = ar ? arabic[i] : en[i];
+        }
+        String line = WeatherLogic.temp(f.temp,
+                "1".equals(store.getString("weather_f", "0"))) + "  " + condition;
+        long at = store.getLong("weather_at", 0);
+        if (now - at > 3 * 3600_000L) {
+            line += " · " + new SimpleDateFormat(h24 ? "EEE HH:mm" : "EEE h:mm a",
+                    Ui.dateLocale()).format(new Date(at));
+        }
+        return line;
+    }
+
+    /** "2 tasks today" (due today or overdue), then the next open task. */
+    private static String taskLines(List<JSONObject> open, long now, boolean h24) {
+        Calendar end = Calendar.getInstance();
+        end.setTimeInMillis(now);
+        end.set(Calendar.HOUR_OF_DAY, 23);
+        end.set(Calendar.MINUTE, 59);
+        end.set(Calendar.SECOND, 59);
+        int today = 0;
+        for (JSONObject o : open) {
+            long due = o.optLong("dueMillis", 0);
+            if (due > 0 && due <= end.getTimeInMillis()) today++;
+        }
+        String head = t("Tasks today: ", "مهام اليوم: ") + today;
+        if (open.isEmpty()) return head + "\n" + t("No open tasks", "لا مهام مفتوحة");
+        return head + "\n" + taskLine(open.get(0), now, h24);
+    }
+
+    private static String taskLine(JSONObject task, long now, boolean h24) {
+        String due = due(task.optLong("dueMillis", 0), now, h24);
+        return Pure.truncate(task.optString("title", ""), 40)
+                + (due.isEmpty() ? "" : " · " + due);
+    }
+
+    /** Large only: next timed event today, then the following tasks. */
+    private static String moreLines(Store store, List<JSONObject> open,
+                                    long now, boolean h24) {
+        List<String> lines = new ArrayList<>();
+        try {
+            JSONArray events = store.eventsOn(new SimpleDateFormat(
+                    "yyyy-MM-dd", Locale.ENGLISH).format(new Date(now)));
+            Calendar cal = Calendar.getInstance();
+            cal.setTimeInMillis(now);
+            int nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+            int best = Integer.MAX_VALUE;
+            String title = null;
+            for (int i = 0; i < events.length(); i++) {
+                JSONObject ev = events.optJSONObject(i);
+                if (ev == null || ev.optBoolean("allDay")) continue;
+                int start = ev.has("startMin") ? ev.optInt("startMin", -1)
+                        : parseLegacyTime(ev.optString("time", ""));
+                String name = ev.optString("title", "").trim();
+                if (!name.isEmpty() && start >= nowMin && start < best) {
+                    best = start;
+                    title = name;
                 }
             }
+            if (title != null) {
+                lines.add(Ui.ampm(Pure.clockLabel(best, h24)) + " · "
+                        + Pure.truncate(title, 40));
+            }
+        } catch (Exception ignored) {}
+        for (int i = 1; i < open.size() && lines.size() < 3; i++) {
+            lines.add(taskLine(open.get(i), now, h24));
         }
-        boolean refOnly = text == null;
-        if (refOnly) { // never show a partial verse or quote
-            text = author;
-            sp = small;
-            showAuthor = false;
-        }
-        if (refOnly || pick >= 2) {
-            rv.setViewVisibility(R.id.widget_today_next, View.GONE);
-            rv.setViewVisibility(R.id.widget_today_new_note, View.GONE);
-            rv.setViewVisibility(R.id.widget_today_new_task, View.GONE);
-        }
-        rv.setViewVisibility(R.id.widget_today_date,
-                pick == 3 ? View.GONE : View.VISIBLE);
+        return String.join("\n", lines);
+    }
+
+    /** Whole quote and reference, or nothing: never a cut-off verse. */
+    private static void bindQuote(Context c, RemoteViews rv, long now,
+                                  int roomDp, int widthDp) {
+        show(rv, R.id.widget_today_quote, false);
+        if (roomDp <= 0) return;
+        boolean ar = CurrencyScreen.arabic();
+        int q = Quotes.ofTheDay(new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+                .format(new Date(now)));
+        String text = "\u201C" + Quotes.primary(q, ar) + "\u201D\n\u2014 "
+                + Quotes.author(q, ar) + " \u00B7 "
+                + Quotes.categoryLabel(Quotes.category(q), ar);
+        int width = dpPx(c, Math.max(80, (widthDp > 0 ? widthDp : 300) - 32));
+        if (textHeight(c, text, 14, width) > dpPx(c, roomDp)) return;
         rv.setTextViewText(R.id.widget_today_quote, text);
-        rv.setTextViewTextSize(R.id.widget_today_quote,
-                TypedValue.COMPLEX_UNIT_SP, sp);
-        rv.setInt(R.id.widget_today_quote, "setMaxLines", 30);
-        rv.setTextViewText(R.id.widget_today_author, author);
-        rv.setViewVisibility(R.id.widget_today_author,
-                showAuthor ? View.VISIBLE : View.GONE);
+        show(rv, R.id.widget_today_quote, true);
     }
 
     private static int textHeight(Context c, String text, float sp, int widthPx) {
@@ -802,60 +834,6 @@ public final class Widgets {
                 sp, c.getResources().getDisplayMetrics()));
         return new StaticLayout(text, p, widthPx, Layout.Alignment.ALIGN_NORMAL,
                 1.1f, 0f, true).getHeight();
-    }
-
-    private static int lineHeight(Context c, float sp) {
-        return textHeight(c, "\u0623g", sp, dpPx(c, 1000));
-    }
-
-    /** "Next event 14:00 · Dentist" / "Next task: … · Today 18:00" / quiet. */
-    private static String nextLine(Store store, String dateKey, long now,
-                                   boolean h24) {
-        try {
-            JSONArray events = store.eventsOn(dateKey);
-            Calendar cal = Calendar.getInstance();
-            cal.setTimeInMillis(now);
-            int nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
-            String bestTitle = null;
-            int bestStart = Integer.MAX_VALUE;
-            String allDayTitle = null;
-            for (int i = 0; i < events.length(); i++) {
-                JSONObject ev = events.optJSONObject(i);
-                if (ev == null) continue;
-                String title = ev.optString("title", "").trim();
-                if (title.isEmpty()) continue;
-                if (ev.optBoolean("allDay")) {
-                    if (allDayTitle == null) allDayTitle = title;
-                    continue;
-                }
-                int start = ev.has("startMin") ? ev.optInt("startMin", -1)
-                        : parseLegacyTime(ev.optString("time", ""));
-                if (start >= nowMin && start < bestStart) {
-                    bestStart = start;
-                    bestTitle = title;
-                }
-            }
-            if (bestTitle != null) {
-                return t("Next event ", "الموعد التالي ")
-                        + Ui.ampm(Pure.clockLabel(bestStart, h24)) + " · "
-                        + Pure.truncate(bestTitle, 48);
-            }
-            List<JSONObject> open = sortedOpenTasks(store, now);
-            if (!open.isEmpty()) {
-                JSONObject task = open.get(0);
-                String due = due(task.optLong("dueMillis", 0), now, h24);
-                return t("Next task: ", "المهمة التالية: ")
-                        + Pure.truncate(task.optString("title", ""), 48)
-                        + (due.isEmpty() ? "" : " · " + due);
-            }
-            if (allDayTitle != null) {
-                return t("All day · ", "طوال اليوم · ") + Pure.truncate(allDayTitle, 48);
-            }
-        } catch (Exception ignored) {
-            // Fall through to the quiet line.
-        }
-        return t("Nothing scheduled — enjoy the quiet.",
-                "لا شيء مجدول — استمتع بالهدوء.");
     }
 
     private static int parseLegacyTime(String hhmm) {
@@ -954,15 +932,6 @@ public final class Widgets {
         return new int[]{w, h};
     }
 
-    /** Bucket root padding (extraDp: Today's shipped +2 over lists). */
-    private static void applyBucket(Context c, RemoteViews rv, int rootId,
-                                    int bucket, int extraDp) {
-        int padDp = WidgetStyleLogic.rootPaddingDp(bucket) + extraDp;
-        int padPx = Math.round(padDp
-                * c.getResources().getDisplayMetrics().density);
-        rv.setViewPadding(rootId, padPx, padPx, padPx, padPx);
-    }
-
     private static int dpPx(Context c, int dp) {
         return Math.round(dp * c.getResources().getDisplayMetrics().density);
     }
@@ -988,9 +957,9 @@ public final class Widgets {
         LinearLayout card = Ui.settingsCard(a, Ui.TEAL);
         card.addView(Ui.settingsHeader(a, "today", Ui.TEAL,
                 SettingsScreen.t("Home screen widgets", "ودجات الشاشة الرئيسية"),
-                SettingsScreen.t("Background style for the Tasks + Notes and Today widgets. "
+                SettingsScreen.t("Background style for the Tasks + Notes and Orbit Today widgets. "
                         + "Applies right away.",
-                        "خلفية ودجتي الملاحظات والمهام واليوم. تُطبّق فورًا.")));
+                        "خلفية ودجتي الملاحظات والمهام وOrbit اليوم. تُطبّق فورًا.")));
         card.addView(Ui.spacer(a, 16));
 
         // Live mini-preview over a flat stand-in wallpaper.
@@ -1004,9 +973,9 @@ public final class Widgets {
         card.addView(wallpaper);
         TextView caption = Ui.text(a,
                 SettingsScreen.t("Style preview. On your home screen, Tasks + Notes "
-                        + "follows Orbit's appearance; Today follows the phone.",
+                        + "and Orbit Today follow Orbit's appearance.",
                         "معاينة النمط. على الشاشة الرئيسية تتبع ودجة الملاحظات والمهام "
-                        + "مظهر Orbit، وتتبع ودجة اليوم مظهر الهاتف."),
+                        + "وودجة Orbit اليوم مظهر Orbit."),
                 12, Ui.FAINT, false);
         LinearLayout.LayoutParams capLp = Ui.matchWrap();
         capLp.topMargin = Ui.dp(a, 8);

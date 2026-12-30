@@ -556,6 +556,12 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             case "alarm":
                 openSub("tools", AlarmScreen::build);
                 return true;
+            case "weather":
+                openSub("tools", WeatherScreen::build);
+                return true;
+            case "currency":
+                openSub("tools", CurrencyScreen::build);
+                return true;
             case "quotes":
                 openSub("tools", QuotesScreen::build);
                 return true;

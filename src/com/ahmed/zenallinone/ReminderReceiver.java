@@ -45,6 +45,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         PowerManager.WakeLock wl = acquireWakeLock(c);
         try {
             handle(c, intent, action);
+            Widgets.refreshToday(c); // the next alarm may have moved
         } finally {
             if (wl != null) {
                 try { if (wl.isHeld()) wl.release(); } catch (Exception ignored) {}

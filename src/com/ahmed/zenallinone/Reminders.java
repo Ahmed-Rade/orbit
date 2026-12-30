@@ -774,7 +774,10 @@ public final class Reminders {
             if (!snoozes(c).contains(snoozeKey(kind, id))) am.cancel(pi);
             return;
         }
+        boolean dropped = KIND_ALARM.equals(kind)
+                && snoozes(c).contains(snoozeKey(kind, id));
         snoozes(c).edit().remove(snoozeKey(kind, id)).apply();
+        if (dropped) Widgets.refreshToday(c);
         try {
             if (type == Countdowns.ALARM_TYPE_CLOCK) {
                 // Alarm-clock alarms need an exact-alarm permission
@@ -835,6 +838,7 @@ public final class Reminders {
                         .put("at", trigger).put("level", level).put("sound", sound)
                         .put("count", snoozeCount).put("vibration", vibration);
                 snoozes(c).edit().putString(snoozeKey(kind, id), o.toString()).commit();
+                if (KIND_ALARM.equals(kind)) Widgets.refreshToday(c);
             } catch (Exception ignored) {}
         }
         return trigger;
@@ -851,6 +855,7 @@ public final class Reminders {
     /** The snoozed alarm fired or was dismissed. */
     public static void clearSnooze(Context c, String kind, long id) {
         snoozes(c).edit().remove(snoozeKey(kind, id)).apply();
+        if (KIND_ALARM.equals(kind)) Widgets.refreshToday(c);
     }
 
     private static void rearmSnoozes(Context c) {

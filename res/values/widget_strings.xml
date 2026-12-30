@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_today_desc">Today in Orbit: quote of the day and what is next</string>
+    <string name="widget_today_desc">Next alarm, tasks, weather and quick tools</string>
+    <string name="widget_today_name">Orbit Today</string>
 </resources>

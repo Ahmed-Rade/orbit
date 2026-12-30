@@ -45,6 +45,9 @@ public final class WeatherScreen {
     private static final ExecutorService IO = Executors.newFixedThreadPool(2);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
+    /** Set by the screens that fetch or change weather, to redraw the widget. */
+    private static android.content.Context widgetContext;
+
     private static boolean ar() { return CurrencyScreen.arabic(); }
     private static String tr(String k) { return WeatherLogic.tr(ar(), k); }
     private static String place(Store s) { return s.getString(K_PLACE, WeatherLogic.AJMAN); }
@@ -56,7 +59,7 @@ public final class WeatherScreen {
         return n.equals("*") ? tr("mine") : n;
     }
     /** Cache only counts for the place it was fetched for. */
-    private static WeatherLogic.Forecast cached(Store s) {
+    static WeatherLogic.Forecast cached(Store s) {
         if (!place(s).equals(s.getString(K_CACHE_PLACE, ""))) return null;
         return WeatherLogic.parse(s.getString(K_CACHE, ""));
     }
@@ -100,6 +103,7 @@ public final class WeatherScreen {
             s.putString(K_CACHE_PLACE, p);
             s.putLong(K_AT, System.currentTimeMillis());
             ok.run();
+            if (widgetContext != null) Widgets.refreshToday(widgetContext);
         });
     }
 
@@ -298,6 +302,7 @@ public final class WeatherScreen {
         card.setOnClickListener(v -> a.openSub("today", WeatherScreen::build));
         Ui.pressFeedback(card);
         fillToday(a, card);
+        widgetContext = a.getApplicationContext();
         // Never a first-time fetch from Today: only refreshes weather already opened once.
         if (cached(a.store) != null && stale(a.store)) {
             fetch(a.store, () -> fillToday(a, card), () -> {});
@@ -326,6 +331,7 @@ public final class WeatherScreen {
     }
 
     public static Runnable build(final MainActivity a, LinearLayout root) {
+        widgetContext = a.getApplicationContext();
         final Page p = new Page(a, root);
         if (cached(a.store) == null || stale(a.store)) p.load();
         return () -> {
@@ -485,6 +491,7 @@ public final class WeatherScreen {
         }
         void unit(boolean f) {
             a.store.putString(K_F, f ? "1" : "0");
+            Widgets.refreshToday(a);
             render();
         }
         void say(String s) {
@@ -515,6 +522,7 @@ public final class WeatherScreen {
             String was = place(a.store);
             if (!WeatherLogic.samePlace(was, place)) a.store.putString(K_PREV, was);
             a.store.putString(K_PLACE, place);
+            Widgets.refreshToday(a);
             showPrevious();
             in.setText("");
             in.clearFocus();
