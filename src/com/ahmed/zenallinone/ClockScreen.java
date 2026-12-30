@@ -13,7 +13,7 @@ import android.widget.TextView;
 import java.util.Calendar;
 
 /**
- * Orbit · Ahmed Rade
+ * Orbit · Ahmed Radi
  *
  * The one Clock tool: header, a top section shared by all tabs (live
  * time, alarm sound, vibration), Alarm | Stopwatch | Countdown

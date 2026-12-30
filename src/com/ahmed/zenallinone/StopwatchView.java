@@ -12,7 +12,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 /**
- * Orbit · Ahmed Rade
+ * Orbit · Ahmed Radi
  *
  * Glass stopwatch dial: one turn of the sweep is one minute. Finished
  * minutes stay as a lit ring, ten segments and a count; laps are marked

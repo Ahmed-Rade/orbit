@@ -32,13 +32,13 @@ Current: pre-release 0.9.0. Version 1.0 is reserved for the Google Play release.
 
 ## License
 
-[MIT](LICENSE) — built by Ahmed Rade.
+[MIT](LICENSE) — built by Ahmed Radi.
 
 ## Credit
 
-Built by Ahmed Rade.
+Built by Ahmed Radi.
 
 ## Contact / Support
 
-Built by Ahmed Rade. For development or support inquiries: [ahmedrade.dev@gmail.com](mailto:ahmedrade.dev@gmail.com)
+Built by Ahmed Radi. For development or support inquiries: [ahmedrade.dev@gmail.com](mailto:ahmedrade.dev@gmail.com)
 

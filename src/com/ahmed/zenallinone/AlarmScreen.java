@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.TimeZone;
 
 /**
- * Orbit · Ahmed Rade
+ * Orbit · Ahmed Radi
  *
  * Wake-up alarm tool: next-alarm summary, alarm cards and editor.
  * Model and time maths live in {@link Alarms}. Every change is applied

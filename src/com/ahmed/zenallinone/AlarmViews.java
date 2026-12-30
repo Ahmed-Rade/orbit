@@ -18,7 +18,7 @@ import android.view.animation.DecelerateInterpolator;
 
 import java.util.Locale;
 
-/** Orbit · Ahmed Rade. Alarm tool views: switch, time wheel, day grid. */
+/** Orbit · Ahmed Radi. Alarm tool views: switch, time wheel, day grid. */
 public final class AlarmViews {
     private AlarmViews() {}
 

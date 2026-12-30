@@ -50,7 +50,7 @@ public final class SettingsScreen {
         View backup = ToolsScreens.backupCard(a);
         root.addView(backup);
         Tour.mark(backup, "tools.backup");
-        TextView credit = Ui.text(a, "Orbit \u00b7 Ahmed Rade", 12, Ui.FAINT, false);
+        TextView credit = Ui.text(a, "Orbit \u00b7 Ahmed Radi", 12, Ui.FAINT, false);
         credit.setGravity(Gravity.CENTER);
         credit.setPadding(0, Ui.dp(a, 8), 0, Ui.dp(a, 8));
         root.addView(credit, Ui.matchWrap());

@@ -1,4 +1,4 @@
-// Orbit · Ahmed Rade
+// Orbit · Ahmed Radi
 package com.ahmed.zenallinone;
 
 import android.app.Dialog;

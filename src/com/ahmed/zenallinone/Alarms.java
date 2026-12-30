@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * Orbit · Ahmed Rade
+ * Orbit · Ahmed Radi
  *
  * Wake-up alarm model and time maths. Pure Java (no Android, no org.json),
  * so JVM tests can exercise it directly.

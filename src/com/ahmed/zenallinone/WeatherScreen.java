@@ -762,7 +762,7 @@ public final class WeatherScreen {
             body.addView(centered(white(a, tr("saved") + " " + shownAt, 13, false)), Art.gap(a, -1, 0, 12, 0));
             body.addView(centered(white(a, (arabic ? "بيانات الطقس من Open-Meteo.com (CC BY 4.0) · GeoNames"
                     : "Weather data by Open-Meteo.com (CC BY 4.0) · GeoNames"), 12, false)), Ui.matchWrap());
-            body.addView(centered(white(a, "Orbit · Ahmed Rade", 12, false)), Ui.matchWrap());
+            body.addView(centered(white(a, "Orbit · Ahmed Radi", 12, false)), Ui.matchWrap());
         }
 
         String dayName(String iso, int index) {
