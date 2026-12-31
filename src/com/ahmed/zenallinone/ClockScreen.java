@@ -74,7 +74,7 @@ public final class ClockScreen {
 
         // Direction is set per piece, not on root: the stopwatch and
         // countdown content keeps the direction it has always had.
-        LinearLayout header = Ui.toolHeader(a, Ui.title(a, title(s.ar)));
+        LinearLayout header = Ui.toolHeader(a, "clock", Ui.title(a, title(s.ar)));
         direction(header, s.ar);
         root.addView(header);
 

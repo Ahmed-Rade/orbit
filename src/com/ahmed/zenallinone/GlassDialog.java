@@ -524,8 +524,8 @@ public final class GlassDialog {
     // the old translucent glassBg let the note bleed through).
     static final int MENU_BG_TOP_LIGHT = 0xFFFFFFFF;
     static final int MENU_BG_BOT_LIGHT = 0xFFFFFFFF;
-    static final int MENU_BG_TOP_DARK = 0xFF171B19;
-    static final int MENU_BG_BOT_DARK = 0xFF171B19;
+    static final int MENU_BG_TOP_DARK = 0xFF212732;
+    static final int MENU_BG_BOT_DARK = 0xFF212732;
 
     /**
      * Show the context menu for {@code anchor}. {@code rawX/rawY}
@@ -644,7 +644,7 @@ public final class GlassDialog {
 
         // Flat scrim: one window under the menu.
         final FrameLayout scrimView = new FrameLayout(a);
-        scrimView.setBackgroundColor(Ui.DARK ? 0x99000000 : 0x52141816);
+        scrimView.setBackgroundColor(Ui.DARK ? 0x99000000 : 0x5211141A);
 
         final PopupWindow scrim = new PopupWindow(scrimView,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -998,7 +998,7 @@ public final class GlassDialog {
 
     /** Near-opaque glass so dialog text stays readable over any screen. */
     private static GradientDrawable surfaceBg(Activity a) {
-        GradientDrawable g = Ui.shape(Ui.CARD, Ui.R_DIALOG, a);
+        GradientDrawable g = Ui.shape(Ui.RAISED, Ui.R_DIALOG, a);
         g.setStroke(Math.max(1, Ui.dp(a, 1)), Ui.STROKE);
         return g;
     }

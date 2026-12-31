@@ -175,7 +175,7 @@ public final class NotesScreen {
     public static Runnable buildList(final MainActivity a, LinearLayout root) {
         root.setLayoutDirection(Ui.dir());
         int count = sortedNotes(a).size();
-        root.addView(Ui.toolHeader(a, Ui.title(a, SettingsScreen.t("Notes", "الملاحظات"))));
+        root.addView(Ui.toolHeader(a, "notes", Ui.title(a, SettingsScreen.t("Notes", "الملاحظات"))));
         root.addView(Ui.subtitle(a, count == 0
                 ? SettingsScreen.t("Everything you jot down, kept on this device.", "كل ما تدوّنه محفوظ على هذا الجهاز.")
                 : Ui.count(count, "note", "notes", "ملاحظة واحدة", "ملاحظتان", "ملاحظات", "ملاحظة", "ملاحظة")
@@ -193,7 +193,7 @@ public final class NotesScreen {
 
         // Search field with a leading search icon, inside one glass pill.
         LinearLayout searchBox = Ui.row(a);
-        searchBox.setBackground(Ui.glassBg(a, 16));
+        searchBox.setBackground(Ui.controlBg(a, 16));
         searchBox.setPadding(Ui.dp(a, 14), 0, Ui.dp(a, 6), 0);
         searchBox.addView(Icons.make(a, "search", Ui.FAINT, 20));
         final EditText search = new EditText(a);
@@ -583,8 +583,9 @@ public final class NotesScreen {
         card.setPadding(Ui.dp(a, 24), Ui.dp(a, 36), Ui.dp(a, 24), Ui.dp(a, 36));
         LinearLayout circle = Ui.column(a);
         circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.VIOLET));
-        circle.addView(Icons.make(a, "notes", Ui.VIOLET, 34));
+        int[] tint = Ui.toolTint("notes");
+        circle.setBackground(Ui.shape(tint[1], 999, a));
+        circle.addView(Icons.make(a, "notes", tint[0], 34));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 Ui.dp(a, 76), Ui.dp(a, 76));
         clp.bottomMargin = Ui.dp(a, 18);

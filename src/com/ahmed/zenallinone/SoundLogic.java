@@ -4,9 +4,10 @@ package com.ahmed.zenallinone;
  * Orbit's sound family, synthesized in code (no samples, no audio files).
  * Pure Java: no Android types, so it can be checked on the JVM.
  *
- * One voice for everything: a sine with a faint octave and twelfth, a soft
- * raised-cosine attack and an exponential decay, on notes of D major
- * pentatonic. Gates decide when a sound may play.
+ * Notes of D major pentatonic. The action sounds share one voice: a sine
+ * with a faint octave and twelfth, a short raised-cosine attack and an
+ * exponential decay. The launch sound is softer: pure sines, swelling in
+ * and fading slowly. Gates decide when a sound may play.
  */
 public final class SoundLogic {
     private SoundLogic() {}
@@ -19,16 +20,15 @@ public final class SoundLogic {
     public static final int SAVE = 3;
     public static final int COUNT = 4;
 
-    private static final double D5 = 587.33, FS5 = 739.99, A5 = 880.00,
+    private static final double E5 = 659.25, FS5 = 739.99, A5 = 880.00,
             D6 = 1174.66;
 
     /** Notes as {startMs, lengthMs, frequencyHz, peak 0..1}. */
     private static double[][] score(int sound) {
         switch (sound) {
-            case LAUNCH: // rising D - A - D, last note rings
+            case LAUNCH: // calm rising fourth, E then A, overlapping
                 return new double[][]{
-                        {0, 420, D5, 0.20}, {90, 460, A5, 0.18},
-                        {180, 560, D6, 0.16}};
+                        {0, 560, E5, 0.11}, {240, 560, A5, 0.09}};
             case TAB:    // one tiny tick of the same voice
                 return new double[][]{{0, 55, A5, 0.10}};
             case DONE:   // bright step up
@@ -46,23 +46,26 @@ public final class SoundLogic {
         double endMs = 0;
         for (double[] n : notes) endMs = Math.max(endMs, n[0] + n[1]);
         double[] mix = new double[(int) (endMs * RATE / 1000)];
+        boolean pad = sound == LAUNCH;
+        int attackMs = pad ? 90 : 6, releaseMs = pad ? 260 : 12;
+        double decay = pad ? 1.8 : 4.5;
         for (double[] n : notes) {
             int start = (int) (n[0] * RATE / 1000);
             int len = Math.min((int) (n[1] * RATE / 1000), mix.length - start);
-            int attack = Math.min(RATE * 6 / 1000, len / 4);
-            int release = Math.min(RATE * 12 / 1000, len / 3);
+            int attack = Math.min(RATE * attackMs / 1000, len / 4);
+            int release = Math.min(RATE * releaseMs / 1000, pad ? len / 2 : len / 3);
             for (int i = 0; i < len; i++) {
                 double t = i / (double) RATE;
-                double env = Math.exp(-4.5 * i / len);
+                double env = Math.exp(-decay * i / len);
                 if (i < attack) env *= 0.5 - 0.5 * Math.cos(Math.PI * i / attack);
                 int left = len - 1 - i; // fade to exact zero: no click
                 if (left < release) {
                     env *= 0.5 - 0.5 * Math.cos(Math.PI * left / release);
                 }
                 double w = 2 * Math.PI * n[2] * t;
-                double tone = Math.sin(w) + 0.18 * Math.sin(2 * w)
-                        + 0.06 * Math.sin(3 * w);
-                mix[start + i] += n[3] * env * tone / 1.24;
+                double tone = pad ? Math.sin(w) : (Math.sin(w)
+                        + 0.18 * Math.sin(2 * w) + 0.06 * Math.sin(3 * w)) / 1.24;
+                mix[start + i] += n[3] * env * tone;
             }
         }
         short[] out = new short[mix.length];

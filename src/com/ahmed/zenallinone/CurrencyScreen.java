@@ -84,7 +84,7 @@ public final class CurrencyScreen {
             favs = CurrencyLogic.favorites(pref("currency_favs", null));
             root.setLayoutDirection(arabic()
                     ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-            root.addView(Ui.toolHeader(a, Ui.title(a, tr("title"))));
+            root.addView(Ui.toolHeader(a, "currency", Ui.title(a, tr("title"))));
             root.addView(Ui.subtitle(a, tr("sub")));
 
             LinearLayout hero = Ui.card(a);
@@ -145,6 +145,7 @@ public final class CurrencyScreen {
 
             syp = Ui.text(a, "", 15, Ui.AMBER, true);
             syp.setBackground(Ui.glassTint(a, 18, Ui.AMBER));
+            Ui.tile(syp);
             syp.setPadding(Ui.dp(a, 16), Ui.dp(a, 14), Ui.dp(a, 16), Ui.dp(a, 14));
             root.addView(syp, spaced());
 
@@ -216,7 +217,7 @@ public final class CurrencyScreen {
             b.setSingleLine(false);
             b.setMaxLines(2);
             b.setTextSize(19);
-            b.setBackground(Art.ripple(a, Ui.glassBg(a, 20), 20));
+            b.setBackground(Art.ripple(a, Ui.glassBg(a, 20), Ui.R_CARD));
             b.setMinHeight(Ui.dp(a, 76));
             b.setOnClickListener(v -> pick(isFrom));
             return b;
@@ -420,7 +421,7 @@ public final class CurrencyScreen {
         final String to = CurrencyLogic.allowed(
                 a.store.getString("currency_to", "AED"), "AED");
         LinearLayout card = Ui.card(a);
-        card.setBackground(Art.ripple(a, Ui.glassTint(a, 28, Ui.TEAL), 28));
+        card.setBackground(Art.ripple(a, Ui.glassTint(a, 28, Ui.TEAL), Ui.R_CARD));
         card.setLayoutDirection(arabic()
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         LinearLayout head = Ui.row(a);

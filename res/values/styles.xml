@@ -2,33 +2,33 @@
 <resources>
     <!-- Cold-start theme (light); values-night has the dark one. -->
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#F7F8F7</item>
-        <item name="android:statusBarColor">#F7F8F7</item>
-        <item name="android:navigationBarColor">#F7F8F7</item>
+        <item name="android:windowBackground">#F4F6F9</item>
+        <item name="android:statusBarColor">#F4F6F9</item>
+        <item name="android:navigationBarColor">#F4F6F9</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#00695C</item>
-        <item name="android:textColorPrimary">#141816</item>
-        <item name="android:textColorSecondary">#5C6661</item>
+        <item name="android:colorAccent">#2457C5</item>
+        <item name="android:textColorPrimary">#11141A</item>
+        <item name="android:textColorSecondary">#525B6B</item>
         <item name="android:fontFamily">sans</item>
     </style>
 
     <!-- Date/TimePickerDialog themes; pick via GlassDialog.pickerTheme(). -->
     <style name="PickerThemeDark" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:windowBackground">#171B19</item>
-        <item name="android:colorAccent">#7ED3C0</item>
-        <item name="android:colorControlActivated">#7ED3C0</item>
-        <item name="android:textColorPrimary">#E3E8E5</item>
-        <item name="android:textColorSecondary">#AAB5AF</item>
+        <item name="android:windowBackground">#191E26</item>
+        <item name="android:colorAccent">#7399E6</item>
+        <item name="android:colorControlActivated">#7399E6</item>
+        <item name="android:textColorPrimary">#E6E9F0</item>
+        <item name="android:textColorSecondary">#8E99AA</item>
         <item name="android:fontFamily">sans</item>
     </style>
 
     <style name="PickerThemeLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
         <item name="android:windowBackground">#FFFFFF</item>
-        <item name="android:colorAccent">#00695C</item>
-        <item name="android:colorControlActivated">#00695C</item>
-        <item name="android:textColorPrimary">#141816</item>
-        <item name="android:textColorSecondary">#5C6661</item>
+        <item name="android:colorAccent">#2457C5</item>
+        <item name="android:colorControlActivated">#2457C5</item>
+        <item name="android:textColorPrimary">#11141A</item>
+        <item name="android:textColorSecondary">#525B6B</item>
         <item name="android:fontFamily">sans</item>
     </style>
 </resources>

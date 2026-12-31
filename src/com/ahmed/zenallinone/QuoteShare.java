@@ -100,18 +100,18 @@ public final class QuoteShare {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         // Flat page background (dark palette in both app themes).
-        c.drawColor(Color.parseColor("#101312"));
+        c.drawColor(Color.parseColor("#0D1014"));
 
         // Hairline border.
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2.5f);
-        p.setColor(Color.parseColor("#3A423E"));
+        p.setColor(Color.parseColor("#272C33"));
         c.drawRoundRect(new RectF(36, 36, W - 36, H - 36), 44, 44, p);
         p.setStyle(Paint.Style.FILL);
 
         // Category label, top center, letterspaced.
         if (category.length() > 0) {
-            p.setColor(Color.parseColor("#7ED3C0"));
+            p.setColor(Color.parseColor("#7399E6"));
             p.setTextSize(34);
             p.setTypeface(Typeface.DEFAULT_BOLD);
             p.setTextAlign(Paint.Align.CENTER);
@@ -121,7 +121,7 @@ public final class QuoteShare {
         }
 
         // Decorative giant quote mark.
-        p.setColor(Color.parseColor("#004D40"));
+        p.setColor(Color.parseColor("#192338"));
         p.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
         p.setTextSize(300);
         p.setTextAlign(Paint.Align.CENTER);
@@ -167,12 +167,12 @@ public final class QuoteShare {
         float afterQuote = quoteTop + layout.getHeight();
 
         // Accent divider.
-        p.setColor(Color.parseColor("#7ED3C0"));
+        p.setColor(Color.parseColor("#7399E6"));
         c.drawRoundRect(new RectF(W / 2f - 70, afterQuote + 46,
                 W / 2f + 70, afterQuote + 52), 3, 3, p);
 
         // Author.
-        p.setColor(Color.parseColor("#AAB5AF"));
+        p.setColor(Color.parseColor("#8E99AA"));
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setTextSize(40);
         p.setTextAlign(Paint.Align.CENTER);
@@ -192,13 +192,13 @@ public final class QuoteShare {
         float cx = W / 2f - 92;
 
         // Planet.
-        p.setColor(Color.parseColor("#7ED3C0"));
+        p.setColor(Color.parseColor("#7399E6"));
         c.drawCircle(cx, cy, 21, p);
 
         // Tilted orbit ring + satellite dot.
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(4f);
-        p.setColor(Color.parseColor("#8A968F"));
+        p.setColor(Color.parseColor("#8E99AA"));
         c.save();
         c.rotate(-22f, cx, cy);
         c.drawOval(new RectF(cx - 46, cy - 16, cx + 46, cy + 16), p);

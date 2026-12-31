@@ -2,7 +2,9 @@ package com.ahmed.zenallinone;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.text.InputType;
@@ -12,6 +14,8 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import android.view.ViewParent;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.EditText;
@@ -36,55 +40,59 @@ public final class Ui {
     /** True when the dark palette is active (set by Theme.apply). */
     public static boolean DARK = true;
     /** bg. */
-    public static int BG = 0xFF0C0E12;
+    public static int BG = 0xFF0D1014;
     /** surface. */
-    public static int BG2 = 0xFF14171D;
+    public static int BG2 = 0xFF13171D;
     /** card. */
-    public static int CARD = 0xFF1B1F27;
+    public static int CARD = 0xFF191E26;
     /** surface. */
-    public static int CARD2 = 0xFF14171D;
+    public static int RAISED = 0xFF212732;
+    public static int SUBTLE = 0xFF6E788A;
+    public static int CARD2 = 0xFF13171D;
     /** stroke_subtle. */
-    public static int STROKE = 0xFF2A303C;
+    public static int STROKE = 0xFF272C33;
+    /** Resting card edge: white 6% dark, black 6% light. */
+    public static int HAIRLINE = 0x0FFFFFFF;
     /** stroke_strong: control borders. */
-    public static int STROKE_STRONG = 0xFF667085;
+    public static int STROKE_STRONG = 0xFF5F6A7D;
     /** accent (name kept for callers). */
-    public static int TEAL = 0xFF6E9BFF;
+    public static int TEAL = 0xFF7399E6;
     /** accent_soft (name kept). */
-    public static int TEAL_DARK = 0xFF18243B;
+    public static int TEAL_DARK = 0xFF192338;
     /** accent_soft. */
-    public static int ACCENT_SOFT = 0xFF18243B;
+    public static int ACCENT_SOFT = 0xFF192338;
     /** retired: accent. */
-    public static int VIOLET = 0xFF6E9BFF;
+    public static int VIOLET = 0xFF7399E6;
     /** text. */
-    public static int TEXT = 0xFFF2F4F8;
+    public static int TEXT = 0xFFE6E9F0;
     /** muted. */
-    public static int MUTED = 0xFF9CA6B8;
+    public static int MUTED = 0xFF8E99AA;
     /** muted. */
-    public static int FAINT = 0xFF9CA6B8;
+    public static int FAINT = 0xFF8E99AA;
     /** red. */
-    public static int RED = 0xFFF28B82;
+    public static int RED = 0xFFDF7373;
     /** amber. */
-    public static int AMBER = 0xFFE8B968;
+    public static int AMBER = 0xFFD9A85B;
     /** green. */
-    public static int GREEN = 0xFF6DD5A0;
+    public static int GREEN = 0xFF5FBE8C;
     /** retired: muted. */
-    public static int PINK = 0xFF9CA6B8;
+    public static int PINK = 0xFF8E99AA;
     /** retired: accent. */
-    public static int BLUE = 0xFF6E9BFF;
+    public static int BLUE = 0xFF7399E6;
     /** on_accent. */
-    public static int ON_ACCENT = 0xFF0B0E14;
+    public static int ON_ACCENT = 0xFF0B0F17;
     /** accent. */
-    public static int ACCENT_1 = 0xFF6E9BFF;
+    public static int ACCENT_1 = 0xFF7399E6;
     /** accent. */
-    public static int ACCENT_2 = 0xFF6E9BFF;
+    public static int ACCENT_2 = 0xFF7399E6;
     /** accent. */
-    public static int ACCENT_3 = 0xFF6E9BFF;
+    public static int ACCENT_3 = 0xFF7399E6;
     /** dock selected: accent. */
-    public static int DOCK_SELECTED = 0xFF6E9BFF;
+    public static int DOCK_SELECTED = 0xFF7399E6;
     /** dock unselected: muted. */
-    public static int DOCK_UNSELECTED = 0xFF9CA6B8;
+    public static int DOCK_UNSELECTED = 0xFF8E99AA;
     /** glass fill: 86% dark, 85% light. */
-    public static int WIDGET_GLASS_TINT = 0xDB14171D;
+    public static int WIDGET_GLASS_TINT = 0xDB13171D;
     /** glass edge: 14% dark, 12% light. */
     public static int WIDGET_GLASS_BORDER = 0x24FFFFFF;
 
@@ -95,31 +103,34 @@ public final class Ui {
      */
     public static void applyPalette(boolean dark) {
         DARK = dark;
-        BG = dark ? 0xFF0C0E12 : 0xFFF4F6F9;
-        BG2 = dark ? 0xFF14171D : 0xFFEAECEF;
-        CARD = dark ? 0xFF1B1F27 : 0xFFFFFFFF;
-        CARD2 = dark ? 0xFF14171D : 0xFFEAECEF;
-        STROKE = dark ? 0xFF2A303C : 0xFFDCE0E8;
-        STROKE_STRONG = dark ? 0xFF667085 : 0xFF7E8696;
-        TEAL = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        TEAL_DARK = dark ? 0xFF18243B : 0xFFE8EFFC;
-        ACCENT_SOFT = dark ? 0xFF18243B : 0xFFE8EFFC;
-        VIOLET = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        TEXT = dark ? 0xFFF2F4F8 : 0xFF11141A;
-        MUTED = dark ? 0xFF9CA6B8 : 0xFF525B6B;
-        FAINT = dark ? 0xFF9CA6B8 : 0xFF525B6B;
-        RED = dark ? 0xFFF28B82 : 0xFFC53030;
-        AMBER = dark ? 0xFFE8B968 : 0xFF9A6200;
-        GREEN = dark ? 0xFF6DD5A0 : 0xFF1E744B;
-        PINK = dark ? 0xFF9CA6B8 : 0xFF525B6B;
-        BLUE = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        ON_ACCENT = dark ? 0xFF0B0E14 : 0xFFFFFFFF;
-        ACCENT_1 = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        ACCENT_2 = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        ACCENT_3 = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        DOCK_SELECTED = dark ? 0xFF6E9BFF : 0xFF2457C5;
-        DOCK_UNSELECTED = dark ? 0xFF9CA6B8 : 0xFF525B6B;
-        WIDGET_GLASS_TINT = dark ? 0xDB14171D : 0xD9FFFFFF;
+        HAIRLINE = dark ? 0x0FFFFFFF : 0x0F000000;
+        BG = dark ? 0xFF0D1014 : 0xFFF4F6F9;
+        BG2 = dark ? 0xFF13171D : 0xFFEAECEF;
+        CARD = dark ? 0xFF191E26 : 0xFFFFFFFF;
+        RAISED = dark ? 0xFF212732 : 0xFFFFFFFF;
+        SUBTLE = dark ? 0xFF6E788A : 0xFF525B6B;
+        CARD2 = dark ? 0xFF13171D : 0xFFEAECEF;
+        STROKE = dark ? 0xFF272C33 : 0xFFDCE0E8;
+        STROKE_STRONG = dark ? 0xFF5F6A7D : 0xFF7E8696;
+        TEAL = dark ? 0xFF7399E6 : 0xFF2457C5;
+        TEAL_DARK = dark ? 0xFF192338 : 0xFFE8EFFC;
+        ACCENT_SOFT = dark ? 0xFF192338 : 0xFFE8EFFC;
+        VIOLET = dark ? 0xFF7399E6 : 0xFF2457C5;
+        TEXT = dark ? 0xFFE6E9F0 : 0xFF11141A;
+        MUTED = dark ? 0xFF8E99AA : 0xFF525B6B;
+        FAINT = dark ? 0xFF8E99AA : 0xFF525B6B;
+        RED = dark ? 0xFFDF7373 : 0xFFC53030;
+        AMBER = dark ? 0xFFD9A85B : 0xFF9A6200;
+        GREEN = dark ? 0xFF5FBE8C : 0xFF1E744B;
+        PINK = dark ? 0xFF8E99AA : 0xFF525B6B;
+        BLUE = dark ? 0xFF7399E6 : 0xFF2457C5;
+        ON_ACCENT = dark ? 0xFF0B0F17 : 0xFFFFFFFF;
+        ACCENT_1 = dark ? 0xFF7399E6 : 0xFF2457C5;
+        ACCENT_2 = dark ? 0xFF7399E6 : 0xFF2457C5;
+        ACCENT_3 = dark ? 0xFF7399E6 : 0xFF2457C5;
+        DOCK_SELECTED = dark ? 0xFF7399E6 : 0xFF2457C5;
+        DOCK_UNSELECTED = dark ? 0xFF8E99AA : 0xFF525B6B;
+        WIDGET_GLASS_TINT = dark ? 0xDB13171D : 0xD9FFFFFF;
         WIDGET_GLASS_BORDER = dark ? 0x24FFFFFF : 0x1F11141A;
     }
 
@@ -464,27 +475,141 @@ public final class Ui {
         return g;
     }
 
+    /**
+     * OKLCH-locked tool tint: {icon, well}. Hex values come from
+     * REPORT-orbit-tools-colors.md section 4. Keyed by icon name.
+     */
+    public static int[] toolTint(String icon) {
+        switch (icon) {
+            case "clock":
+            case "alarm":
+            case "timer":
+            case "calendar":
+            case "today":
+                return pick(0xFF8EABE1, 0xFF29303D, 0xFF385790, 0xFFEBEEF4);
+            case "weather":
+                return pick(0xFF66B9CC, 0xFF24313B, 0xFF00657B, 0xFFE6F0F2);
+            case "tasks":
+            case "check":
+            case "currency":
+                return pick(0xFF7ABC98, 0xFF263235, 0xFF0C6944, 0xFFE7F0EC);
+            case "notes":
+            case "quote":
+                return pick(0xFFC9A46C, 0xFF302F2F, 0xFF764F00, 0xFFF1EDE6);
+            default: // calc, device, orbit (tour): neutral steel
+                return pick(0xFFA1ACBB, 0xFF2B3039, 0xFF4F5966, 0xFFEDEEF0);
+        }
+    }
+
+    private static int[] pick(int darkFg, int darkWell, int lightFg, int lightWell) {
+        return DARK ? new int[]{darkFg, darkWell} : new int[]{lightFg, lightWell};
+    }
+
     public static GradientDrawable cardBg(Context c) { return glassBg(c, R_CARD); }
 
     public static GradientDrawable glassBg(Context c, float radiusDp) {
-        GradientDrawable g = shape(CARD, radiusDp, c);
-        g.setStroke(Math.max(1, dp(c, 1)), STROKE);
+        GradientDrawable g = shape(surfaceFill(radiusDp), cardRadius(radiusDp), c);
+        g.setStroke(Math.max(1, dp(c, 1)), HAIRLINE);
         return g;
     }
 
     public static GradientDrawable glassTint(Context c, float radiusDp, int tint) {
-        GradientDrawable g = shape(CARD2, radiusDp, c);
-        g.setStroke(Math.max(1, dp(c, 1)), tint);
+        // Resting tile: no coloured outline. Circles get a soft tint fill.
+        if (radiusDp >= 999) {
+            return shape((tint & 0x00FFFFFF) | 0x24000000, radiusDp, c);
+        }
+        return glassBg(c, radiusDp);
+    }
+
+    /** Selected or active state: the only coloured outline. */
+    public static GradientDrawable selectedBg(Context c, float radiusDp, int tint) {
+        GradientDrawable g = shape(surfaceFill(radiusDp), cardRadius(radiusDp), c);
+        g.setStroke(Math.max(1, dp(c, 1.5f)), tint);
         return g;
+    }
+
+    /** Inputs and checkboxes keep a visible border. */
+    public static GradientDrawable controlBg(Context c, float radiusDp) {
+        GradientDrawable g = glassBg(c, radiusDp);
+        g.setStroke(Math.max(1, dp(c, 1)), STROKE_STRONG);
+        return g;
+    }
+
+    /** One radius for every card-sized surface. */
+    private static float cardRadius(float r) {
+        return r >= 18 && r <= 28 ? R_CARD : r;
+    }
+
+    /** Dark tiles sit one tier up; controls and pills keep CARD. */
+    private static int surfaceFill(float radiusDp) {
+        return DARK && radiusDp >= 18 && radiusDp < 999 ? RAISED : CARD;
+    }
+
+    // ---- Soft tile shadow ----
+
+    static final float SHADOW_DP = 2;
+    /** Scales the platform shadow (spot 19% by default) to about 9.5%. */
+    static final float SHADOW_ALPHA = 0.5f;
+
+    /**
+     * The background's own shape with a fixed shadow strength. Needed
+     * because a GradientDrawable with a translucent stroke (HAIRLINE)
+     * reports outline alpha 0, which casts no shadow at all.
+     */
+    private static final ViewOutlineProvider SOFT_OUTLINE = new ViewOutlineProvider() {
+        @Override public void getOutline(View v, Outline o) {
+            Drawable bg = v.getBackground();
+            if (bg == null) return;
+            bg.getOutline(o);
+            if (!o.isEmpty()) o.setAlpha(SHADOW_ALPHA);
+        }
+    };
+
+    /**
+     * Resting soft shadow for a tile or card: static, light theme only.
+     * The shape follows later setBackground() calls by itself.
+     */
+    public static <T extends View> T raise(T v) {
+        v.setOutlineProvider(SOFT_OUTLINE);
+        v.setElevation(DARK ? 0 : dp(v.getContext(), SHADOW_DP));
+        if (!DARK) {
+            v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View x) { roomForShadow(x); }
+                @Override public void onViewDetachedFromWindow(View x) {}
+            });
+        }
+        return v;
+    }
+
+    /**
+     * For a tile built without card(): call after setBackground().
+     * Lifts the fill to the raised tier in dark, then adds the shadow.
+     */
+    public static <T extends View> T tile(T v) {
+        if (DARK && v.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) v.getBackground()).setColor(RAISED);
+        }
+        return raise(v);
+    }
+
+    /** Stop tight wrappers (no side padding) from cutting the shadow off. */
+    private static void roomForShadow(View v) {
+        ViewParent p = v.getParent();
+        while (p instanceof LinearLayout && ((View) p).getPaddingLeft() == 0
+                && ((View) p).getPaddingRight() == 0
+                && p.getParent() instanceof ViewGroup) {
+            ((ViewGroup) p.getParent()).setClipChildren(false);
+            p = p.getParent();
+        }
     }
 
     public static StateListDrawable pressable(Context c, int fill, int pressed,
                                               float radiusDp) {
         StateListDrawable s = new StateListDrawable();
         GradientDrawable p = shape(pressed, radiusDp, c);
-        p.setStroke(Math.max(1, dp(c, 1)), STROKE);
+        p.setStroke(Math.max(1, dp(c, 1)), HAIRLINE);
         GradientDrawable n = shape(fill, radiusDp, c);
-        n.setStroke(Math.max(1, dp(c, 1)), STROKE);
+        n.setStroke(Math.max(1, dp(c, 1)), HAIRLINE);
         s.addState(new int[]{android.R.attr.state_pressed}, p);
         s.addState(new int[]{}, n);
         return s;
@@ -504,8 +629,7 @@ public final class Ui {
         int fill = CARD;
         int pressed = pressedFill();
         GradientDrawable n = shape(fill, radiusDp, c);
-        n.setStroke(Math.max(2, dp(c, 1.5f)),
-                Color.argb(DARK ? 200 : 190, r, g, b));
+        n.setStroke(Math.max(1, dp(c, 1)), HAIRLINE);
         GradientDrawable pr = shape(pressed, radiusDp, c);
         pr.setStroke(Math.max(2, dp(c, 1.5f)),
                 Color.argb(255, r, g, b));
@@ -661,8 +785,9 @@ public final class Ui {
         LinearLayout head = row(c);
         LinearLayout circle = column(c);
         circle.setGravity(Gravity.CENTER);
-        circle.setBackground(glassTint(c, 999, tint));
-        circle.addView(Icons.make(c, icon, tint, 26));
+        int[] t = toolTint(icon);
+        circle.setBackground(shape(t[1], 999, c));
+        circle.addView(Icons.make(c, icon, t[0], 26));
         LinearLayout.LayoutParams clp = lp(dp(c, 54), dp(c, 54));
         clp.setMarginEnd(dp(c, 16));
         head.addView(circle, clp);
@@ -685,7 +810,7 @@ public final class Ui {
     public static LinearLayout card(Context c) {
         LinearLayout l = column(c);
         l.setBackground(cardBg(c));
-        l.setElevation(dp(c, DARK ? 4 : 2));
+        raise(l);
         int p = dp(c, 18);
         l.setPadding(p, p, p, p);
         LinearLayout.LayoutParams lp = matchWrap();
@@ -1042,14 +1167,28 @@ public final class Ui {
     }
 
     /** Back button + screen title on one line. */
-    static LinearLayout toolHeader(MainActivity a, View title) {
+    /** 40dp tinted icon well that sits between Back and a screen title. */
+    static View headerWell(Context c, String icon) {
+        int[] t = toolTint(icon);
+        LinearLayout well = column(c);
+        well.setGravity(Gravity.CENTER);
+        well.setBackground(shape(t[1], 12, c));
+        well.addView(Icons.make(c, icon, t[0], 22));
+        LinearLayout.LayoutParams lp = lp(dp(c, 40), dp(c, 40));
+        lp.setMarginStart(dp(c, BACK_GAP_DP));
+        well.setLayoutParams(lp);
+        return well;
+    }
+
+    static LinearLayout toolHeader(MainActivity a, String icon, View title) {
         LinearLayout head = row(a);
         head.setClipChildren(false);
         // Back sits on the side its arrow points to, on any screen.
         head.setLayoutDirection(CurrencyScreen.arabic()
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         head.addView(backButton(a, false));
-        title.setPaddingRelative(dp(a, BACK_GAP_DP), 0, 0, 0);
+        head.addView(headerWell(a, icon));
+        title.setPaddingRelative(dp(a, 12), 0, 0, 0);
         head.addView(title, weight(1f));
         LinearLayout.LayoutParams lp = matchWrap();
         lp.bottomMargin = dp(a, 10);
@@ -1080,14 +1219,15 @@ public final class Ui {
         box.setLayoutParams(matchWrap());
         LinearLayout circle = column(c);
         circle.setGravity(Gravity.CENTER);
-        circle.setBackground(glassTint(c, 999, TEAL));
-        circle.addView(Icons.make(c, icon, TEAL, 30));
+        int[] t = toolTint(icon);
+        circle.setBackground(shape(t[1], 999, c));
+        circle.addView(Icons.make(c, icon, t[0], 30));
         LinearLayout.LayoutParams clp = lp(dp(c, 68), dp(c, 68));
         clp.bottomMargin = dp(c, 14);
         box.addView(circle, clp);
-        TextView t = text(c, msg, 15, MUTED, false);
-        t.setGravity(Gravity.CENTER);
-        box.addView(t, matchWrap());
+        TextView tv = text(c, msg, 15, MUTED, false);
+        tv.setGravity(Gravity.CENTER);
+        box.addView(tv, matchWrap());
         return box;
     }
 }

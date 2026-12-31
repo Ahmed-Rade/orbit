@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Cobalt tokens; mirrors Ui.applyPalette and WidgetStyleLogic. -->
 <resources>
-    <color name="widget_task_low">#5C6661</color>
-    <color name="widget_task_normal">#855300</color>
-    <color name="widget_task_high">#B3261E</color>
+    <color name="widget_task_low">#525B6B</color>
+    <color name="widget_task_normal">#9A6200</color>
+    <color name="widget_task_high">#C53030</color>
     <color name="widget_task_card">#FFFFFF</color>
-    <color name="widget_task_card2">#EEF1EF</color>
-    <color name="widget_task_stroke">#D8DEDA</color>
+    <color name="widget_task_card2">#EAECEF</color>
+    <color name="widget_task_stroke">#DCE0E8</color>
+    <color name="widget_task_check">#7E8696</color>
 </resources>

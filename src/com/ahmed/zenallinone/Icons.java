@@ -158,14 +158,20 @@ public final class Icons {
 
         private static int duration(String k) {
             switch (k == null ? "" : k) {
+                case "today": case "tools": case "settings": return 420;
                 case "bell": case "alarm": return 400;
                 case "reset": case "refresh": case "sound": return 380;
-                case "settings": case "heart": case "heartFill": return 360;
+                case "heart": case "heartFill": return 360;
                 case "check": case "x": case "back": case "chevL": case "chevR":
                 case "chevronL": case "chevronR": return 280;
                 case "play": case "pause": case "stop": return 260;
                 default: return 320;
             }
+        }
+
+        /** 0 -> 1 -> small overshoot -> exactly 0, so no snap at the end. */
+        private static float dockSpring(float x) {
+            return 2f * (float) (Math.exp(-3 * x) * Math.sin(2.5 * Math.PI * x)) * (1 - x);
         }
 
         private static float easeOut(float x) { float r = 1 - x; return 1 - r * r * r; }
@@ -291,8 +297,11 @@ public final class Icons {
         private void drawIcon(Canvas cv) {
             switch (kind == null ? "" : kind) {
                 case "today": case "sun": {
+                    // Dock select: turn 30 degrees while the rays grow, then spring back.
+                    float s = dockSpring(t);
+                    cv.rotate(30f * s, 12, 12);
                     circle(cv, 12, 12, 4f, false);
-                    float ray = 9f + 0.6f * w;
+                    float ray = 9f + 1.3f * s;
                     for (int i = 0; i < 8; i++) {
                         double a = i * Math.PI / 4;
                         line(cv, 12 + (float) Math.cos(a) * 6.8f,
@@ -345,11 +354,12 @@ public final class Icons {
                     break;
                 }
                 case "tools": {
-                    float g = 0.6f * w;
-                    rrect(cv, 4.2f - g, 4.2f - g, 10.4f - g, 10.4f - g, 2, false);
-                    rrect(cv, 13.6f + g, 4.2f - g, 19.8f + g, 10.4f - g, 2, false);
-                    rrect(cv, 4.2f - g, 13.6f + g, 10.4f - g, 19.8f + g, 2, false);
-                    rrect(cv, 13.6f + g, 13.6f + g, 19.8f + g, 19.8f + g, 2, false);
+                    for (int i = 0; i < 4; i++) {
+                        float x = (i % 2 == 0) ? 4.2f : 13.6f, y = i < 2 ? 4.2f : 13.6f;
+                        float k = Math.max(0f, Math.min(1f, (t - i * 0.12f) / 0.64f));
+                        y -= 2.2f * dockSpring(k);
+                        rrect(cv, x, y, x + 6.2f, y + 6.2f, 2, false);
+                    }
                     break;
                 }
                 case "weather": {
@@ -442,7 +452,7 @@ public final class Icons {
                     // next to the Today sun icon. A real gear:
                     // outer ring, 8 short teeth bridging ring to
                     // rim, small hub circle.
-                    if (draw < 1f) cv.rotate(45f * draw, 12, 12);
+                    cv.rotate(60f * dockSpring(t), 12, 12);
                     circle(cv, 12, 12, 6.9f, false);
                     circle(cv, 12, 12, 2.7f, false);
                     for (int i = 0; i < 8; i++) {

@@ -392,14 +392,19 @@ public final class Widgets {
         boolean isEmpty = items.isEmpty();
 
         String n = t("Notes", "الملاحظات"), k = t("Tasks", "المهام");
-        rv.setTextViewText(R.id.combo_notes_on, n);
-        rv.setTextViewText(R.id.combo_notes_off, n);
-        rv.setTextViewText(R.id.combo_tasks_on, k);
-        rv.setTextViewText(R.id.combo_tasks_off, k);
         rv.setViewVisibility(R.id.combo_notes_on, tasks ? View.GONE : View.VISIBLE);
         rv.setViewVisibility(R.id.combo_notes_off, tasks ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.combo_tasks_on, tasks ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.combo_tasks_off, tasks ? View.GONE : View.VISIBLE);
+        // Narrow widget or large text: icons, so a tab never reads "T…".
+        int width = sizeDp(c, appWidgetId)[0];
+        float textScale = Math.max(1f, c.getResources().getConfiguration().fontScale);
+        boolean icons = width > 0
+                && (width - 64) / 2 < (CurrencyScreen.arabic() ? 64 : 48) * textScale;
+        tabFace(c, rv, R.id.combo_tasks_on, k, icons, tabIcon(look, true, true));
+        tabFace(c, rv, R.id.combo_tasks_off, k, icons, tabIcon(look, true, false));
+        tabFace(c, rv, R.id.combo_notes_on, n, icons, tabIcon(look, false, true));
+        tabFace(c, rv, R.id.combo_notes_off, n, icons, tabIcon(look, false, false));
         rv.setOnClickPendingIntent(R.id.combo_notes_off, showIntent(c, appWidgetId, false));
         rv.setOnClickPendingIntent(R.id.combo_tasks_off, showIntent(c, appWidgetId, true));
 
@@ -442,6 +447,36 @@ public final class Widgets {
         rv.setOnClickPendingIntent(R.id.combo_more,
                 openIntent(c, tasks ? "tasks" : "notes", -1, null, 303));
         return rv;
+    }
+
+    /** A tab as its label, or as an icon that keeps the label for TalkBack. */
+    private static void tabFace(Context c, RemoteViews rv, int id, String label,
+                                boolean icons, int icon) {
+        // Set both ways: a re-applied update keeps whatever it does not set.
+        rv.setTextViewText(id, icons ? "" : label);
+        rv.setTextViewCompoundDrawables(id, 0, icons ? icon : 0, 0, 0);
+        rv.setViewPadding(id, 0, icons ? dpPx(c, 15) : 0, 0, 0);
+        rv.setContentDescription(id, label);
+    }
+
+    private static int tabIcon(int look, boolean tasks, boolean on) {
+        if (look == Theme.MODE_LIGHT) {
+            return tasks ? (on ? R.drawable.combo_l_ic_tasks_on : R.drawable.combo_l_ic_tasks_off)
+                    : (on ? R.drawable.combo_l_ic_notes_on : R.drawable.combo_l_ic_notes_off);
+        }
+        if (look == Theme.MODE_DARK) {
+            return tasks ? (on ? R.drawable.combo_d_ic_tasks_on : R.drawable.combo_d_ic_tasks_off)
+                    : (on ? R.drawable.combo_d_ic_notes_on : R.drawable.combo_d_ic_notes_off);
+        }
+        return tasks ? (on ? R.drawable.widget_ic_tasks_on : R.drawable.widget_ic_tasks_off)
+                : (on ? R.drawable.widget_ic_notes_on : R.drawable.widget_ic_notes_off);
+    }
+
+    /** Padding of a row's text column, mirrored for Arabic. */
+    private static void textPadding(Context c, RemoteViews rv, int start, int vertical) {
+        boolean rtl = Ui.dir() == View.LAYOUT_DIRECTION_RTL;
+        int s = dpPx(c, start), e = dpPx(c, 8), v = dpPx(c, vertical);
+        rv.setViewPadding(R.id.combo_text, rtl ? e : s, v, rtl ? s : e, v);
     }
 
     /** Keeps one widget update well inside Android's 1 MB transfer limit. */
@@ -495,6 +530,8 @@ public final class Widgets {
         rv.setViewVisibility(R.id.combo_check, tasks ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.combo_strip, tasks ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.combo_meta, tasks ? View.VISIBLE : View.GONE);
+        // Notes have no checkbox, so their text needs its own inset.
+        textPadding(c, rv, tasks ? 4 : 12, 8);
         rv.setOnClickFillInIntent(R.id.combo_row,
                 WidgetClickActivity.fillIn(tasks, id, false));
         if (tasks) {
@@ -933,6 +970,8 @@ public final class Widgets {
         // setViewPadding takes pixels; 12dp keeps the text off the row edge.
         int side = dpPx(c, 12);
         rv.setViewPadding(R.id.combo_row, side, item.padPx, side, item.padPx);
+        // The quote is already padded to fit its measured space.
+        textPadding(c, rv, 4, quote ? 0 : 8);
         rv.setOnClickFillInIntent(R.id.combo_row,
                 WidgetClickActivity.openTab(quote ? "quotes" : "calendar"));
         return rv;
@@ -1167,8 +1206,8 @@ public final class Widgets {
     private static String styleDesc(int style) {
         return CurrencyScreen.arabic()
                 ? new String[]{"بطاقة معتمة — أعلى تباين وتخفي الخلفية.",
-                        "تعبئة 60% — تلوّن خلفيتك الودجة كاملة.",
-                        "زجاج سائل — صافٍ بحافة ناعمة وتظهر خلفيتك من خلاله."}
+                        "تعبئة شبه شفافة — تظهر خلفيتك بشكل خفيف.",
+                        "زجاج مسطّح — تظهر خلفيتك من خلاله."}
                         [WidgetStyleLogic.normalize(style)]
                 : WidgetStyleLogic.descriptionFor(style);
     }
@@ -1264,7 +1303,7 @@ public final class Widgets {
     public static final class Pure {
         private Pure() {}
 
-        public static final int OVERDUE_ARGB = 0xFFEF4444;
+        public static final int OVERDUE_ARGB = 0xFFDF7373;
 
         /** Collapse whitespace, trim, cap length with an ellipsis. */
         public static String truncate(String s, int max) {
@@ -1308,9 +1347,9 @@ public final class Widgets {
         /** Dot color readable on both the light and dark widget glass. */
         public static int priorityColorArgb(int p) {
             switch (clampPriority(p)) {
-                case 2: return 0xFFEF4444;  // red
-                case 0: return 0xFF94A3B8;  // slate
-                default: return 0xFFF59E0B; // amber (V4.3 ramp)
+                case 2: return 0xFFDF7373;  // red
+                case 0: return 0xFF8E99AA;  // muted
+                default: return 0xFFD9A85B; // amber
             }
         }
 

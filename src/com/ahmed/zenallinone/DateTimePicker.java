@@ -264,7 +264,7 @@ final class DateTimePicker {
             cell.setGravity(Gravity.CENTER);
             cell.setSingleLine(true);
             if (selected) cell.setBackground(Ui.accentGradient(a, 14));
-            else if (isToday) cell.setBackground(Ui.glassTint(a, 14, Ui.TEAL));
+            else if (isToday) cell.setBackground(Ui.selectedBg(a, 14, Ui.TEAL));
             cell.setContentDescription(format("EEEE d MMMM yyyy", date));
             cell.setSelected(selected);
             cell.setClickable(true);

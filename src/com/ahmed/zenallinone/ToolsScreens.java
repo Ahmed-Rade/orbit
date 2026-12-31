@@ -171,12 +171,13 @@ public final class ToolsScreens {
                                         String name, String sub,
                                         View.OnClickListener onClick) {
         LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 22, tint));
+        card.setBackground(Ui.glassBg(a, 22));
         LinearLayout row = Ui.row(a);
         LinearLayout circle = Ui.column(a);
         circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, tint));
-        circle.addView(Icons.make(a, icon, tint, 26));
+        int[] t = Ui.toolTint(icon);
+        circle.setBackground(Ui.shape(t[1], 999, a));
+        circle.addView(Icons.make(a, icon, t[0], 26));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 Ui.dp(a, 54), Ui.dp(a, 54));
         clp.setMarginEnd(Ui.dp(a, 16));
@@ -189,7 +190,7 @@ public final class ToolsScreens {
         mid.addView(body);
         row.addView(mid, Ui.weight(1f));
         TextView chev = Ui.text(a, "\u203a",
-                22, Ui.FAINT, true);
+                22, Ui.SUBTLE, true);
         Ui.singleLine(chev);
         row.addView(chev);
         card.addView(row);
@@ -213,7 +214,7 @@ public final class ToolsScreens {
                                      String name, String sub, boolean gapAfter,
                                      View.OnClickListener onClick) {
         LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.glassTint(a, 24, tint));
+        card.setBackground(Ui.glassBg(a, 24));
         card.setPadding(Ui.dp(a, 16), Ui.dp(a, 20), Ui.dp(a, 16), Ui.dp(a, 20));
         // Height wraps content (172dp floor): a fixed height overflowed
         // the tile when the subtitle wrapped at large font scale.
@@ -230,8 +231,9 @@ public final class ToolsScreens {
 
         LinearLayout circle = Ui.column(a);
         circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, tint));
-        circle.addView(Icons.make(a, icon, tint, 30));
+        int[] t = Ui.toolTint(icon);
+        circle.setBackground(Ui.shape(t[1], 999, a));
+        circle.addView(Icons.make(a, icon, t[0], 30));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 Ui.dp(a, 60), Ui.dp(a, 60));
         clp.bottomMargin = Ui.dp(a, 16);
@@ -280,7 +282,7 @@ public final class ToolsScreens {
         LinearLayout row = Ui.settingsHeader(a, "today", Ui.GREEN,
                 SettingsScreen.t("Customize Today", "تخصيص اليوم"),
                 SettingsScreen.t("Reorder, hide and tune your Today tiles", "رتّب بطاقات اليوم وأخفِها وعدّلها"));
-        TextView chev = Ui.text(a, "\u203a", 22, Ui.FAINT, true);
+        TextView chev = Ui.text(a, "\u203a", 22, Ui.SUBTLE, true);
         Ui.singleLine(chev);
         row.addView(chev);
         card.addView(row);

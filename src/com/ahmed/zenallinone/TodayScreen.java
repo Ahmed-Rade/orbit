@@ -1252,7 +1252,7 @@ public final class TodayScreen {
                                    boolean gapAfter, boolean horizontal,
                                    View.OnClickListener onClick) {
             LinearLayout tile = Ui.card(a);
-            tile.setBackground(Ui.glassTint(a, 20, tint));
+            tile.setBackground(Ui.glassBg(a, 20));
             tile.setPadding(Ui.dp(a, 16), Ui.dp(a, 16),
                     Ui.dp(a, 16), Ui.dp(a, 16));
             LinearLayout.LayoutParams lp = horizontal
@@ -1262,8 +1262,9 @@ public final class TodayScreen {
             tile.setLayoutParams(lp);
             LinearLayout circle = Ui.column(a);
             circle.setGravity(Gravity.CENTER);
-            circle.setBackground(Ui.glassTint(a, 999, tint));
-            circle.addView(Icons.make(a, icon, tint, 22));
+            int[] t = Ui.toolTint(icon);
+            circle.setBackground(Ui.shape(t[1], 999, a));
+            circle.addView(Icons.make(a, icon, t[0], 22));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                     Ui.dp(a, 44), Ui.dp(a, 44));
             TextView labelTv = Ui.text(a, label, 15, Ui.TEXT, true);
@@ -1297,8 +1298,9 @@ public final class TodayScreen {
             LinearLayout row = Ui.row(a);
             LinearLayout circle = Ui.column(a);
             circle.setGravity(Gravity.CENTER);
-            circle.setBackground(Ui.glassTint(a, 999, tint));
-            circle.addView(Icons.make(a, icon, tint, 23));
+            int[] t = Ui.toolTint(icon);
+            circle.setBackground(Ui.shape(t[1], 999, a));
+            circle.addView(Icons.make(a, icon, t[0], 23));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                     Ui.dp(a, 46), Ui.dp(a, 46));
             clp.setMarginEnd(Ui.dp(a, 14));

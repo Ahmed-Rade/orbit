@@ -120,8 +120,9 @@ public final class AlarmScreen {
     private static LinearLayout badge(MainActivity a, int sizeDp, int iconDp) {
         LinearLayout circle = Ui.column(a);
         circle.setGravity(Gravity.CENTER);
-        circle.setBackground(Ui.glassTint(a, 999, Ui.AMBER));
-        circle.addView(Icons.make(a, "alarm", Ui.AMBER, iconDp));
+        int[] tint = Ui.toolTint("alarm");
+        circle.setBackground(Ui.shape(tint[1], 999, a));
+        circle.addView(Icons.make(a, "alarm", tint[0], iconDp));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 Ui.dp(a, sizeDp), Ui.dp(a, sizeDp));
         lp.setMarginEnd(Ui.dp(a, 16));
@@ -265,7 +266,7 @@ public final class AlarmScreen {
         card.addView(foot);
 
         final Runnable look = () -> {
-            card.setBackground(alarm.on ? Ui.glassTint(a, 22, Ui.AMBER) : Ui.glassBg(a, 22));
+            card.setBackground(alarm.on ? Ui.selectedBg(a, 22, Ui.AMBER) : Ui.glassBg(a, 22));
             float alpha = alarm.on ? 1f : 0.55f;
             words.setAlpha(alpha);
             dayGrid.setAlpha(alpha);

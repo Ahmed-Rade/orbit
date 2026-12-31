@@ -36,7 +36,7 @@ public final class QuotesScreen {
     public static Runnable build(final MainActivity a, LinearLayout root) {
         if (index < 0) index = Quotes.ofTheDay(MainActivity.todayKey());
 
-        root.addView(Ui.toolHeader(a, Ui.title(a, "Quotes")));
+        root.addView(Ui.toolHeader(a, "quote", Ui.title(a, "Quotes")));
         root.addView(Ui.subtitle(a, Quotes.count()
                 + " quotes \u2014 including an Islamic collection. Zero ads, all yours."));
 
@@ -363,7 +363,7 @@ public final class QuotesScreen {
     private static LinearLayout emptyBox(MainActivity a) {
         LinearLayout box = Ui.column(a);
         box.setGravity(Gravity.CENTER);
-        View heart = Icons.make(a, "heart", Ui.PINK, 44);
+        View heart = Icons.make(a, "heart", Ui.toolTint("quote")[0], 44);
         LinearLayout.LayoutParams heartLp = Ui.lp(Ui.dp(a, 44), Ui.dp(a, 44));
         heartLp.gravity = Gravity.CENTER_HORIZONTAL;
         heart.setLayoutParams(heartLp);

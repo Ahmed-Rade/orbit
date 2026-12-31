@@ -114,6 +114,7 @@ public final class CalcScreen {
 
         LinearLayout titleRow = Ui.row(a);
         titleRow.addView(Ui.backButton(a, false));
+        if (!Ui.largeFont(a)) titleRow.addView(Ui.headerWell(a, "calc"));
         LinearLayout titles = Ui.column(a);
         titles.setPaddingRelative(Ui.dp(a, Ui.BACK_GAP_DP), 0, 0, 0);
         TextView title = Ui.title(a, SettingsScreen.t("Calculator", "الآلة الحاسبة"));
@@ -142,11 +143,12 @@ public final class CalcScreen {
         root.addView(titleRow, headLp);
 
         String[] modes = {SettingsScreen.t("Basic", "أساسي"), SettingsScreen.t("Scientific", "علمي"), SettingsScreen.t("Solve", "حل"), SettingsScreen.t("Graph", "رسم بياني")};
-        // Scrollable segmented row: chips keep their natural width and
-        // a single line at any font scale ("Scientific" must never
-        // break as Scienti/fic); equal-weight only when they fit.
+        // Segmented row: pills share the width, each at least as wide as
+        // its label. It scrolls only if the labels truly cannot fit.
         LinearLayout chipRow = Ui.row(a);
-        boolean segScroll = largeFont(a);
+        chipRow.setPadding(Ui.dp(a, 2), Ui.dp(a, 2), Ui.dp(a, 2), Ui.dp(a, 2));
+        chipRow.setClipChildren(false);
+        chipRow.setClipToPadding(false);
         for (int i = 0; i < modes.length; i++) {
             final int m = i;
             Button chip = Ui.chip(a, modes[i], mode == i);
@@ -155,14 +157,15 @@ public final class CalcScreen {
             chip.setEllipsize(null);
             chip.setMinHeight(Ui.dp(a, 40));
             chip.setMinimumHeight(Ui.dp(a, 40));
-            chip.setPadding(Ui.dp(a, largeFont(a) ? 12 : 15), Ui.dp(a, 6),
-                    Ui.dp(a, largeFont(a) ? 12 : 15), Ui.dp(a, 6));
-            LinearLayout.LayoutParams lp = segScroll
-                    ? Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT)
-                    : Ui.weight(1f);
-            lp.setMargins(i == 0 ? 0 : Ui.dp(a, 4), 0,
-                    i == modes.length - 1 ? 0 : Ui.dp(a, 4), 0);
+            // The platform Button keeps an 88dp minimum on the View itself;
+            // four of those overflow a 360dp phone.
+            chip.setMinimumWidth(0);
+            chip.setPadding(Ui.dp(a, 8), Ui.dp(a, 6), Ui.dp(a, 8), Ui.dp(a, 6));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginStart(i == 0 ? 0 : Ui.dp(a, 3));
+            lp.setMarginEnd(i == modes.length - 1 ? 0 : Ui.dp(a, 3));
             chip.setLayoutParams(lp);
             chip.setOnClickListener(v -> {
                 if (mode != m) {
@@ -179,18 +182,14 @@ public final class CalcScreen {
         HorizontalScrollView segScrollView = new HorizontalScrollView(a);
         segScrollView.setHorizontalScrollBarEnabled(false);
         segScrollView.setFillViewport(true);
-        clipScroll(segScrollView, a);
-        // Row is at least viewport-wide (equal-weight chips fill it at
-        // normal font) but grows past it at large font, where the
-        // scroll view takes over instead of squeezing/wrapping labels.
-        int segMinW = a.getResources().getDisplayMetrics().widthPixels
-                - Ui.dp(a, 32);
-        chipRow.setMinimumWidth(Math.max(0, segMinW));
+        // No fading edge: it washed out the outer pills.
+        segScrollView.setClipToPadding(false);
+        segScrollView.setClipChildren(false);
         segScrollView.addView(chipRow, new HorizontalScrollView.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams chipRowLp = Ui.matchWrap();
-        chipRowLp.bottomMargin = Ui.dp(a, 8);
+        chipRowLp.bottomMargin = Ui.dp(a, 4); // plus 2dp row padding each side
         segScrollView.setLayoutParams(chipRowLp);
         root.addView(segScrollView);
         // Reveal the selected chip fully and leave a faded peek of
@@ -1039,7 +1038,6 @@ public final class CalcScreen {
         for (int i = 0; i < shown; i++) {
             final String entry = hist.optString(i);
             LinearLayout card = Ui.card(a);
-            card.setElevation(0f);
             card.setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 8));
             LinearLayout.LayoutParams lp = Ui.matchWrap();
             lp.bottomMargin = Ui.dp(a, 6);

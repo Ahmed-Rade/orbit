@@ -269,12 +269,12 @@ final class BackButtonOverlay {
 
                         // Flat surface fill + 1dp control edge; lit while touched.
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(night ? (lit ? 0xFF242A27 : 0xFF171B19)
+            paint.setColor(night ? (lit ? 0xFF212732 : 0xFF191E26)
                     : (lit ? 0xFFE4E9E6 : 0xFFFFFFFF));
             c.drawCircle(cx, cy, r, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1f, d));
-            paint.setColor(night ? 0xFF8A968F : 0xFF6F7B75);
+            paint.setColor(night ? 0xFF5F6A7D : 0xFF7E8696);
             c.drawCircle(cx, cy, r - 0.5f * d, paint);
         }
     }

@@ -113,9 +113,9 @@ public final class WidgetStyleLogic {
             case STYLE_OPAQUE:
                 return "Solid card — maximum contrast, wallpaper fully hidden.";
             case STYLE_TRANSLUCENT:
-                return "Flat 85% fill — your wallpaper tints the whole widget.";
+                return "Flat 92% fill — a light tint of your wallpaper.";
             default:
-                return "Flat 75% fill — clean card, wallpaper shows through.";
+                return "Flat 86% fill — clean card, wallpaper shows through.";
         }
     }
 
@@ -145,8 +145,8 @@ public final class WidgetStyleLogic {
     public static int fillAlphaTop(int style) {
         switch (normalize(style)) {
             case STYLE_OPAQUE: return 0xFF;
-            case STYLE_TRANSLUCENT: return 0xD9;   // 85%
-            default: return 0xBF;                  // Glass 75%
+            case STYLE_TRANSLUCENT: return 0xEB;   // 92%
+            default: return 0xDB;                  // Glass 86%, the app glass token
         }
     }
 
@@ -164,7 +164,7 @@ public final class WidgetStyleLogic {
 
     /** Card fill RGB base: white in light mode, deep navy in dark. */
     private static int fillRgb(boolean dark) {
-        return dark ? 0x171B19 : 0xFFFFFF;
+        return dark ? 0x13171D : 0xF4F6F9;
     }
 
     /** Gradient start (top) card fill; flat styles repeat it at the end. */
@@ -177,14 +177,10 @@ public final class WidgetStyleLogic {
         return (fillAlphaBottom(style) << 24) | fillRgb(dark);
     }
 
-    /** Row fill: denser as the card gets clearer (text sits on rows). */
+    /** Row fill: the raised tier, near solid so text contrast holds. */
     public static int rowArgb(int style, boolean dark) {
-        int rgb = dark ? 0x1C211E : 0xEEF1EF;
-        switch (normalize(style)) {
-            case STYLE_OPAQUE: return 0xFF000000 | rgb;
-            case STYLE_TRANSLUCENT: return 0x59000000 | rgb;
-            default: return 0xB3000000 | rgb;
-        }
+        int rgb = dark ? 0x212732 : 0xFFFFFF;
+        return (normalize(style) == STYLE_OPAQUE ? 0xFF000000 : 0xF2000000) | rgb;
     }
 
     /**
@@ -200,7 +196,7 @@ public final class WidgetStyleLogic {
      * Same RGB base as the card fill, like the row fill.
      */
     public static int panelArgb(int style, boolean dark) {
-        int rgb = dark ? 0x1C211E : 0xEEF1EF;
+        int rgb = dark ? 0x212732 : 0xFFFFFF;
         switch (normalize(style)) {
             case STYLE_OPAQUE: return rowArgb(style, dark);
             case STYLE_TRANSLUCENT: return 0x26000000 | rgb;
@@ -231,7 +227,7 @@ public final class WidgetStyleLogic {
 
     /** Pill ("+ New" etc.) fill: accent tint, denser for clearer styles. */
     public static int pillArgb(int style, boolean dark) {
-        int rgb = dark ? 0x004D40 : 0xCDE8E1;
+        int rgb = dark ? 0x192338 : 0xE8EFFC;
         switch (normalize(style)) {
             case STYLE_OPAQUE: return 0xFF000000 | rgb;
             case STYLE_TRANSLUCENT: return 0x99000000 | rgb;
@@ -248,7 +244,7 @@ public final class WidgetStyleLogic {
      * than the in-app glass stroke (20%).
      */
     public static int strokeArgb(int style, boolean dark) {
-        return dark ? 0xFF3A423E : 0xFFD8DEDA;
+        return dark ? 0x24FFFFFF : 0x1F11141A;
     }
 
     /**
@@ -328,15 +324,15 @@ public final class WidgetStyleLogic {
 
     // Widget text palette (same values as widget_colors.xml text entries).
     public static int textArgb(boolean dark) {
-        return dark ? 0xFFE3E8E5 : 0xFF141816;
+        return dark ? 0xFFE6E9F0 : 0xFF11141A;
     }
 
     public static int mutedArgb(boolean dark) {
-        return dark ? 0xFFC3CCC7 : 0xFF333B37;
+        return dark ? 0xFF8E99AA : 0xFF525B6B;
     }
 
     public static int accentArgb(boolean dark) {
-        return dark ? 0xFF9BE3D4 : 0xFF00453C;
+        return dark ? 0xFF7399E6 : 0xFF2457C5;
     }
 
     // ---- Today widget size buckets ----

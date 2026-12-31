@@ -254,7 +254,7 @@ public final class TasksScreen {
             boolean sel = selected == i;
             FrameLayout btn = new FrameLayout(a);
             GradientDrawable bg = sel
-                    ? Ui.glassTint(a, 16, prioColor(p)) : Ui.glassBg(a, 16);
+                    ? Ui.selectedBg(a, 16, prioColor(p)) : Ui.glassBg(a, 16);
             if (sel) bg.setStroke(Ui.dp(a, 2), prioColor(p));
             btn.setBackground(bg);
             btn.setClickable(true);
@@ -412,7 +412,7 @@ public final class TasksScreen {
 
     public static Runnable build(final MainActivity a, LinearLayout root) {
         root.setLayoutDirection(Ui.dir());
-        root.addView(Ui.toolHeader(a, Ui.title(a, SettingsScreen.t("Tasks", "المهام"))));
+        root.addView(Ui.toolHeader(a, "tasks", Ui.title(a, SettingsScreen.t("Tasks", "المهام"))));
         int open = openCount(a);
         int overdue = overdueCount(a);
         String sub = open == 0
@@ -693,7 +693,7 @@ public final class TasksScreen {
 
         // Check circle
         final FrameLayout check = new FrameLayout(a);
-        check.setBackground(done ? Ui.glassTint(a, 999, Ui.TEAL) : Ui.glassBg(a, 999));
+        check.setBackground(done ? Ui.selectedBg(a, 999, Ui.TEAL) : Ui.controlBg(a, 999));
         check.setClickable(true);
         check.setFocusable(true);
         check.setContentDescription(done ? SettingsScreen.t("Mark as open", "تحديد كمفتوحة") : SettingsScreen.t("Mark as done", "تحديد كمنجزة"));
@@ -728,7 +728,7 @@ public final class TasksScreen {
         // level name lives in the tooltip / content description.
         LinearLayout prioChip = Ui.row(a);
         prioChip.setBackground(done ? Ui.glassBg(a, 999)
-                : Ui.glassTint(a, 999, prioColor(prio)));
+                : Ui.selectedBg(a, 999, prioColor(prio)));
         prioChip.setPadding(Ui.dp(a, 8), Ui.dp(a, 3),
                 Ui.dp(a, 8), Ui.dp(a, 3));
         prioChip.setContentDescription(SettingsScreen.t(prio(prio) + " priority", "أولوية " + prio(prio)));
@@ -795,7 +795,7 @@ public final class TasksScreen {
             boolean nowDone = !done;
             if (nowDone) SoundFx.play(SoundLogic.DONE);
             check.setBackground(nowDone
-                    ? Ui.glassTint(a, 999, Ui.TEAL) : Ui.glassBg(a, 999));
+                    ? Ui.selectedBg(a, 999, Ui.TEAL) : Ui.controlBg(a, 999));
             if (checkIcon instanceof Icons.IconView) {
                 ((Icons.IconView) checkIcon).setColor(
                         nowDone ? Ui.TEAL : Ui.FAINT);

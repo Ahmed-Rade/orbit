@@ -352,6 +352,7 @@ public final class TimerScreen {
         row.setLayoutDirection(ar
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         row.setBackground(Ui.glassTint(a, 18, Ui.AMBER));
+        Ui.tile(row);
         int side = Ui.dp(a, 14);
         row.setPadding(side, Ui.dp(a, 10), side, Ui.dp(a, 10));
         row.setMinimumHeight(Ui.dp(a, 48));
@@ -555,7 +556,7 @@ public final class TimerScreen {
         // Name row
         LinearLayout nameRow = Ui.row(a);
         nameRow.addView(Icons.make(a, isDate(cd) ? "calendar" : "timer",
-                isDate(cd) ? Ui.TEAL : Ui.VIOLET, 20));
+                Ui.toolTint(isDate(cd) ? "calendar" : "timer")[0], 20));
         TextView nameTv = Ui.text(a, "  " + cd.optString("name", SettingsScreen.t("Countdown", "عدّ تنازلي")),
                 16, Ui.TEXT, true);
         nameRow.addView(nameTv, Ui.weight(1f));
@@ -1366,7 +1367,7 @@ public final class TimerScreen {
                                          final Runnable onSelect) {
         LinearLayout row = Ui.row(a);
         row.setBackground(selected
-                ? Ui.glassTint(a, 16, Ui.TEAL) : Ui.glassBg(a, 16));
+                ? Ui.selectedBg(a, 16, Ui.TEAL) : Ui.glassBg(a, 16));
         row.setPadding(Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 8), Ui.dp(a, 8));
         LinearLayout.LayoutParams lp = Ui.matchWrap();
         lp.bottomMargin = Ui.dp(a, 8);
@@ -1531,7 +1532,7 @@ public final class TimerScreen {
                                              final Runnable onSelect) {
         LinearLayout row = Ui.row(a);
         row.setBackground(selected
-                ? Ui.glassTint(a, 16, Ui.TEAL) : Ui.glassBg(a, 16));
+                ? Ui.selectedBg(a, 16, Ui.TEAL) : Ui.glassBg(a, 16));
         row.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
         LinearLayout.LayoutParams lp = Ui.matchWrap();
         lp.bottomMargin = Ui.dp(a, 8);

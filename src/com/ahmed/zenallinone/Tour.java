@@ -275,7 +275,7 @@ public final class Tour {
             card = new ScrollView(c);
             card.setVerticalScrollBarEnabled(false);
             GradientDrawable bg = Ui.shape(Ui.CARD, Ui.R_DIALOG, c);
-            bg.setStroke(Math.max(1, Ui.dp(c, 1)), Ui.STROKE);
+            bg.setStroke(Math.max(1, Ui.dp(c, 1)), Ui.HAIRLINE);
             card.setBackground(bg);
             card.setClipToOutline(true);
             card.addView(body);

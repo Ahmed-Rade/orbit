@@ -100,9 +100,12 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     private float lastFontScale = 1f;
     private LinearLayout navBar;
     private View navPill;
-    private View navHairline;
-    private View navSheen;
-    private View navShadow;
+    private View navSurface;
+    private int navInsetL, navInsetR, dockAccent, dockIdle;
+    private boolean pillSwipe;
+    /** Tap spring: stiffness 484 (w=17), damping 27.2 (z=0.8). */
+    private static final float TAP_K = 450f, TAP_C = 33.94f;
+    private static final int DOCK_GAP_TOP = 8, DOCK_GAP_BOTTOM = 12, DOCK_GAP_SIDE = 16;
     private final View[] navIcons = new View[TABS.length];
     private final TextView[] navLabels = new TextView[TABS.length];
     private String tab = "today";
@@ -175,9 +178,6 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     // scale unchanged.
     private static final float PILL_TIME_SCALE_SWIPE = 0.78f;
     /** Time scale of the capsule spring currently running. */
-    private float pillTimeScale = PILL_TIME_SCALE;
-    private boolean pillPopArmed = false;
-    private float pillPopPhase = 1f; // >=1 inactive
     /** Coalesces deferred tab renders: only the latest tap builds. */
     private int pendingRenderToken = 0;
 
@@ -246,6 +246,15 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     /** List tool scroll, kept while one of its editors is open. */
     private String listScrollOf;
     private int listScrollY;
+    private int dockBarDp() {
+        return Ui.fontScale(this) >= 1.3f ? 72 : 64;
+    }
+
+    /** Floating bar plus its margins, without system insets. */
+    private int dockShellPx() {
+        return Ui.dp(this, dockBarDp() + DOCK_GAP_TOP + DOCK_GAP_BOTTOM);
+    }
+
     /** Dock content height (dp) for the current label mode; see dockHeightDp(). */
     private int dockHeightDp() {
         // v4.1 heights (LayoutLogic): room for capsule + capped
@@ -265,14 +274,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     }
 
     private int computeDockLabelMode() {
-        // LayoutLogic is the single source of truth for thresholds.
-        switch (LayoutLogic.dockLabelMode(Ui.fontScale(this),
-                Ui.widthDp(this) * 5 / TABS.length)) {
-            case SMALL: return TabSwipeLogic.DOCK_LABEL_SMALL;
-            case HIDDEN: return TabSwipeLogic.DOCK_LABEL_HIDDEN;
-            case FULL:
-            default: return TabSwipeLogic.DOCK_LABEL_FULL;
-        }
+        return TabSwipeLogic.DOCK_LABEL_FULL; // labels shrink, never hide
     }
 
     /** Language the current views were built in. */
@@ -345,7 +347,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // so real data shows through the glass as it scrolls.
         dockLabelMode = computeDockLabelMode();
         lastFontScale = Ui.fontScale(this);
-        dockInsetPx = Ui.dp(this, dockHeightDp());
+        dockInsetPx = dockShellPx();
         navWrap = new DockFrameLayout(this);
         // Glass layers, back-to-front: soft shadow strip cast up
         // onto the content, frosted gradient fill (navWrap
@@ -357,21 +359,11 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // blurs a view's own rendering, not its backdrop — so
         // the layered fake is the clean dependency-free route);
         // the scrolling content itself shows through.
-        navShadow = new View(this);
-        navShadow.setClickable(false);
-        FrameLayout.LayoutParams shadowLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 16));
-        shadowLp.gravity = Gravity.TOP;
-        shadowLp.topMargin = -Ui.dp(this, 16);
-        navWrap.addView(navShadow, shadowLp);
-        navSheen = new View(this);
-        navSheen.setClickable(false);
-        navWrap.addView(navSheen, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 44)));
-        navHairline = new View(this);
-        navHairline.setClickable(false);
-        navWrap.addView(navHairline, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1))));
+        navSurface = new DockGlass(this, content);
+        navSurface.setClickable(false);
+        navSurface.setElevation(Ui.dp(this, 6));
+        navWrap.addView(navSurface, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         navWrap.setClipChildren(false);
         navWrap.setClipToPadding(false);
         navPill = new View(this);
@@ -379,6 +371,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // Soft glow: elevation shadow under the glass capsule
         // (outline follows the drawable's corner radius).
         navPill.setElevation(Ui.dp(this, 6));
+        navPill.setOutlineProvider(null); // translucent fill: no shadow
         navWrap.addView(navPill, new FrameLayout.LayoutParams(
                 Ui.dp(this, 60), Ui.dp(this, 34)));
         applyNavGlass();
@@ -398,7 +391,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         navWrap.addView(navBar, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         FrameLayout.LayoutParams navShellLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, dockHeightDp()));
+                ViewGroup.LayoutParams.MATCH_PARENT, dockShellPx());
         navShellLp.gravity = Gravity.BOTTOM;
         shell.addView(navWrap, navShellLp);
         backOverlay = new BackButtonOverlay(this, shell, content);
@@ -429,14 +422,16 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 }
             }
             navBottomInset = navBottom;
-            int navHeight = Ui.dp(this, dockHeightDp()) + navBottom;
+            int navHeight = dockShellPx() + navBottom;
             FrameLayout.LayoutParams navLp = (FrameLayout.LayoutParams)
                     navWrap.getLayoutParams();
             if (navLp.height != navHeight) {
                 navLp.height = navHeight;
                 navWrap.setLayoutParams(navLp);
             }
-            navWrap.setPadding(left, 0, right, navBottom);
+            navInsetL = left;
+            navInsetR = right;
+            navWrap.requestLayout();
             // Pages keep a dock-sized bottom inset so their last
             // items scroll above the floating dock; refresh it
             // live if the nav inset changed under existing pages.
@@ -767,13 +762,22 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     private void applyNavGlass() {
         if (navWrap == null) return;
         // Flat dock: opaque surface, 1dp outline, solid capsule.
-        navWrap.setBackgroundColor(Ui.CARD);
-        if (navShadow != null) navShadow.setBackground(null);
-        if (navSheen != null) navSheen.setBackground(null);
-        if (navHairline != null) navHairline.setBackgroundColor(Ui.STROKE);
-        GradientDrawable pill = Ui.shape(Ui.TEAL_DARK, 999, this);
-        pill.setStroke(Math.max(1, Ui.dp(this, 1)), Ui.TEAL);
-        if (navPill != null) navPill.setBackground(pill);
+        boolean dark = Theme.isDark(this);
+        dockAccent = dark ? 0xFF7399E6 : 0xFF2457C5;
+        dockIdle = dark ? 0xFF8E99AA : 0xFF525B6B;
+        navWrap.setBackground(null);
+        
+        if (navSurface != null) {
+            ((DockGlass) navSurface).setDark(dark);
+            if (Build.VERSION.SDK_INT >= 28) {
+                int shadow = dark ? 0x99000000 : 0x55000000;
+                navSurface.setOutlineAmbientShadowColor(shadow);
+                navSurface.setOutlineSpotShadowColor(shadow);
+            }
+        }
+        // accent_soft
+        if (navPill != null) navPill.setBackground(
+                Ui.shape(dark ? 0xFF192338 : 0xFFE8EFFC, 999, this));
     }
 
     // ---- Runtime permissions (opt-in only) ----
@@ -1809,6 +1813,9 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         }
         root.setPadding(root.getPaddingLeft(), root.getPaddingTop(),
                 root.getPaddingRight(), base + pageInsetPx());
+        // A padded scroller must still draw behind the floating dock.
+        if (root instanceof ViewGroup) ((ViewGroup) root).setClipToPadding(false);
+        g.setClipToPadding(false);
     }
 
     /** Re-apply the inset to every live page (inset changed). */
@@ -1817,6 +1824,141 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         for (int i = 0; i < content.getChildCount(); i++) {
             applyDockInset(content.getChildAt(i));
         }
+    }
+
+    /** Press: 0.96 in 90ms; release springs back in 220ms. */
+    private float pressScale = 1f;
+    private float selSx = 1f, selSy = 1f, selVx, selVy, dragVel;
+    private long selNanos;
+    private boolean selRunning;
+    private int animatedTab = -1;
+
+    /** Springs the capsule's size: hold swell, speed stretch, bouncy settle. */
+    private final Choreographer.FrameCallback selFrame = new Choreographer.FrameCallback() {
+        @Override public void doFrame(long now) {
+            if (navPill == null || Motion.reducedMotion(MainActivity.this)) {
+                selSx = selSy = 1f;
+                selVx = selVy = 0f;
+                selRunning = false;
+                return;
+            }
+            float dt = selNanos == 0 ? 0.016f : Math.min(0.032f, (now - selNanos) / 1e9f);
+            selNanos = now;
+            float speed = Math.abs(pillSpringRunning ? pillVelTabs : dragVel);
+            dragVel *= (float) Math.exp(-12f * dt); // a resting finger relaxes it
+            boolean held = pressScale != 1f;
+            float fast = (float) Math.tanh(speed / 6f);
+            float tx = Math.max(held ? 1.04f : 1f, 1f + 0.18f * fast);
+            float ty = (held ? 1.08f : 1f) - (held ? 0.16f : 0.08f) * fast;
+            for (float left = dt; left > 0f; left -= 0.004f) {
+                float h = Math.min(left, 0.004f);
+                selVx += (500f * (tx - selSx) - 30f * selVx) * h;
+                selVy += (500f * (ty - selSy) - 30f * selVy) * h;
+                selSx += selVx * h;
+                selSy += selVy * h;
+            }
+            navPill.setScaleX(Math.min(1.18f, selSx));
+            navPill.setScaleY(selSy);
+            selRunning = held || speed > 0.05f
+                    || Math.abs(selSx - 1f) + Math.abs(selSy - 1f) > 0.002f
+                    || Math.abs(selVx) + Math.abs(selVy) > 0.02f;
+            if (selRunning) {
+                Choreographer.getInstance().postFrameCallback(this);
+            } else {
+                selSx = selSy = 1f;
+                navPill.setScaleX(1f);
+                navPill.setScaleY(1f);
+            }
+        }
+    };
+
+    private void wakeSelector() {
+        if (selRunning) return;
+        selRunning = true;
+        selNanos = 0;
+        Choreographer.getInstance().postFrameCallback(selFrame);
+    }
+
+    /** Tap, long-press peek and thumb-follow scrub for one dock cell. */
+    private void dockPress(final View cell) {
+        final float slop = ViewConfiguration.get(this).getScaledTouchSlop();
+        final float[] down = new float[1];
+        final int[] hover = new int[1];
+        final boolean[] state = new boolean[2]; // scrubbing, peeked
+        final VelocityTracker[] vt = new VelocityTracker[1];
+        final Runnable peek = () -> {
+            state[1] = true;
+            cell.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            toast(String.valueOf(navLabels[navBar.indexOfChild(cell)].getText()));
+        };
+        cell.setOnTouchListener((v, ev) -> {
+            int action = ev.getActionMasked();
+            View icon = ((ViewGroup) v).getChildAt(0);
+            float x = ev.getRawX();
+            if (action == MotionEvent.ACTION_DOWN) {
+                down[0] = x;
+                hover[0] = navBar.indexOfChild(v);
+                state[0] = state[1] = false;
+                vt[0] = VelocityTracker.obtain();
+                v.postDelayed(peek, ViewConfiguration.getLongPressTimeout());
+                if (!Motion.reducedMotion(this)) {
+                    icon.animate().scaleX(0.92f).scaleY(0.92f).setDuration(120);
+                    pressScale = 0.97f;
+                    applyPill(pillPosTabs, 0f);
+                }
+            }
+            if (vt[0] == null) return true;
+            MotionEvent raw = MotionEvent.obtain(ev);
+            raw.setLocation(x, ev.getRawY());
+            vt[0].addMovement(raw);
+            raw.recycle();
+            int[] at = new int[2];
+            navBar.getLocationOnScreen(at);
+            View first = navBar.getChildAt(0), last = navBar.getChildAt(TABS.length - 1);
+            float c0 = at[0] + first.getLeft() + first.getWidth() / 2f;
+            // Negative in RTL, so position and velocity mirror by themselves.
+            float step = (last.getLeft() - first.getLeft()) / (float) (TABS.length - 1);
+            if (action == MotionEvent.ACTION_MOVE && Math.abs(x - down[0]) > slop) {
+                if (!state[0]) cancelPillAnimator();
+                state[0] = true;
+                v.removeCallbacks(peek);
+            }
+            if (action == MotionEvent.ACTION_MOVE && state[0]) {
+                float pos = (x - c0) / step, max = TABS.length - 1;
+                float in = Math.max(0f, Math.min(max, pos));
+                float limit = Ui.dp(this, 10) / Math.abs(step);
+                pillPosTabs = in + Math.max(-limit, Math.min(limit, (pos - in) * 0.28f));
+                vt[0].computeCurrentVelocity(1000);
+                dragVel = vt[0].getXVelocity() / step;
+                int now = Math.round(in);
+                if (now != hover[0]) {
+                    hover[0] = now;
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                }
+                applyPill(pillPosTabs, 0f);
+            }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.removeCallbacks(peek);
+                pressScale = 1f;
+                icon.animate().scaleX(1f).scaleY(1f).setDuration(160);
+                vt[0].computeCurrentVelocity(1000);
+                float vel = vt[0].getXVelocity() / step;
+                vt[0].recycle();
+                vt[0] = null;
+                boolean up = action == MotionEvent.ACTION_UP;
+                if (up && state[0]) {
+                    int to = Math.round(Math.max(0f,
+                            Math.min(TABS.length - 1, pillPosTabs + vel * 0.08f)));
+                    pillVelTabs = Math.max(-8f, Math.min(8f, vel));
+                    navBar.getChildAt(to).performClick();
+                } else if (up && !state[1] && ev.getX() >= 0 && ev.getX() <= v.getWidth()
+                        && ev.getY() >= 0 && ev.getY() <= v.getHeight()) {
+                    v.performClick();
+                }
+                positionPill(true);
+            }
+            return true;
+        });
     }
 
     private void buildNav() {
@@ -1833,20 +1975,14 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                     : SettingsScreen.t("Settings", "الإعدادات");
             cell.setContentDescription(tabName);
             Icons.IconView icon = new Icons.IconView(this, TABS[i][1],
-                    Ui.DOCK_UNSELECTED);
+                    dockIdle);
             // Icons grow a touch when labels hide, so the dock stays clear.
-            int iconSize = Ui.dp(this,
-                    dockLabelMode == TabSwipeLogic.DOCK_LABEL_HIDDEN ? 30 : 26);
+            int iconSize = Ui.dp(this, 22);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(iconSize, iconSize);
-            // v4.3: 9dp margin = real 5dp capsule-to-label gap
-            // (capsule extends 4dp below the 26dp icon; the old
-            // 3dp margin overlapped it by 1dp — LayoutLogic).
-            ilp.bottomMargin = Ui.dp(this, LayoutLogic
-                    .dockIconLabelMarginDp(dockLabelMode
-                            == TabSwipeLogic.DOCK_LABEL_HIDDEN));
+            ilp.bottomMargin = Ui.dp(this, 2);
             cell.addView(icon, ilp);
             TextView label = Ui.text(this, tabName, 11.5f,
-                    Ui.DOCK_UNSELECTED, true);
+                    dockIdle, true);
             Ui.singleLine(label);
             label.setGravity(Gravity.CENTER);
             // No extra font padding: the capsule-to-label gap is
@@ -1856,12 +1992,9 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             // just SMALL), so it stays readable and never clips or
             // balloons the capsule whatever the font scale; autosize
             // is the belt-and-braces fit inside the tab cell.
-            float labelDp = LayoutLogic.dockLabelSizeDp(
-                    Ui.fontScale(this), Ui.widthDp(this));
-            label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, labelDp);
-            label.setAutoSizeTextTypeUniformWithConfiguration(
-                    9, Math.max(10, (int) Math.floor(labelDp)), 1,
-                    TypedValue.COMPLEX_UNIT_DIP);
+            // 12dp, growing with font size but capped at 14 to fit the bar.
+            label.setTextSize(TypedValue.COMPLEX_UNIT_DIP,
+                    Math.min(14f, 12f * Math.max(1f, Ui.fontScale(this))));
             label.setLayoutParams(Ui.matchWrap());
             if (dockLabelMode == TabSwipeLogic.DOCK_LABEL_HIDDEN) {
                 label.setVisibility(View.GONE);
@@ -1877,7 +2010,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 }
                 goTab(id);
             });
-            Ui.pressFeedback(cell);
+            dockPress(cell);
             navBar.addView(cell, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         }
@@ -1885,20 +2018,19 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // height; the nav-bar inset is added on top by the insets listener.
         // v4.3 top pad rebalances capsule-top vs label-bottom space
         // inside the unchanged dock height (LayoutLogic.dockTopPadDp).
-        navBar.setPadding(0, Ui.dp(this, LayoutLogic.dockTopPadDp(
-                dockLabelMode == TabSwipeLogic.DOCK_LABEL_HIDDEN)), 0, 0);
-        navBar.setMinimumHeight(Ui.dp(this, dockHeightDp()));
+        navBar.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
+        navBar.setMinimumHeight(0);
         if (navWrap != null && navWrap.getLayoutParams() != null) {
             FrameLayout.LayoutParams navLp = (FrameLayout.LayoutParams)
                     navWrap.getLayoutParams();
-            int h = Ui.dp(this, dockHeightDp()) + navBottomInset;
+            int h = dockShellPx() + navBottomInset;
             if (navLp.height != h) {
                 navLp.height = h;
                 navWrap.setLayoutParams(navLp);
             }
         }
         // Label-mode height feeds the page bottom inset too.
-        int inset = Ui.dp(this, dockHeightDp()) + navBottomInset;
+        int inset = dockShellPx() + navBottomInset;
         if (dockInsetPx != inset) {
             dockInsetPx = inset;
             applyDockInsetToPages();
@@ -1935,6 +2067,14 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
      *        exact current capsule speed.
      */
     private void refreshNav(boolean animatePill, boolean swipeDriven) {
+        int selected = tabIndex();
+        if (selected != animatedTab) {
+            if (animatedTab >= 0 && !Motion.reducedMotion(this)
+                    && navIcons[selected] instanceof Icons.IconView) {
+                ((Icons.IconView) navIcons[selected]).play();
+            }
+            animatedTab = selected;
+        }
         // Colours/icon pop are driven by capsule position in
         // applyPill (so they transition while it slides/follows
         // the finger), not snapped here.
@@ -1999,8 +2139,6 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             pillSpringRunning = false;
         }
         pillVelTabs = 0f;
-        pillPopArmed = false;
-        pillPopPhase = 1f;
     }
 
     /**
@@ -2020,33 +2158,19 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // Set even on retarget: a tap interrupting a swipe
         // settle (or vice versa) adopts the new intent's speed;
         // position/velocity carry over untouched.
-        pillTimeScale = swipeDriven
-                ? PILL_TIME_SCALE_SWIPE : PILL_TIME_SCALE;
+        pillSwipe = swipeDriven;
         if (Float.isNaN(pillPosTabs)) pillPosTabs = targetTabs;
         pillTargetTabs = targetTabs;
         if (Motion.reducedMotion(this)
-                || LayoutLogic.dockSpringSettled(pillPosTabs, pillVelTabs,
-                        targetTabs)) {
+                || dockSettled(targetTabs)) {
             cancelPillAnimator();
             pillPosTabs = targetTabs;
             applyPill(pillPosTabs, 0f);
             return;
         }
-        float dist = targetTabs - pillPosTabs;
-        pillPopArmed = Math.abs(dist) > 0.3f;
-        pillPopPhase = 1f; // retarget cancels any landing pop
         if (!pillSpringRunning) {
-            // Velocity feed-forward: fresh taps start with a kick
-            // toward the target (instant jelly, crisper arrival).
-            // Swipe releases get NO kick and a clamped handoff
-            // velocity (V4.3.4): the kick + uncapped finger
-            // velocity made the capsule race ahead of the page.
             if (swipeDriven) {
-                pillVelTabs = Math.max(-2.5f,
-                        Math.min(2.5f, pillVelTabs));
-            } else if (Math.abs(pillVelTabs) < 0.5f) {
-                pillVelTabs += Math.signum(dist)
-                        * Math.min(3f, 1.2f * Math.abs(dist));
+                pillVelTabs = Math.max(-2.5f, Math.min(2.5f, pillVelTabs));
             }
             pillSpringRunning = true;
             pillLastFrameNanos = 0L;
@@ -2062,20 +2186,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             float rawDt = pillLastFrameNanos == 0L ? 1f / 60f
                     : (frameTimeNanos - pillLastFrameNanos) / 1e9f;
             pillLastFrameNanos = frameTimeNanos;
-            if (pillPopPhase < 1f) {
-                // Landing pop on the target icon (~220ms sine bump,
-                // applied in applyPill); capsule already at rest.
-                pillPopPhase = Math.min(1f,
-                        pillPopPhase + rawDt / 0.22f);
-                applyPill(pillPosTabs, 0f);
-                if (pillPopPhase < 1f) {
-                    Choreographer.getInstance().postFrameCallback(this);
-                } else {
-                    pillSpringRunning = false;
-                }
-                return;
-            }
-            float dt = MotionLogic.scaledDt(rawDt * pillTimeScale,
+            float dt = MotionLogic.scaledDt(rawDt * (pillSwipe ? PILL_TIME_SCALE_SWIPE : 1f),
                     Motion.durationScale(MainActivity.this));
             if (dt == 0f) { // reduce-motion turned on mid-flight
                 pillSpringRunning = false;
@@ -2084,48 +2195,45 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 applyPill(pillPosTabs, 0f);
                 return;
             }
-            float[] next = LayoutLogic.dockSpringStep(
-                    pillPosTabs, pillVelTabs, pillTargetTabs, dt);
-            pillPosTabs = next[0];
-            pillVelTabs = next[1];
-            if (LayoutLogic.dockSpringSettled(pillPosTabs, pillVelTabs,
-                    pillTargetTabs)) {
+            for (float left = Math.min(rawDt, 0.032f); left > 0f; left -= 0.004f) {
+                float step = Math.min(left, 0.004f);
+                pillVelTabs += (TAP_K * (pillTargetTabs - pillPosTabs)
+                        - TAP_C * pillVelTabs) * step;
+                pillPosTabs += pillVelTabs * step;
+            }
+            if (dockSettled(pillTargetTabs)) {
                 pillPosTabs = pillTargetTabs;
                 pillVelTabs = 0f;
-                if (pillPopArmed) {
-                    pillPopArmed = false;
-                    pillPopPhase = 0f;
-                    applyPill(pillPosTabs, 0f);
-                    Choreographer.getInstance().postFrameCallback(this);
-                    return;
-                }
                 pillSpringRunning = false;
                 applyPill(pillPosTabs, 0f);
                 return;
             }
-            applyPill(pillPosTabs,
-                    LayoutLogic.jellyFromVelocity(pillVelTabs));
+            applyPill(pillPosTabs, 0f);
             Choreographer.getInstance().postFrameCallback(this);
         }
     };
 
-    /**
-     * Render the capsule at a tab-unit position with jelly travel
-     * (0 at rest, 1 mid-flight), and transition every tab's icon
-     * colour/pop and label colour by its selection weight. Capsule
-     * size is fixed (LayoutLogic) — identical for every tab and
-     * font scale, centred on the icon, label below it.
-     */
+    private boolean dockSettled(float target) {
+        if (pillSwipe) {
+            return LayoutLogic.dockSpringSettled(pillPosTabs, pillVelTabs, target);
+        }
+        return Math.abs(target - pillPosTabs) < 0.01f && Math.abs(pillVelTabs) < 0.2f;
+    }
+
     private void applyPill(float posTabs, float travel) {
         if (navWrap == null || navPill == null) return;
         int width = navWrap.getWidth() - navWrap.getPaddingLeft()
                 - navWrap.getPaddingRight();
         if (width <= 0) return;
-        float density = getResources().getDisplayMetrics().density;
-        float tabWDp = width / density / TABS.length;
         boolean hidden = dockLabelMode == TabSwipeLogic.DOCK_LABEL_HIDDEN;
-        int pillW = Ui.dp(this, LayoutLogic.dockPillWidthDp(tabWDp));
-        int pillH = Ui.dp(this, LayoutLogic.dockPillHeightDp(hidden));
+        // A third of the bar minus padding; height follows the bar (64->52, 56->48).
+        View first = navBar.getChildAt(0);
+        int cellW = first != null && first.getWidth() > 0 ? first.getWidth()
+                : (width - Ui.dp(this, 4)) / TABS.length;
+        int barH = navSurface.getHeight() > 0 ? navSurface.getHeight()
+                : Ui.dp(this, dockBarDp());
+        int pillW = cellW;
+        int pillH = barH - Ui.dp(this, 8);
         FrameLayout.LayoutParams lp =
                 (FrameLayout.LayoutParams) navPill.getLayoutParams();
         if (lp.width != pillW || lp.height != pillH
@@ -2143,66 +2251,47 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         // font scale / label metrics and left icons visibly
         // off-centre in the capsule. Translation only, no
         // per-frame layout.
-        float iconDp = hidden ? 30f : 26f;
         float[] cx = new float[TABS.length];
-        float[] cy = new float[TABS.length];
         boolean measured = true;
         for (int i = 0; i < TABS.length; i++) {
-            View icon = navIcons[i];
-            if (icon == null || icon.getWidth() <= 0
-                    || !(icon.getParent() instanceof View)) {
+            View cell = navBar.getChildAt(i);
+            if (cell == null || cell.getWidth() <= 0) {
                 measured = false;
                 break;
             }
-            View cell = (View) icon.getParent();
-            // icon -> cell -> navBar -> navWrap coordinates.
-            float x = navBar.getLeft() + cell.getLeft() + icon.getLeft()
-                    + icon.getWidth() / 2f
-                    + LayoutLogic.dockGlyphOffsetXDp(GLYPH_SLOT[i], iconDp) * density;
-            float y = navBar.getTop() + cell.getTop() + icon.getTop()
-                    + icon.getHeight() / 2f
-                    + LayoutLogic.dockGlyphOffsetYDp(GLYPH_SLOT[i], iconDp) * density;
-            cx[i] = x;
-            cy[i] = y;
+            // Real laid-out position, so RTL mirrors by itself.
+            cx[i] = navBar.getLeft() + cell.getLeft() + cell.getWidth() / 2f;
         }
-        float centerX, centerY;
-        if (measured) {
-            centerX = LayoutLogic.interpCenter(cx, posTabs);
-            centerY = LayoutLogic.interpCenter(cy, posTabs);
-        } else {
-            // Pre-layout fallback: even tab geometry, icon row
-            // centred in the dock content height.
-            float tabW = width / (float) TABS.length;
-            centerX = navWrap.getPaddingLeft()
-                    + (posTabs + 0.5f) * tabW;
-            int availH = navWrap.getHeight() - navWrap.getPaddingBottom();
-            if (availH <= 0) availH = Ui.dp(this, dockHeightDp());
-            // v4.3 stack: icon centre sits ~10dp above dock centre
-            // (9dp icon-label margin + 4dp top pad, LayoutLogic).
-            centerY = availH / 2f - (hidden ? 0 : Ui.dp(this, 10));
-        }
-        // Pill layout origin sits inside navWrap padding; centres
-        // above are in navWrap coordinates.
+        float centerX = measured ? LayoutLogic.interpCenter(cx, posTabs)
+                : navWrap.getPaddingLeft() + (posTabs + 0.5f) * width / TABS.length;
+        float centerY = navWrap.getPaddingTop() + barH / 2f;
+        // Stretch peaks halfway between tabs, gone at rest.
+        navPill.setPivotX(pillW / 2f);
+        navPill.setPivotY(pillH / 2f);
+        navPill.setScaleX(Math.min(1.18f, selSx));
+        navPill.setScaleY(selSy);
+        if (pillSpringRunning || pressScale != 1f) wakeSelector();
         navPill.setTranslationX(centerX - pillW / 2f
                 - navWrap.getPaddingLeft());
         navPill.setTranslationY(centerY - pillH / 2f
                 - navWrap.getPaddingTop());
-        float jelly = Math.max(travel, LayoutLogic.pillTravel(posTabs)
-                * (pillSpringRunning ? 1f : 0.7f));
-        navPill.setPivotX(pillW / 2f);
-        navPill.setPivotY(pillH / 2f);
-        navPill.setScaleX(LayoutLogic.jellyScaleX(jelly));
-        navPill.setScaleY(LayoutLogic.jellyScaleY(jelly));
         for (int i = 0; i < TABS.length; i++) {
-            float w = LayoutLogic.pillWeight(posTabs, i);
+            // Colour never bounces: ignore the spring's overshoot.
+            float shade = pillSpringRunning
+                    && (pillTargetTabs - posTabs) * pillVelTabs < 0 ? pillTargetTabs : posTabs;
+            float w = LayoutLogic.pillWeight(shade, i);
+            if (pressScale == 1f) {
+                navIcons[i].setScaleX(1f + 0.06f * w);
+                navIcons[i].setScaleY(1f + 0.06f * w);
+            }
             if (navIcons[i] instanceof Icons.IconView) {
                 // V4.3.2 contrast: unselected MUTED (was FAINT,
                 // washed over busy content), selected the
                 // brighter/deeper DOCK_SELECTED (was TEAL,
                 // washed inside the capsule).
                 ((Icons.IconView) navIcons[i]).setColor(
-                        LayoutLogic.lerpColor(Ui.DOCK_UNSELECTED,
-                                Ui.DOCK_SELECTED, w));
+                        LayoutLogic.lerpColor(dockIdle,
+                                dockAccent, w));
                 // Selected-only stroke weight (V4.3.6): unselected
                 // stays the thin 1.35 units the owner approved; the
                 // icon inside the capsule firms up to 1.70 so it
@@ -2226,19 +2315,14 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                         cell.setPivotY(cell.getHeight() / 2f);
                     }
                 }
-                float sc = LayoutLogic.dockIconScale(w);
-                if (pillPopPhase < 1f
-                        && i == Math.round(pillTargetTabs)) {
-                    sc *= 1f + 0.055f * (float) Math.sin(
-                            Math.PI * pillPopPhase);
-                }
+                float sc = 1f;
                 navIcons[i].setScaleX(sc);
                 navIcons[i].setScaleY(sc);
             }
             if (navLabels[i] != null) {
                 navLabels[i].setTextColor(
-                        LayoutLogic.lerpColor(Ui.DOCK_UNSELECTED,
-                                Ui.TEXT, w));
+                        LayoutLogic.lerpColor(dockIdle,
+                                dockAccent, w));
             }
         }
     }
@@ -2684,7 +2768,38 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
         boolean isDragging() { return dragging; }
 
         @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int free = MeasureSpec.getSize(widthSpec) - navInsetL - navInsetR;
+            int side = Math.max(Ui.dp(MainActivity.this, free >= Ui.dp(MainActivity.this, 360) ? 20 : 16),
+                    (free - Ui.dp(MainActivity.this, 420)) / 2);
+            int l = navInsetL + side, r = navInsetR + side;
+            int t = Ui.dp(MainActivity.this, DOCK_GAP_TOP);
+            int b = navBottomInset + Ui.dp(MainActivity.this, DOCK_GAP_BOTTOM);
+            if (l != getPaddingLeft() || r != getPaddingRight()
+                    || t != getPaddingTop() || b != getPaddingBottom()) {
+                setPadding(l, t, r, b);
+            }
+            super.onMeasure(widthSpec, heightSpec);
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, l, t, r, b);
+            if (changed) post(() -> {
+                if (!dragging && !pillSpringRunning && !Float.isNaN(pillPosTabs)) {
+                    applyPill(pillPosTabs, 0f);
+                }
+            });
+        }
+
+        @Override
         public boolean dispatchTouchEvent(MotionEvent ev) {
+            // Margins around the floating bar belong to the page below.
+            if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && navSurface != null
+                    && (ev.getX() < navSurface.getLeft() || ev.getX() > navSurface.getRight()
+                    || ev.getY() < navSurface.getTop() || ev.getY() > navSurface.getBottom())) {
+                return false;
+            }
             try {
                 if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
                     if (tracker != null) { tracker.recycle(); tracker = null; }
@@ -2718,55 +2833,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
 
         @Override
         public boolean onInterceptTouchEvent(MotionEvent ev) {
-            if (dragging) return true;
-            if (blocked) return false;
-            switch (ev.getActionMasked()) {
-                case MotionEvent.ACTION_MOVE: {
-                    int idx = ev.findPointerIndex(activePointerId);
-                    if (idx < 0) return false;
-                    TabSwipeLogic.Lock lock = TabSwipeLogic.lockDirection(
-                            ev.getX(idx) - downX, ev.getY(idx) - downY, touchSlop);
-                    if (lock == TabSwipeLogic.Lock.HORIZONTAL) {
-                        dragging = true;
-                        // v4.3: dock drag previews pages too; grab
-                        // mid-cancel-settle like the content route.
-                        cancelPreviewSettleForGrab();
-                        dropPreview();
-                        swipeReleaseVelocityX = 0f;
-                        if (fadingOutPage != null
-                                && fadingOutPage != currentPage) {
-                            Motion.cancel(fadingOutPage);
-                            content.removeView(fadingOutPage);
-                            fadingOutPage = null;
-                        }
-                        if (currentPage != null) {
-                            Motion.cancel(currentPage);
-                            previewBaseTx = mx(currentPage.getTranslationX());
-                        } else {
-                            previewBaseTx = 0f;
-                        }
-                        if (navPill != null) {
-                            cancelPillAnimator();
-                            pillAnchorPos = Float.isNaN(pillPosTabs)
-                                    ? tabIndex() : pillPosTabs;
-                        }
-                        // Schedule preview on the lock move itself.
-                        float dx = mx(ev.getX(idx) - downX);
-                        int pageWidth = contentPageWidth();
-                        float shown = displayedDragOffset(dx, pageWidth);
-                        updatePreviewDrag(dx, shown, pageWidth);
-                        posePages(shown, pageWidth);
-                        return true;
-                    }
-                    if (lock == TabSwipeLogic.Lock.VERTICAL) blocked = true;
-                    return false;
-                }
-                case MotionEvent.ACTION_POINTER_DOWN:
-                    blocked = true; // multi-touch: no dock swipe this gesture
-                    return false;
-                default:
-                    return false;
-            }
+            return false; // cells own the scrub
         }
 
         @Override

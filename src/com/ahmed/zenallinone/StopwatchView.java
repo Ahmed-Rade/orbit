@@ -267,7 +267,7 @@ final class StopwatchView extends View {
                         cx + (float) Math.sin(rad) * arcRadius,
                         cy - (float) Math.cos(rad) * arcRadius, hand);
                 // Opaque backing so the leader line stops at the tag.
-                dot.setColor(Ui.DARK ? 0xFF17212B : 0xFFFFFFFF);
+                dot.setColor(Ui.DARK ? 0xFF212732 : 0xFFFFFFFF);
                 c.drawRoundRect(box, half, half, dot);
                 rim.setColor(latest ? Ui.AMBER : Ui.STROKE);
                 rim.setStrokeWidth(Math.max(1f, Ui.dp(getContext(), 1)));

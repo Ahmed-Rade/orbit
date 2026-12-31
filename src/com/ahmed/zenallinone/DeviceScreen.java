@@ -17,7 +17,7 @@ public final class DeviceScreen {
 
     public static Runnable build(final MainActivity a, LinearLayout root) {
         root.setLayoutDirection(Ui.dir());
-        root.addView(Ui.toolHeader(a, Ui.title(a, SettingsScreen.t("Device", "الجهاز"))));
+        root.addView(Ui.toolHeader(a, "device", Ui.title(a, SettingsScreen.t("Device", "الجهاز"))));
         root.addView(Ui.subtitle(a,
                 SettingsScreen.t("Full status and info for this device. No sketchy permissions needed.", "الحالة الكاملة ومعلومات هذا الجهاز، دون أي أذونات مريبة.")));
 

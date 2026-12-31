@@ -206,7 +206,7 @@ public final class SettingsScreen {
         String status = (ok ? "\u2713 " : "! ") + (ok ? yes : no);
         text.addView(Ui.text(a, status, 13, ok ? Ui.GREEN : Ui.AMBER, true));
         row.addView(text, Ui.weight(1f));
-        row.addView(Ui.text(a, "\u203a", 22, Ui.FAINT, true));
+        row.addView(Ui.text(a, "\u203a", 22, Ui.SUBTLE, true));
         row.setClickable(true);
         row.setFocusable(true);
         row.setContentDescription(name + ", " + (ok ? yes : no));

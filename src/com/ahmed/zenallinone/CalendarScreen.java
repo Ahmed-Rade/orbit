@@ -122,6 +122,7 @@ public final class CalendarScreen {
         head.setLayoutDirection(CurrencyScreen.arabic()
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         head.addView(Ui.backButton(a, false));
+        if (!Ui.largeFont(a)) head.addView(Ui.headerWell(a, "calendar"));
         head.addView(title);
         Button today = Ui.chip(a, SettingsScreen.t("Today", "اليوم"), isToday(selected) && isCurrentPeriod());
         Ui.singleLine(today);
@@ -162,7 +163,11 @@ public final class CalendarScreen {
                             0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             lp.setMargins(Ui.dp(a, 2), 0, Ui.dp(a, 2), 0);
             chip.setLayoutParams(lp);
-            if (segAbbr) chip.setMinWidth(Ui.dp(a, 72));
+            if (segAbbr) {
+                chip.setMinWidth(Ui.dp(a, 72));
+                // Replaces the platform's 88dp, which overflowed the pill.
+                chip.setMinimumWidth(Ui.dp(a, 72));
+            }
             chip.setOnClickListener(v -> {
                 if (viewMode == mode) return;
                 pendingModeAnim = mode > viewMode ? 1 : -1;
@@ -1275,7 +1280,7 @@ public final class CalendarScreen {
         LinearLayout row = Ui.row(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(selectedOpt
-                ? Ui.glassTint(a, 16, accent) : Ui.glassBg(a, 16));
+                ? Ui.selectedBg(a, 16, accent) : Ui.glassBg(a, 16));
         int p = Ui.dp(a, 14);
         row.setPadding(p, p, p, p);
         row.setLayoutParams(Ui.matchWrap());
@@ -1689,6 +1694,7 @@ public final class CalendarScreen {
         LinearLayout banner = Ui.row(a);
         banner.setGravity(Gravity.CENTER_VERTICAL);
         banner.setBackground(Ui.glassTint(a, 16, phone ? Ui.VIOLET : Ui.TEAL));
+        Ui.tile(banner);
         int p = Ui.dp(a, 14);
         banner.setPadding(p, p, p, p);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
@@ -1734,6 +1740,7 @@ public final class CalendarScreen {
         LinearLayout banner = Ui.row(a);
         banner.setGravity(Gravity.CENTER_VERTICAL);
         banner.setBackground(Ui.glassTint(a, 16, accent));
+        Ui.tile(banner);
         int p = Ui.dp(a, 14);
         banner.setPadding(p, p, p, p);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
@@ -1990,6 +1997,7 @@ public final class CalendarScreen {
             final LinearLayout ringRow = Ui.row(a);
             ringRow.setGravity(Gravity.CENTER_VERTICAL);
             ringRow.setBackground(Ui.glassBg(a, 16));
+            Ui.tile(ringRow);
             int rp = Ui.dp(a, 14);
             ringRow.setPadding(rp, rp, rp, rp);
             LinearLayout.LayoutParams ringLp = Ui.matchWrap();

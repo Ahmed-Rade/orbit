@@ -227,6 +227,10 @@ public final class WeatherScreen {
             }
         }
         @Override public void run() { invalidateSelf(); }
+        /** Rounded like the card, so its shadow has no square corners. */
+        @Override public void getOutline(android.graphics.Outline o) {
+            o.setRoundRect(getBounds(), radius);
+        }
         @Override public boolean setVisible(boolean v, boolean restart) {
             boolean was = super.setVisible(v, restart);
             if (!v) unscheduleSelf(this); else invalidateSelf();
@@ -300,6 +304,7 @@ public final class WeatherScreen {
         card.setLayoutParams(lp);
         card.setLayoutDirection(ar() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         card.setOnClickListener(v -> a.openSub("today", WeatherScreen::build));
+        Ui.raise(card);
         Ui.pressFeedback(card);
         fillToday(a, card);
         widgetContext = a.getApplicationContext();

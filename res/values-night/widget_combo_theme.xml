@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Combined widget glass palette. f = follows phone, l = app Light, d = app Dark. -->
+<!-- Cobalt tokens; mirrors Ui.applyPalette and WidgetStyleLogic. -->
 <resources>
-    <color name="cf_card">#BF171B19</color>
-    <color name="cf_card_translucent">#D9171B19</color>
-    <color name="cf_card_opaque">#FF171B19</color>
-    <color name="cf_row">#662A322E</color>
-    <color name="cf_row_translucent">#4D2A322E</color>
-    <color name="cf_row_opaque">#FF1C211E</color>
-    <color name="cf_stroke">#33FFFFFF</color>
+    <color name="cf_card">#DB13171D</color>
+    <color name="cf_card_translucent">#EB13171D</color>
+    <color name="cf_card_opaque">#FF13171D</color>
+    <color name="cf_row">#F2212732</color>
+    <color name="cf_row_translucent">#F2212732</color>
+    <color name="cf_row_opaque">#FF212732</color>
+    <color name="cf_stroke">#24FFFFFF</color>
+    <color name="cf_hairline">#0FFFFFFF</color>
+    <color name="cf_shadow">#00000000</color>
+    <color name="cf_soft">#192338</color>
 </resources>
