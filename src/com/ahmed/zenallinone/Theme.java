@@ -153,6 +153,7 @@ public final class Theme {
             Ui.DOCK_SELECTED = LIGHT_DOCK_SELECTED;
             Ui.DOCK_UNSELECTED = LIGHT_DOCK_UNSELECTED;
         }
+        Ui.applyPalette(dark);
         return dark;
     }
 

@@ -25,8 +25,8 @@ import java.util.Calendar;
 import java.util.Locale;
 
 /**
- * Orbit v3 design system: glassmorphism over a soft gradient, teal/violet
- * accents. Palette fields are MUTABLE, set by Theme.apply() (dark defaults
+ * Orbit design system: System A (Obsidian Cobalt), flat fills, one
+ * accent. Palette fields are MUTABLE, set by Theme.apply() (dark defaults
  * as plain hex literals so JVM tests can load this class). All v1/v2
  * factory signatures kept; every factory adapts to the current palette.
  * v4: font-scale hardening — chips/buttons are single-line, containers
@@ -35,31 +35,93 @@ import java.util.Locale;
 public final class Ui {
     /** True when the dark palette is active (set by Theme.apply). */
     public static boolean DARK = true;
-    public static int BG = 0xFF101312;
-    public static int BG2 = 0xFF1C211E;
-    public static int CARD = 0xFF171B19;
-    public static int CARD2 = 0xFF1C211E;
-    public static int STROKE = 0xFF3A423E;
-    public static int TEAL = 0xFF7ED3C0;
-    public static int TEAL_DARK = 0xFF004D40;
-    public static int VIOLET = 0xFFD0BCFF;
-    public static int TEXT = 0xFFE3E8E5;
-    public static int MUTED = 0xFFAAB5AF;
-    public static int FAINT = 0xFFAAB5AF;
-    public static int RED = 0xFFF2B8B5;
-    public static int AMBER = 0xFFE8C17A;
-    public static int GREEN = 0xFF8FD0A8;
-    public static int PINK = 0xFFEDB1C9;
-    public static int BLUE = 0xFFA8C7F0;
-    /** Text/icon on the accent gradient (>=4.5:1 in both themes). */
-    public static int ON_ACCENT = 0xFF00382F;
-    public static int ACCENT_1 = 0xFF6BBFAD;
-    public static int ACCENT_2 = 0xFF7ED3C0;
-    public static int ACCENT_3 = 0xFF7ED3C0;
-    /** Dock selected-icon colour (V4.3.2, set by Theme.apply). */
-    public static int DOCK_SELECTED = 0xFFB9F0E2;
-    /** Dock unselected icon/label colour (V4.3.5, Theme). */
-    public static int DOCK_UNSELECTED = 0xFFAAB5AF;
+    /** bg. */
+    public static int BG = 0xFF0C0E12;
+    /** surface. */
+    public static int BG2 = 0xFF14171D;
+    /** card. */
+    public static int CARD = 0xFF1B1F27;
+    /** surface. */
+    public static int CARD2 = 0xFF14171D;
+    /** stroke_subtle. */
+    public static int STROKE = 0xFF2A303C;
+    /** stroke_strong: control borders. */
+    public static int STROKE_STRONG = 0xFF667085;
+    /** accent (name kept for callers). */
+    public static int TEAL = 0xFF6E9BFF;
+    /** accent_soft (name kept). */
+    public static int TEAL_DARK = 0xFF18243B;
+    /** accent_soft. */
+    public static int ACCENT_SOFT = 0xFF18243B;
+    /** retired: accent. */
+    public static int VIOLET = 0xFF6E9BFF;
+    /** text. */
+    public static int TEXT = 0xFFF2F4F8;
+    /** muted. */
+    public static int MUTED = 0xFF9CA6B8;
+    /** muted. */
+    public static int FAINT = 0xFF9CA6B8;
+    /** red. */
+    public static int RED = 0xFFF28B82;
+    /** amber. */
+    public static int AMBER = 0xFFE8B968;
+    /** green. */
+    public static int GREEN = 0xFF6DD5A0;
+    /** retired: muted. */
+    public static int PINK = 0xFF9CA6B8;
+    /** retired: accent. */
+    public static int BLUE = 0xFF6E9BFF;
+    /** on_accent. */
+    public static int ON_ACCENT = 0xFF0B0E14;
+    /** accent. */
+    public static int ACCENT_1 = 0xFF6E9BFF;
+    /** accent. */
+    public static int ACCENT_2 = 0xFF6E9BFF;
+    /** accent. */
+    public static int ACCENT_3 = 0xFF6E9BFF;
+    /** dock selected: accent. */
+    public static int DOCK_SELECTED = 0xFF6E9BFF;
+    /** dock unselected: muted. */
+    public static int DOCK_UNSELECTED = 0xFF9CA6B8;
+    /** glass fill: 86% dark, 85% light. */
+    public static int WIDGET_GLASS_TINT = 0xDB14171D;
+    /** glass edge: 14% dark, 12% light. */
+    public static int WIDGET_GLASS_BORDER = 0x24FFFFFF;
+
+    /**
+     * System A (Obsidian Cobalt). Sets every palette field for the given
+     * theme. Theme.apply() must call this after (or instead of) its own
+     * assignments, otherwise its values replace these.
+     */
+    public static void applyPalette(boolean dark) {
+        DARK = dark;
+        BG = dark ? 0xFF0C0E12 : 0xFFF4F6F9;
+        BG2 = dark ? 0xFF14171D : 0xFFEAECEF;
+        CARD = dark ? 0xFF1B1F27 : 0xFFFFFFFF;
+        CARD2 = dark ? 0xFF14171D : 0xFFEAECEF;
+        STROKE = dark ? 0xFF2A303C : 0xFFDCE0E8;
+        STROKE_STRONG = dark ? 0xFF667085 : 0xFF7E8696;
+        TEAL = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        TEAL_DARK = dark ? 0xFF18243B : 0xFFE8EFFC;
+        ACCENT_SOFT = dark ? 0xFF18243B : 0xFFE8EFFC;
+        VIOLET = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        TEXT = dark ? 0xFFF2F4F8 : 0xFF11141A;
+        MUTED = dark ? 0xFF9CA6B8 : 0xFF525B6B;
+        FAINT = dark ? 0xFF9CA6B8 : 0xFF525B6B;
+        RED = dark ? 0xFFF28B82 : 0xFFC53030;
+        AMBER = dark ? 0xFFE8B968 : 0xFF9A6200;
+        GREEN = dark ? 0xFF6DD5A0 : 0xFF1E744B;
+        PINK = dark ? 0xFF9CA6B8 : 0xFF525B6B;
+        BLUE = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        ON_ACCENT = dark ? 0xFF0B0E14 : 0xFFFFFFFF;
+        ACCENT_1 = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        ACCENT_2 = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        ACCENT_3 = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        DOCK_SELECTED = dark ? 0xFF6E9BFF : 0xFF2457C5;
+        DOCK_UNSELECTED = dark ? 0xFF9CA6B8 : 0xFF525B6B;
+        WIDGET_GLASS_TINT = dark ? 0xDB14171D : 0xD9FFFFFF;
+        WIDGET_GLASS_BORDER = dark ? 0x24FFFFFF : 0x1F11141A;
+    }
 
     // Shared corner radii (dp).
     public static final float R_CONTROL = 16;
@@ -476,7 +538,7 @@ public final class Ui {
     /** Pressed-state fill that reads correctly in the current theme.
      *  V4.3: a touch deeper, matching the weightier press scale so
      *  the finger-down state is unmistakable on glass. */
-    static int pressedFill() { return DARK ? 0xFF242A27 : 0xFFE4E9E6; }
+    static int pressedFill() { return ACCENT_SOFT; }
 
     // ---- Animation helpers (V4.2: all delegate to Motion) ----
 
@@ -662,7 +724,7 @@ public final class Ui {
     }
 
     public static TextView sectionLabel(Context c, String s) {
-        TextView t = text(c, s.toUpperCase(), 12, TEAL, true);
+        TextView t = text(c, s.toUpperCase(), 12, MUTED, true);
         t.setLetterSpacing(CurrencyScreen.arabic() ? 0f : 0.14f);
         LinearLayout.LayoutParams lp = matchWrap();
         lp.topMargin = dp(c, 8);
@@ -732,7 +794,7 @@ public final class Ui {
             s.addState(new int[]{}, accentGradient(c, 999));
             b.setBackground(s);
         } else {
-            b.setBackground(pressable(c, CARD, pressedFill(), 999));
+            b.setBackground(chipIdle(c));
         }
     }
 
@@ -760,7 +822,9 @@ public final class Ui {
         e.setTextSize(16);
         e.setIncludeFontPadding(false);
         e.setMinWidth(0);   // may shrink beside a button; text scrolls
-        e.setBackground(glassBg(c, R_CONTROL));
+        GradientDrawable box = glassBg(c, R_CONTROL);
+        box.setStroke(Math.max(1, dp(c, 1)), STROKE_STRONG);
+        e.setBackground(box);
         tintEditText(e);
         int p = dp(c, 14);
         e.setPadding(p, dp(c, 12), p, dp(c, 12));
@@ -902,7 +966,14 @@ public final class Ui {
 
     /** Unselected chip look, for slideSelector. */
     public static android.graphics.drawable.Drawable chipIdle(Context c) {
-        return pressable(c, CARD, pressedFill(), 999);
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable p = shape(pressedFill(), 999, c);
+        p.setStroke(Math.max(1, dp(c, 1)), STROKE_STRONG);
+        GradientDrawable n = shape(CARD, 999, c);
+        n.setStroke(Math.max(1, dp(c, 1)), STROKE_STRONG);
+        s.addState(new int[]{android.R.attr.state_pressed}, p);
+        s.addState(new int[]{}, n);
+        return s;
     }
 
     public static View spacer(Context c, int heightDp) {
@@ -929,7 +1000,7 @@ public final class Ui {
 
     public static View divider(Context c) {
         View v = new View(c);
-        v.setBackgroundColor(DARK ? Theme.DARK_DIVIDER : Theme.LIGHT_DIVIDER);
+        v.setBackgroundColor(STROKE);
         LinearLayout.LayoutParams lp = lp(ViewGroup.LayoutParams.MATCH_PARENT,
                 Math.max(1, dp(c, 1)));
         lp.topMargin = dp(c, 12);
