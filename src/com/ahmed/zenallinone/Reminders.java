@@ -638,7 +638,7 @@ public final class Reminders {
                 notificationId(kind, id), alarm,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(c, channel)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.drawable.ic_stat_orbit)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
@@ -677,7 +677,7 @@ public final class Reminders {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Action.Builder(
                 android.graphics.drawable.Icon.createWithResource(
-                        c, android.R.drawable.ic_lock_idle_alarm),
+                        c, R.drawable.ic_stat_orbit),
                 label, pi).build();
     }
 
@@ -1268,7 +1268,7 @@ public final class Reminders {
         Notification n = new Notification.Builder(c,
                         isClockKind(kind) && !isVibrationOn(c)
                                 ? CHANNEL_REMINDERS_STILL : CHANNEL_REMINDERS)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.drawable.ic_stat_orbit)
                 .setContentTitle(countdown ? "Missed countdown" : "Missed alarm")
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
@@ -1403,7 +1403,7 @@ public final class Reminders {
         String when = TimeFmt.time(c, missedAtMillis);
         Notification n = new Notification.Builder(c, isVibrationOn(c)
                         ? CHANNEL_REMINDERS : CHANNEL_REMINDERS_STILL)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.drawable.ic_stat_orbit)
                 .setContentTitle("Missed countdown")
                 .setContentText(name + " finished at " + when
                         + " while Orbit couldn't ring")

@@ -2,7 +2,7 @@
 <!-- Cobalt tokens; mirrors Ui.applyPalette and WidgetStyleLogic. -->
 <resources>
     <color name="widget_task_low">#525B6B</color>
-    <color name="widget_task_normal">#9A6200</color>
+    <color name="widget_task_normal">#945E00</color>
     <color name="widget_task_high">#C53030</color>
     <color name="widget_task_card">#FFFFFF</color>
     <color name="widget_task_card2">#EAECEF</color>

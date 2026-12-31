@@ -288,7 +288,7 @@ public class AlarmActivity extends Activity {
 
         TextView label = Ui.text(this, kindLabel(), 13, Ui.TEAL, true);
         label.setGravity(Gravity.CENTER);
-        label.setLetterSpacing(0.16f);
+        label.setLetterSpacing(CurrencyScreen.arabic() ? 0f : 0.16f);
         col.addView(label, Ui.matchWrap());
 
         TextView time = Ui.text(this,

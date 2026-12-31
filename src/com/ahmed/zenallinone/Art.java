@@ -55,6 +55,7 @@ final class Art {
     static final class Glyph extends View {
         private final int kind; private final boolean day;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path(); // reused: moon or drop
         private boolean south;
         Glyph south(boolean s) { south = s; return this; }
         Glyph(Context c, int kind, boolean day) { super(c); this.kind = kind; this.day = day; }
@@ -98,10 +99,11 @@ final class Art {
             cv.drawCircle(12, 12, r, p);
             p.setStyle(Paint.Style.FILL);
             if (1 - c < 0.01f) return; // new moon: under 0.5% lit
-            Path lit = new Path();
-            lit.arcTo(new RectF(12 - r, 12 - r, 12 + r, 12 + r), -90, 180, true);
+            Path lit = path;
+            lit.reset();
+            lit.arcTo(12 - r, 12 - r, 12 + r, 12 + r, -90, 180, true);
             // Terminator: bows toward the lit limb for a crescent, away for gibbous.
-            lit.arcTo(new RectF(12 - half, 12 - r, 12 + half, 12 + r), 90, c > 0 ? -180 : 180);
+            lit.arcTo(12 - half, 12 - r, 12 + half, 12 + r, 90, c > 0 ? -180 : 180, false);
             lit.close();
             cv.save();
             // Northern view: waxing is lit on the right, waning on the left.
@@ -145,7 +147,8 @@ final class Art {
                     cv.drawCircle(12, 17.5f, 3.5f, p);
                     break;
                 case HUMID:
-                    Path d = new Path();
+                    Path d = path;
+                    d.reset();
                     d.moveTo(12, 3);
                     d.cubicTo(22, 14, 19, 21, 12, 21);
                     d.cubicTo(5, 21, 2, 14, 12, 3);
@@ -178,11 +181,12 @@ final class Art {
     static final class Arc extends View {
         private final float progress; private final boolean rtl;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF o = new RectF();
         Arc(Context c, float progress, boolean rtl) { super(c); this.progress = progress; this.rtl = rtl; }
         @Override protected void onDraw(Canvas cv) {
             float u = Ui.dp(getContext(), 1), w = getWidth(), h = getHeight(), pad = 14 * u;
             if (rtl) cv.scale(-1, 1, w / 2, 0);
-            RectF o = new RectF(pad, pad, w - pad, 2 * h - 3 * pad);
+            o.set(pad, pad, w - pad, 2 * h - 3 * pad);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(3 * u);
             p.setColor(0x55FFFFFF);

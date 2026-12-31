@@ -72,8 +72,13 @@ public final class Store {
 
     /** Saved UI language, "en" or "ar"; null when never chosen. */
     String language() {
-        Object v = prefs.getAll().get("language");
-        return "en".equals(v) || "ar".equals(v) ? (String) v : null;
+        String v;
+        try {
+            v = prefs.getString("language", null); // getAll() copies every entry
+        } catch (ClassCastException wrongType) {
+            return null;
+        }
+        return "en".equals(v) || "ar".equals(v) ? v : null;
     }
 
     void setLanguage(String code) {
@@ -254,6 +259,12 @@ public final class Store {
 
     // Wake-up alarms: [{id,hour,minute,label,days,on}], see Alarms.
     public JSONArray alarms() { return getArray("alarms"); }
+
+    /** Stored text of tasks, notes and alarms, for change detection without
+     *  building JSON trees. Same backup recovery as the typed getters. */
+    String listsSnapshot() {
+        return readRaw("tasks") + readRaw("notes") + readRaw("alarms");
+    }
     public void saveAlarms(JSONArray a) { put("alarms", a);
         try { Widgets.refreshToday(appCtx); } catch (Throwable ignored) {} }
 

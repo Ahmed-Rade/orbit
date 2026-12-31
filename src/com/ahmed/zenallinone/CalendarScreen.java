@@ -723,7 +723,7 @@ public final class CalendarScreen {
                     11, today ? Ui.TEAL : Ui.FAINT, true);
             Ui.singleLine(dow);
             dow.setGravity(Gravity.CENTER);
-            dow.setLetterSpacing(0.12f);
+            dow.setLetterSpacing(CurrencyScreen.arabic() ? 0f : 0.12f);
             dateBlock.addView(dow);
             TextView num = Ui.text(a, String.valueOf(
                     dayCal.get(Calendar.DAY_OF_MONTH)), 24,
@@ -1338,7 +1338,7 @@ public final class CalendarScreen {
         btn.setGravity(Gravity.CENTER);
         btn.setBackground(accent ? Ui.glassTint(a, Ui.R_CONTROL, Ui.TEAL)
                 : Ui.glassBg(a, Ui.R_CONTROL));
-        int size = Ui.dp(a, 44);
+        int size = Ui.dp(a, 48);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
         lp.setMarginStart(Ui.dp(a, 6));
         btn.setLayoutParams(lp);

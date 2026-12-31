@@ -3,8 +3,8 @@
 <resources>
     <color name="widget_fill_opaque">#FF13171D</color>
     <color name="widget_fill_translucent">#EB13171D</color>
-    <color name="widget_glass_start">#DB13171D</color>
-    <color name="widget_glass_end">#DB13171D</color>
+    <color name="widget_glass_start">#E613171D</color>
+    <color name="widget_glass_end">#E613171D</color>
     <color name="widget_glass_highlight">#00FFFFFF</color>
     <color name="widget_glass_rim_start">#00FFFFFF</color>
     <color name="widget_glass_rim_center">#00FFFFFF</color>

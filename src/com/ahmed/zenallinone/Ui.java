@@ -92,7 +92,7 @@ public final class Ui {
     /** dock unselected: muted. */
     public static int DOCK_UNSELECTED = 0xFF8E99AA;
     /** glass fill: 86% dark, 85% light. */
-    public static int WIDGET_GLASS_TINT = 0xDB13171D;
+    public static int WIDGET_GLASS_TINT = 0xE613171D;
     /** glass edge: 14% dark, 12% light. */
     public static int WIDGET_GLASS_BORDER = 0x24FFFFFF;
 
@@ -120,7 +120,7 @@ public final class Ui {
         MUTED = dark ? 0xFF8E99AA : 0xFF525B6B;
         FAINT = dark ? 0xFF8E99AA : 0xFF525B6B;
         RED = dark ? 0xFFDF7373 : 0xFFC53030;
-        AMBER = dark ? 0xFFD9A85B : 0xFF9A6200;
+        AMBER = dark ? 0xFFD9A85B : 0xFF945E00;
         GREEN = dark ? 0xFF5FBE8C : 0xFF1E744B;
         PINK = dark ? 0xFF8E99AA : 0xFF525B6B;
         BLUE = dark ? 0xFF7399E6 : 0xFF2457C5;
@@ -130,7 +130,7 @@ public final class Ui {
         ACCENT_3 = dark ? 0xFF7399E6 : 0xFF2457C5;
         DOCK_SELECTED = dark ? 0xFF7399E6 : 0xFF2457C5;
         DOCK_UNSELECTED = dark ? 0xFF8E99AA : 0xFF525B6B;
-        WIDGET_GLASS_TINT = dark ? 0xDB13171D : 0xD9FFFFFF;
+        WIDGET_GLASS_TINT = dark ? 0xE613171D : 0xE6FFFFFF;
         WIDGET_GLASS_BORDER = dark ? 0x24FFFFFF : 0x1F11141A;
     }
 

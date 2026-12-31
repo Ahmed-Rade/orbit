@@ -101,6 +101,8 @@ public final class Motion {
 
     private static final WeakHashMap<View, Anim> ANIMS = new WeakHashMap<>();
     private static final ArrayList<Anim> RUNNING = new ArrayList<>();
+    /** Per-frame copy of RUNNING, reused so the ticker allocates nothing. */
+    private static final ArrayList<Anim> FRAME = new ArrayList<>();
     private static boolean tickerRunning = false;
     private static long lastFrameNanos = 0L;
 
@@ -118,7 +120,11 @@ public final class Motion {
             // loop index, next get(i) threw). New springs started
             // by end actions join next frame; cancelled ones are
             // skipped via the contains check.
-            for (Anim a : new ArrayList<>(RUNNING)) {
+            FRAME.clear();
+            // Element by element: addAll() would allocate a temporary array.
+            for (int n = 0; n < RUNNING.size(); n++) FRAME.add(RUNNING.get(n));
+            for (int n = 0; n < FRAME.size(); n++) {
+                Anim a = FRAME.get(n);
                 if (!RUNNING.contains(a)) continue;
                 if (!a.view.isAttachedToWindow()) {
                     // Grace period: a dialog surface can be posed and
@@ -152,7 +158,8 @@ public final class Motion {
                     if (!a.active[ch]) continue;
                     a.scratch.pos = a.pos[ch];
                     a.scratch.vel = a.vel[ch];
-                    MotionLogic.step(a.scratch, a.target[ch], a.preset, dt);
+                    MotionLogic.step(a.scratch, a.target[ch], a.preset,
+                            ch == CH_ALPHA ? 1f : MotionLogic.dampingRatio(a.preset), dt);
                     a.pos[ch] = a.scratch.pos;
                     a.vel[ch] = a.scratch.vel;
                 }
@@ -162,6 +169,7 @@ public final class Motion {
                     finish(a, true);
                 }
             }
+            FRAME.clear();
             if (RUNNING.isEmpty()) {
                 tickerRunning = false;
                 lastFrameNanos = 0L;

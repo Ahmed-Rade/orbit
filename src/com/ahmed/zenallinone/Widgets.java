@@ -737,8 +737,16 @@ public final class Widgets {
     }
 
     /** The app's own icon in white; the layout tints it for the appearance. */
+    /** Widget button icons never change for a given size; draw each once. */
+    private static final java.util.Map<String, Bitmap> GLYPHS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private static Bitmap glyph(Context c, String kind, boolean plus) {
         int px = dpPx(c, 28);
+        String key = kind + (plus ? "+" : "") + px + "/" + dpPx(c, 24)
+                + "/" + dpPx(c, 2) + "/" + dpPx(c, 1);
+        Bitmap cached = GLYPHS.get(key);
+        if (cached != null) return cached;
         Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
         int icon = plus ? Math.round(px * 0.8f) : dpPx(c, 24);
@@ -760,6 +768,7 @@ public final class Widgets {
             canvas.drawLine(x - r, y, x + r, y, p);
             canvas.drawLine(x, y - r, x, y + r, p);
         }
+        GLYPHS.put(key, b);
         return b;
     }
 

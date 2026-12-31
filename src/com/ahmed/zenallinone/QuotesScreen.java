@@ -71,7 +71,7 @@ public final class QuotesScreen {
         quoteBox.setClipChildren(false);
         LinearLayout top = Ui.row(a);
         final TextView catTv = Ui.text(a, "", 12, Ui.TEAL, true);
-        catTv.setLetterSpacing(0.18f);
+        catTv.setLetterSpacing(CurrencyScreen.arabic() ? 0f : 0.18f);
         catTv.setSingleLine(true);
         catTv.setEllipsize(android.text.TextUtils.TruncateAt.END);
         top.addView(catTv, Ui.weight(1f));

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cobalt tokens; mirrors Ui.applyPalette and WidgetStyleLogic. -->
 <resources>
-    <color name="cf_card">#DB13171D</color>
+    <color name="cf_card">#E613171D</color>
     <color name="cf_card_translucent">#EB13171D</color>
     <color name="cf_card_opaque">#FF13171D</color>
     <color name="cf_row">#F2212732</color>

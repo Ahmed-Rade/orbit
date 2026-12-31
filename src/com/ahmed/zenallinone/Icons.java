@@ -17,8 +17,8 @@ import android.view.View;
  * inset ~1 grid unit so nothing clips at the view edges.
  */
 public final class Icons {
-    /** Stroke width in 24x24 grid units. Keep <= 1.5 (DesignTest). */
-    public static final float STROKE_UNITS = 1.35f;
+    /** Stroke width in 24x24 grid units. 2dp on the 24dp grid (icon rules). */
+    public static final float STROKE_UNITS = 2.0f;
 
     /**
      * Shuffle geometry (24-grid): two crossing arrows whose heads point
@@ -112,6 +112,13 @@ public final class Icons {
             invalidate();
         }
 
+        private boolean active;
+
+        /** Filled = selected (dock). */
+        public void setActive(boolean on) {
+            if (on != active) { active = on; invalidate(); }
+        }
+
         public String getKind() { return kind; }
 
         // Tap animation: clock-driven, so no per-frame allocations.
@@ -159,17 +166,10 @@ public final class Icons {
         private static int duration(String k) {
             switch (k == null ? "" : k) {
                 case "today": case "tools": case "settings": return 420;
-                case "bell": case "alarm": return 400;
-                case "reset": case "refresh": case "sound": return 380;
-                case "heart": case "heartFill": return 360;
-                case "check": case "x": case "back": case "chevL": case "chevR":
-                case "chevronL": case "chevronR": return 280;
-                case "play": case "pause": case "stop": return 260;
-                default: return 320;
+                default: return 200;
             }
         }
 
-        /** 0 -> 1 -> small overshoot -> exactly 0, so no snap at the end. */
         private static float dockSpring(float x) {
             return 2f * (float) (Math.exp(-3 * x) * Math.sin(2.5 * Math.PI * x)) * (1 - x);
         }
@@ -271,7 +271,10 @@ public final class Icons {
             draw = moving ? easeOut(pose) : 1f;
             cv.save();
             cv.translate(vw / 2f, h / 2f);
-            cv.scale(u * 22f / 24f, u * 22f / 24f); // ~1-unit inset, no clipping
+            cv.scale(u, u); // true 24 grid: 2 units = 2dp at 24dp
+            // Only directional glyphs mirror. Chevrons are already swapped by callers.
+            if (CurrencyScreen.arabic() && ("back".equals(kind) || "sound".equals(kind)))
+                cv.scale(-1f, 1f);
             cv.translate(-12f, -12f);
             drawIcon(cv);
             cv.restore();
@@ -301,6 +304,7 @@ public final class Icons {
                     float s = dockSpring(t);
                     cv.rotate(30f * s, 12, 12);
                     circle(cv, 12, 12, 4f, false);
+                    if (active) circle(cv, 12, 12, 4f, true);
                     float ray = 9f + 1.3f * s;
                     for (int i = 0; i < 8; i++) {
                         double a = i * Math.PI / 4;
@@ -359,6 +363,7 @@ public final class Icons {
                         float k = Math.max(0f, Math.min(1f, (t - i * 0.12f) / 0.64f));
                         y -= 2.2f * dockSpring(k);
                         rrect(cv, x, y, x + 6.2f, y + 6.2f, 2, false);
+                        if (active) rrect(cv, x, y, x + 6.2f, y + 6.2f, 2, true);
                     }
                     break;
                 }
@@ -455,12 +460,18 @@ public final class Icons {
                     cv.rotate(60f * dockSpring(t), 12, 12);
                     circle(cv, 12, 12, 6.9f, false);
                     circle(cv, 12, 12, 2.7f, false);
+                    if (active) { // solid ring, hub hole stays open
+                        float sw = stroke.getStrokeWidth();
+                        stroke.setStrokeWidth(4.2f);
+                        circle(cv, 12, 12, 4.8f, false);
+                        stroke.setStrokeWidth(sw);
+                    }
                     for (int i = 0; i < 8; i++) {
                         double a = i * Math.PI / 4 + Math.PI / 8;
                         line(cv, 12 + (float) Math.cos(a) * 6.9f,
                                 12 + (float) Math.sin(a) * 6.9f,
-                                12 + (float) Math.cos(a) * 9.3f,
-                                12 + (float) Math.sin(a) * 9.3f);
+                                12 + (float) Math.cos(a) * 9f,
+                                12 + (float) Math.sin(a) * 9f);
                     }
                     break;
                 }
@@ -607,7 +618,7 @@ public final class Icons {
                     p.lineTo(8.2f, 14.2f); p.lineTo(4.5f, 14.2f); p.close();
                     cv.drawPath(p, stroke);
                     wave(cv, rf(13.5f, 8.2f, 19.5f, 15.8f), 0f);
-                    wave(cv, rf(15.5f, 5.8f, 22f, 18.2f), 0.3f);
+                    wave(cv, rf(14.5f, 5.8f, 21f, 18.2f), 0.3f);
                     break;
                 }
                 case "reset": case "refresh": {

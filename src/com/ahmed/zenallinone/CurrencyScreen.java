@@ -462,6 +462,7 @@ public final class CurrencyScreen {
     static final class Spark extends View {
         private List<Double> points;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
 
         Spark(Context c) {
             super(c);
@@ -480,7 +481,7 @@ public final class CurrencyScreen {
             for (double v : points) { min = Math.min(min, v); max = Math.max(max, v); }
             float pad = paint.getStrokeWidth() * 2;
             float w = getWidth() - 2 * pad, h = getHeight() - 2 * pad;
-            Path path = new Path();
+            path.rewind();
             for (int i = 0; i < points.size(); i++) {
                 float x = pad + w * i / (points.size() - 1);
                 float y = max == min ? pad + h / 2

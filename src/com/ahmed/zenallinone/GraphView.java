@@ -49,6 +49,7 @@ public final class GraphView extends View {
     private final Paint tracePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint chipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF chipRect = new RectF();
     private final Path curvePath = new Path();
 
     private final float touchSlop;
@@ -377,7 +378,8 @@ public final class GraphView extends View {
         float tw = labelPaint.measureText(label);
         float bx = clamp(sx + d * 10, d * 6, Math.max(d * 6, w - tw - d * 18));
         float by = d * 8;
-        cv.drawRoundRect(new RectF(bx, by, bx + tw + d * 16, by + d * 26),
+        chipRect.set(bx, by, bx + tw + d * 16, by + d * 26);
+        cv.drawRoundRect(chipRect,
                 d * 8, d * 8, chipPaint);
         cv.drawText(label, bx + d * 8, by + d * 18, labelPaint);
         labelPaint.setColor(Ui.MUTED);

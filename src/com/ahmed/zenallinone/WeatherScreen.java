@@ -284,11 +284,9 @@ public final class WeatherScreen {
     /** Gentle float for the hero icon; cancelled when the view leaves. */
     private static void floating(final View v) {
         if (!ValueAnimator.areAnimatorsEnabled()) return;
-        final ObjectAnimator o = ObjectAnimator.ofFloat(v, "translationY", -Ui.dp(v.getContext(), 6),
-                Ui.dp(v.getContext(), 6));
-        o.setDuration(2600);
-        o.setRepeatCount(ValueAnimator.INFINITE);
-        o.setRepeatMode(ValueAnimator.REVERSE);
+        final ObjectAnimator o = ObjectAnimator.ofFloat(v, "translationY", 0, -Ui.dp(v.getContext(), 6),
+                0, Ui.dp(v.getContext(), 6), 0);
+        o.setDuration(5000); // one cycle, ends at rest (WCAG 2.2.2)
         v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             public void onViewAttachedToWindow(View x) { o.start(); }
             public void onViewDetachedFromWindow(View x) { o.cancel(); }

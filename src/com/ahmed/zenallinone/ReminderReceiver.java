@@ -159,7 +159,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
         Notification.Builder b = new Notification.Builder(
                 c, Reminders.channelForLevel(level))
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_stat_orbit)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))

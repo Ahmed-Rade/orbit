@@ -64,7 +64,7 @@ public final class Theme {
     public static final int LIGHT_MUTED = 0xFF525B6B;
     public static final int LIGHT_FAINT = 0xFF525B6B;
     public static final int LIGHT_RED = 0xFFC53030;
-    public static final int LIGHT_AMBER = 0xFF9A6200;
+    public static final int LIGHT_AMBER = 0xFF945E00;
     public static final int LIGHT_GREEN = 0xFF1E744B;
     public static final int LIGHT_PINK = 0xFF525B6B;
     public static final int LIGHT_BLUE = 0xFF2457C5;

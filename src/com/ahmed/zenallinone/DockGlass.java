@@ -12,6 +12,7 @@ class DockGlass extends View {
     private final BlurTarget page;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private RenderNode blur;
+    private final int[] me = new int[2], under = new int[2];
     private boolean dark;
 
     DockGlass(Context c, BlurTarget page) {
@@ -40,7 +41,6 @@ class DockGlass extends View {
                 float r = Ui.dp(getContext(), 22);
                 blur.setRenderEffect(RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP));
             }
-            int[] me = new int[2], under = new int[2];
             getLocationInWindow(me);
             page.getLocationInWindow(under);
             blur.setPosition(0, 0, w, h);

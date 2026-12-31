@@ -936,8 +936,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
     private String seenData;
 
     private String dataSnapshot() {
-        return store.tasks().toString() + store.notes().toString()
-                + store.alarms().toString() + Reminders.alarmSnoozes(this);
+        return store.listsSnapshot() + Reminders.alarmSnoozes(this);
     }
 
     private void refreshIfChangedOutside() {
@@ -1977,7 +1976,7 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
             Icons.IconView icon = new Icons.IconView(this, TABS[i][1],
                     dockIdle);
             // Icons grow a touch when labels hide, so the dock stays clear.
-            int iconSize = Ui.dp(this, 22);
+            int iconSize = Ui.dp(this, 24);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(iconSize, iconSize);
             ilp.bottomMargin = Ui.dp(this, 2);
             cell.addView(icon, ilp);
@@ -2297,7 +2296,8 @@ public class MainActivity extends Activity implements ToolsScreens.DocumentHost 
                 // icon inside the capsule firms up to 1.70 so it
                 // reads at a glance over the glass.
                 ((Icons.IconView) navIcons[i]).setStrokeUnits(
-                        Icons.STROKE_UNITS + 0.35f * w);
+                        Icons.STROKE_UNITS + 0.25f * w);
+                ((Icons.IconView) navIcons[i]).setActive(w > 0.5f);
             }
             if (navIcons[i] != null) {
                 // Pop pivot pinned to icon centre so scaling can

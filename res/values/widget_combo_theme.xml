@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cobalt tokens; mirrors Ui.applyPalette and WidgetStyleLogic. -->
 <resources>
-    <color name="cf_card">#DBF4F6F9</color>
+    <color name="cf_card">#E6F4F6F9</color>
     <color name="cf_card_translucent">#EBF4F6F9</color>
     <color name="cf_card_opaque">#FFF4F6F9</color>
     <color name="cf_row">#F2FFFFFF</color>
@@ -11,7 +11,7 @@
     <color name="cf_hairline">#0F000000</color>
     <color name="cf_shadow">#17000000</color>
     <color name="cf_soft">#E8EFFC</color>
-    <color name="cl_card">#DBF4F6F9</color>
+    <color name="cl_card">#E6F4F6F9</color>
     <color name="cl_card_translucent">#EBF4F6F9</color>
     <color name="cl_card_opaque">#FFF4F6F9</color>
     <color name="cl_row">#F2FFFFFF</color>
@@ -26,13 +26,13 @@
     <color name="cl_accent">#2457C5</color>
     <color name="cl_on_accent">#FFFFFF</color>
     <color name="cl_task_low">#525B6B</color>
-    <color name="cl_task_normal">#9A6200</color>
+    <color name="cl_task_normal">#945E00</color>
     <color name="cl_task_high">#C53030</color>
     <color name="cl_task_card">#FFFFFF</color>
     <color name="cl_task_card2">#EAECEF</color>
     <color name="cl_task_stroke">#DCE0E8</color>
     <color name="cl_task_check">#7E8696</color>
-    <color name="cd_card">#DB13171D</color>
+    <color name="cd_card">#E613171D</color>
     <color name="cd_card_translucent">#EB13171D</color>
     <color name="cd_card_opaque">#FF13171D</color>
     <color name="cd_row">#F2212732</color>

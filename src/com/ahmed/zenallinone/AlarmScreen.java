@@ -260,7 +260,7 @@ public final class AlarmScreen {
                     Motion.out(card, () -> card.post(() -> fill(s, -1)));
                 }));
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                Ui.dp(a, 44), Ui.dp(a, 44));
+                Ui.dp(a, 48), Ui.dp(a, 48));
         dlp.setMarginStart(Ui.dp(a, 8));
         foot.addView(del, dlp);
         card.addView(foot);

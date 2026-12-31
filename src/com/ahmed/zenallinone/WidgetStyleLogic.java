@@ -146,7 +146,7 @@ public final class WidgetStyleLogic {
         switch (normalize(style)) {
             case STYLE_OPAQUE: return 0xFF;
             case STYLE_TRANSLUCENT: return 0xEB;   // 92%
-            default: return 0xDB;                  // Glass 86%, the app glass token
+            default: return 0xE6;                  // Glass 90%: >=4.5:1 on any wallpaper
         }
     }
 

@@ -189,9 +189,8 @@ public final class ToolsScreens {
         body.setPadding(0, Ui.dp(a, 3), 0, 0);
         mid.addView(body);
         row.addView(mid, Ui.weight(1f));
-        TextView chev = Ui.text(a, "\u203a",
-                22, Ui.SUBTLE, true);
-        Ui.singleLine(chev);
+        View chev = Icons.make(a, CurrencyScreen.arabic() ? "chevL" : "chevR",
+                Ui.SUBTLE, 20);
         row.addView(chev);
         card.addView(row);
         card.setClickable(true);

@@ -1781,6 +1781,8 @@ public final class CalcScreen {
         private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        /** Scratch for slot/highlight boxes; consumed before any recursion. */
+        private final RectF slotRect = new RectF();
         private final Path path = new Path();
         private final float density;
         private final float baseSize; // px at scale 1
@@ -2007,9 +2009,9 @@ public final class CalcScreen {
                     fillPaint.setStyle(Paint.Style.STROKE);
                     fillPaint.setStrokeWidth(Math.max(1f, density));
                     fillPaint.setColor(withAlpha(Ui.FAINT, 130));
-                    RectF r = new RectF(x + size(scale) * 0.06f, top,
+                    slotRect.set(x + size(scale) * 0.06f, top,
                             x + box.w - size(scale) * 0.06f, bottom);
-                    cv.drawRoundRect(r, density * 4, density * 4, fillPaint);
+                    cv.drawRoundRect(slotRect, density * 4, density * 4, fillPaint);
                 }
                 return;
             }
@@ -2021,9 +2023,9 @@ public final class CalcScreen {
                 if (cv != null && n.id == highlightNodeId) {
                     fillPaint.setStyle(Paint.Style.FILL);
                     fillPaint.setColor(withAlpha(Ui.TEAL, 34));
-                    RectF r = new RectF(cx - density, baseline - nb.asc - density,
+                    slotRect.set(cx - density, baseline - nb.asc - density,
                             cx + nb.w + density, baseline + nb.desc + density);
-                    cv.drawRoundRect(r, density * 6, density * 6, fillPaint);
+                    cv.drawRoundRect(slotRect, density * 6, density * 6, fillPaint);
                 }
                 layoutNode(cv, n, cx, baseline, scale);
                 cx += nb.w;

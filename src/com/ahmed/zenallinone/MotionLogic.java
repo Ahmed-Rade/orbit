@@ -135,10 +135,15 @@ public final class MotionLogic {
      * over untouched, which is what kills the "stuck" restart feel.
      */
     public static void step(State s, float target, int preset, float dtSec) {
+        step(s, target, preset, dampingRatio(preset), dtSec);
+    }
+
+    /** Same spring with an explicit damping ratio (fades pass 1.0). */
+    public static void step(State s, float target, int preset, float zeta, float dtSec) {
         float dt = clampDt(dtSec);
         if (dt == 0f || s == null) return;
         float k = stiffness(preset);
-        float c = 2f * dampingRatio(preset) * (float) Math.sqrt(k);
+        float c = 2f * zeta * (float) Math.sqrt(k);
         int steps = Math.max(1, (int) Math.ceil(dt / (1f / 240f)));
         float h = dt / steps;
         float p = s.pos, v = s.vel;
