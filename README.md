@@ -20,23 +20,23 @@ Orbit is an all-in-one Android app that brings your daily essentials together in
 
 ## Screenshots
 
-| Today | Today | Tools |
+| Today | Today (dark) | Tools |
 |---|---|---|
 | <img src="docs/screenshots/today.jpg" width="220" alt="Orbit Today screen"> | <img src="docs/screenshots/today2.jpg" width="220" alt="Orbit Today screen"> | <img src="docs/screenshots/tools.jpg" width="220" alt="Orbit Tools screen"> |
-| **Tools** | **Settings** | **Settings** |
+| **Tools (dark)** | **Settings** | **Settings (dark)** |
 | <img src="docs/screenshots/tools2.jpg" width="220" alt="Orbit Tools screen"> | <img src="docs/screenshots/settings.jpg" width="220" alt="Orbit Settings screen"> | <img src="docs/screenshots/settings2.jpg" width="220" alt="Orbit Settings screen"> |
 
 ## Version
 
 Current: pre-release 0.9.12. Version 1.0 is reserved for the Google Play release.
 
+## Privacy
+
+Orbit works offline by default. Weather and Currency are opt-in: only when you enable them does the app request forecast and exchange-rate data for the place/currencies you choose. Your notes, tasks and alarms stay on your device.
+
 ## License
 
-[MIT](LICENSE) — built by Ahmed Radi.
-
-## Credit
-
-Built by Ahmed Radi.
+[MIT](LICENSE)
 
 ## Contact / Support
 
