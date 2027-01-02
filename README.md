@@ -6,7 +6,7 @@
 
 **Your day, in one orbit.**
 
-Orbit is an all-in-one Android app that brings your daily essentials together in one clean, fast place.
+Orbit is an all-in-one Android app that brings your daily essentials together in one clean, fast place. Available in English and Arabic, with full right-to-left support.
 
 ## Features
 
@@ -29,6 +29,8 @@ Orbit is an all-in-one Android app that brings your daily essentials together in
 ## Version
 
 Current: pre-release 0.9.12. Version 1.0 is reserved for the Google Play release.
+
+Orbit is currently in closed testing on Google Play ahead of that release. If you'd like to help test it, you can [opt in to the closed test](https://play.google.com/apps/testing/dev.ahmedrade.orbit) and install it from Google Play. Feedback is welcome — please use the support email below.
 
 ## Privacy
 
